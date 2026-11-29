@@ -1616,3 +1616,36 @@ test.describe('public NAVAREA snapshot cache', () => {
   });
 
 });
+
+
+test.describe('320px reflow', () => {
+  test('Map, Data Bank and Info views do not require horizontal page scrolling', async ({ page }) => {
+    const errors = watchPageErrors(page);
+    // 320 CSS px is the WCAG reflow target and represents 400% zoom from
+    // a 1280px-wide desktop viewport.
+    await page.setViewportSize({ width: 320, height: 740 });
+    await installPublicApiMock(page, emptyState());
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => Boolean((window as any).hwMap));
+
+    const expectNoHorizontalOverflow = async (view: string) => {
+      const dimensions = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+      }));
+      expect(dimensions.scrollWidth, view + ' must reflow within 320 CSS px')
+        .toBeLessThanOrEqual(dimensions.clientWidth);
+    };
+
+    await expectNoHorizontalOverflow('Map');
+    await openDataBank(page);
+    await expectNoHorizontalOverflow('Data Bank');
+
+    await page.locator('#tab-btn-more').click();
+    await page.locator('#more-item-about').click();
+    await expect(page.locator('#tab-info')).toBeVisible();
+    await expectNoHorizontalOverflow('Info');
+
+    expect(errors, 'no uncaught browser errors').toEqual([]);
+  });
+});
