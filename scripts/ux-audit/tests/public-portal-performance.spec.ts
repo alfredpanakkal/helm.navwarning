@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { scanAxe } from '../axe';
 
 const SUPABASE_ORIGIN = 'https://ocqpfbkuiomzhbxxvemi.supabase.co';
 
@@ -1637,14 +1638,30 @@ test.describe('320px reflow', () => {
         .toBeLessThanOrEqual(dimensions.clientWidth);
     };
 
+    const expectNoSeriousAxeViolations = async (view: string) => {
+      const violations = await scanAxe(page);
+      const blocking = violations.filter((violation) =>
+        violation.impact === 'critical' || violation.impact === 'serious',
+      );
+      if (violations.length > blocking.length) {
+        console.log(`[axe ${view}] non-blocking WCAG findings:`, JSON.stringify(
+          violations.filter((violation) => !blocking.includes(violation)),
+        ));
+      }
+      expect(blocking, view + ' must have no serious/critical WCAG A/AA violations').toEqual([]);
+    };
+
     await expectNoHorizontalOverflow('Map');
+    await expectNoSeriousAxeViolations('Map');
     await openDataBank(page);
     await expectNoHorizontalOverflow('Data Bank');
+    await expectNoSeriousAxeViolations('Data Bank');
 
     await page.locator('#tab-btn-more').click();
     await page.locator('#more-item-about').click();
     await expect(page.locator('#tab-info')).toBeVisible();
     await expectNoHorizontalOverflow('Info');
+    await expectNoSeriousAxeViolations('Info');
 
     expect(errors, 'no uncaught browser errors').toEqual([]);
   });

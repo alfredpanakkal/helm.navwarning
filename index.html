@@ -830,8 +830,8 @@ body.is-mobile-map-device.mobile-map-expanded .mobile-map-restore { display: inl
       <div role="tablist" aria-label="Main navigation views" style="display:flex;gap:2px">
         <button type="button" class="nav-tab stacked active" data-tab="map" role="tab" aria-selected="true" aria-controls="tab-map" id="tab-btn-map" onclick="switchTab('map')" title="Map View"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg><span class="nav-tab-label">Map</span></button>
         <button type="button" class="nav-tab stacked" data-tab="data" role="tab" aria-selected="false" aria-controls="tab-data" id="tab-btn-data" onclick="switchTab('data')" title="Data Bank"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg><span class="nav-tab-label">Data</span></button>
-        <button class="nav-tab stacked" type="button" id="tab-btn-more" onclick="toggleMoreMenu()" aria-expanded="false" aria-haspopup="true" aria-controls="moreMenu" title="More"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg><span class="nav-tab-label">More</span></button>
       </div>
+      <button class="nav-tab stacked" type="button" id="tab-btn-more" onclick="toggleMoreMenu()" aria-expanded="false" aria-haspopup="true" aria-controls="moreMenu" title="More"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg><span class="nav-tab-label">More</span></button>
     </nav>
     <div class="more-scrim" id="moreScrim" onclick="toggleMoreMenu(false)" aria-hidden="true"></div>
     <div class="more-menu" id="moreMenu" role="menu" aria-label="More" hidden>
@@ -962,7 +962,7 @@ body.is-mobile-map-device.mobile-map-expanded .mobile-map-restore { display: inl
 
     <!-- Floating Map Controls Toggle Chip (reveals / collapses top controls) -->
     <button type="button" class="map-controls-chip is-expanded" id="mapControlsChip"
-            onclick="openNavAreaPicker()" aria-label="Select navigation area"
+            onclick="openNavAreaPicker()"
             title="Select a NAVAREA region">
       <!-- globe icon replaces the pulsing dot, because a dot looks like a status light -->
       <svg class="chip-icon" viewBox="0 0 24 24" width="14" height="14" fill="none"
