@@ -186,7 +186,7 @@ export const WarningHierarchyLines: React.FC<WarningHierarchyLinesProps> = ({
       <p className="text-[13px] font-[450] text-[var(--ink-body,#1f2937)] leading-snug line-clamp-2">{warningHeadline(w)}</p>
 
       {/* Line 3 — validity · source · status */}
-      <div className="flex items-center gap-1.5 text-[10px] text-[var(--ink-secondary,#5f6b7a)] font-mono min-w-0">
+      <div className="flex flex-wrap items-center gap-1.5 text-[10px] text-[var(--ink-secondary,#5f6b7a)] font-mono min-w-0">
         {severityLabel && <span className="shrink-0 font-medium text-[var(--ink-primary,#1D211E)]">{severityLabel}</span>}
         {severityLabel && validity && <span className="shrink-0 text-[var(--ink-tertiary,#8b97a5)]">·</span>}
         {validity && <span className="shrink-0">{validity}</span>}
