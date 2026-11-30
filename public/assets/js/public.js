@@ -139,7 +139,9 @@ window.switchTab = function(tab){
   });
   document.querySelectorAll('.nav-tab').forEach(t=>{
     t.classList.remove('active');
-    t.setAttribute('aria-selected', 'false');
+    if (t.getAttribute('role') === 'tab') {
+      t.setAttribute('aria-selected', 'false');
+    }
   });
   const panel = document.getElementById('tab-'+tab);
   if(panel){

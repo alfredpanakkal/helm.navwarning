@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { scanAxe } from '../axe';
 
 /**
  * Sprint 0 smoke suite: guards docs/ux-audit/do-not-break.md.
@@ -498,6 +499,50 @@ test.describe('resilience (authenticated)', () => {
     await expect(page.getByRole('button', { name: /Sync Live Feeds/ })).toBeEnabled({ timeout: 30_000 });
     await expect(page.locator('#databank-table-header')).toBeVisible();
     expect(await matchingCount(page)).toBe(5);
+
+    expect(errors, 'no uncaught page errors').toEqual([]);
+  });
+});
+
+test.describe('320px console reflow and accessibility (authenticated)', () => {
+  test.use({ viewport: { width: 320, height: 740 }, isMobile: true, hasTouch: true });
+  test.skip(!hasAdminCredentials, 'requires E2E_ADMIN_EMAIL and E2E_ADMIN_PASSWORD');
+
+  test('Map, Data Bank and Sources reflow without serious WCAG A/AA violations', async ({ page }) => {
+    const errors = watchPageErrors(page);
+    await openApp(page);
+    await signInAdmin(page);
+
+    for (const tab of ['Map View', 'Data Bank', 'Sources'] as const) {
+      await goTab(page, tab);
+      const dimensions = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+      }));
+      expect(dimensions.scrollWidth, tab + ' must reflow within 320 CSS px')
+        .toBeLessThanOrEqual(dimensions.clientWidth);
+
+      const violations = await scanAxe(page);
+      const blocking = violations.filter((violation) =>
+        violation.impact === 'critical' || violation.impact === 'serious',
+      );
+      if (violations.length > blocking.length) {
+        console.log(`[axe ${tab}] non-blocking WCAG findings:`, JSON.stringify(
+          violations.filter((violation) => !blocking.includes(violation)),
+        ));
+      }
+      expect(blocking, tab + ' must have no serious/critical WCAG A/AA violations').toEqual([]);
+    }
+
+    await goTab(page, 'Data Bank');
+    const mobileList = page.getByTestId('databank-mobile-warning-list');
+    await expect(mobileList).toBeVisible();
+    const actionHeights = await mobileList.locator('button:not(.touch-hit)').evaluateAll((buttons) =>
+      buttons.map((button) => button.getBoundingClientRect().height),
+    );
+    expect(actionHeights.length).toBeGreaterThan(0);
+    expect(actionHeights.every((height) => height >= 44), '320px Data Bank actions must remain touch-sized')
+      .toBe(true);
 
     expect(errors, 'no uncaught page errors').toEqual([]);
   });
