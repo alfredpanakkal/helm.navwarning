@@ -790,3 +790,76 @@ test.describe('touch targets (390x844, hasTouch, authenticated)', () => {
     expect(errors, 'no uncaught page errors').toEqual([]);
   });
 });
+
+test.describe('edit drawer (375px, authenticated)', () => {
+  test.use({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true });
+  test.skip(!hasAdminCredentials, 'requires E2E_ADMIN_EMAIL and E2E_ADMIN_PASSWORD');
+
+  test('opens as the only modal, contains keyboard focus and returns to warning details', async ({ page }) => {
+    const errors = watchPageErrors(page);
+    await openApp(page);
+    await signInAdmin(page);
+    await goTab(page, 'Data Bank');
+
+    const reviewFab = await openReviewModal(page);
+    await reviewFab.click();
+
+    const details = page.locator('[role="dialog"][aria-labelledby="warning-detail-title"]');
+    await expect(details).toBeVisible();
+    await details.getByRole('button', { name: /^Edit$/ }).click();
+
+    const editor = page.locator('[role="dialog"][aria-labelledby="wem-dialog-title"]');
+    await expect(editor).toBeVisible();
+    await expect(details).toBeVisible();
+    await expect(details).toHaveAttribute('aria-modal', 'false');
+    expect(await details.evaluate((el) => el.closest('[inert]') !== null))
+      .toBe(true);
+    expect(await details.evaluate((el) => el.closest('[aria-hidden="true"]') !== null))
+      .toBe(true);
+    await expect(page.locator('[role="dialog"][aria-modal="true"]')).toHaveCount(1);
+    expect(await page.evaluate('document.body.style.overflow')).toBe('hidden');
+    const closeButton = editor.getByRole('button', { name: 'Close edit modal' });
+    const cancelButton = editor.getByRole('button', { name: /^Cancel$/ });
+    await expect.poll(() => closeButton.evaluate((el) => el === document.activeElement)).toBe(true);
+
+    const panel = editor.locator(':scope > div').first();
+    const dimensions = await panel.evaluate((el) => ({
+      scrollWidth: el.scrollWidth,
+      clientWidth: el.clientWidth,
+      height: el.getBoundingClientRect().height,
+      viewportHeight: window.innerHeight,
+    }));
+    expect(dimensions.scrollWidth, 'edit drawer content must not overflow horizontally')
+      .toBeLessThanOrEqual(dimensions.clientWidth);
+    expect(dimensions.height).toBe(dimensions.viewportHeight);
+    const scrollArea = editor.locator('div.flex-1.overflow-y-auto').first();
+    expect(await scrollArea.evaluate((el) => getComputedStyle(el).overflowY)).toBe('auto');
+
+    await page.keyboard.press('Shift+Tab');
+    await expect.poll(() => cancelButton.evaluate((el) => el === document.activeElement)).toBe(true);
+    await page.keyboard.press('Tab');
+    await expect.poll(() => closeButton.evaluate((el) => el === document.activeElement)).toBe(true);
+
+    await editor.locator('#wem-title').fill('Temporary mobile test edit');
+    page.once('dialog', (dialog) => dialog.dismiss());
+    await page.keyboard.press('Escape');
+    await expect(editor).toBeVisible();
+    await expect(details).toHaveAttribute('aria-modal', 'false');
+    await expect(page.locator('[role="dialog"][aria-modal="true"]')).toHaveCount(1);
+
+    page.once('dialog', (dialog) => dialog.accept());
+    await cancelButton.click();
+    await expect(editor).toHaveCount(0);
+    await expect(details).toBeVisible();
+    await expect(details).toHaveAttribute('aria-modal', 'true');
+    expect(await details.evaluate((el) => el.closest('[inert]') === null))
+      .toBe(true);
+    await expect(page.locator('[role="dialog"][aria-modal="true"]')).toHaveCount(1);
+    await expect.poll(() => details.getByRole('button', { name: /^Edit$/ })
+      .evaluate((el) => el === document.activeElement)).toBe(true);
+    expect(await page.evaluate('document.body.style.overflow')).toBe('hidden');
+
+    expect(errors, 'no uncaught page errors').toEqual([]);
+  });
+});
+
