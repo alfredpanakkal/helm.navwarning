@@ -642,7 +642,7 @@ export const AdminDataBankTools: React.FC<AdminDataBankToolsProps> = ({ warnings
                                     w.status === 'active'
                                       ? 'bg-emerald-50 text-emerald-700'
                                       : w.status === 'superseded'
-                                      ? 'bg-slate-100 text-slate-600'
+                                      ? 'bg-surface-subtle text-ink-secondary'
                                       : 'bg-amber-50 text-amber-700'
                                   }`}
                                 >

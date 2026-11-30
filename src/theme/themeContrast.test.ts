@@ -241,3 +241,18 @@ describe('Competitor Warning Design Study: Pin & Severity Ring Contrast (Phase 5
     }
   });
 });
+
+describe('neutral console state token usage', () => {
+  const sources = [
+    readFileSync(new URL('../utils/statusModel.ts', import.meta.url), 'utf8'),
+    readFileSync(new URL('../utils/warningAnalyzer.ts', import.meta.url), 'utf8'),
+    readFileSync(new URL('../components/AdminDataBankTools.tsx', import.meta.url), 'utf8'),
+  ];
+
+  it('uses theme tokens instead of raw slate utility classes for neutral states', () => {
+    for (const source of sources) {
+      expect(source).not.toMatch(/\b(?:bg|text|border)-slate-\d+/);
+    }
+  });
+});
+

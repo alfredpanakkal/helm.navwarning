@@ -80,7 +80,7 @@ export const HAZARD_CATEGORIES: Record<HazardCategory, HazardCategoryMeta> = {
     label: 'General Navigational',
     shortLabel: 'General',
     description: 'Standard navigational safety notices, harbor regulations, chart corrections',
-    badgeClass: 'bg-slate-100/90 text-slate-800 border-slate-300 dark:bg-slate-900/60 dark:text-slate-300 dark:border-slate-700',
+    badgeClass: 'bg-surface-subtle text-ink-secondary border-hairline',
     accentColor: '#64748b',
     iconName: 'alert-triangle',
   },
