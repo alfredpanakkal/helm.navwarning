@@ -36,8 +36,8 @@ export const STATUS_LOOKUP: Record<UnifiedStatusType, StatusBadgeInfo> = {
     status: 'stale',
     label: 'Stale',
     symbol: '◌',
-    badgeClass: 'bg-slate-100 text-slate-700 border-slate-300',
-    textClass: 'text-slate-600',
+    badgeClass: 'bg-surface-subtle text-ink-secondary border-hairline',
+    textClass: 'text-ink-secondary',
   },
   syncing: {
     status: 'syncing',
