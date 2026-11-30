@@ -22,6 +22,18 @@ export function warningConfidence(w: NavWarning): WarningConfidenceBand {
   return 'NEEDS_REVIEW';
 }
 
+/** Human-readable hazard severity; intentionally separate from extraction confidence. */
+export function warningSeverityLabel(severity: NavWarning['severity']): string {
+  switch (severity) {
+    case 'critical': return 'Critical severity';
+    case 'high': return 'High severity';
+    case 'moderate': return 'Moderate severity';
+    case null:
+    case undefined: return 'Severity not recorded';
+    default: return 'Severity unavailable';
+  }
+}
+
 export function warningHeadline(w: NavWarning): string {
   return w.title || w.area_text || w.issued_text;
 }
@@ -140,6 +152,7 @@ export const WarningHierarchyLines: React.FC<WarningHierarchyLinesProps> = ({
   const coastal = isCoastalWarning(w);
   const source = warningSourceLabel(w, sources);
   const validity = formatWarningValidity(w);
+  const severityLabel = warningSeverityLabel(w.severity);
   return (
     <div className={`space-y-0.5 ${className}`}>
       {/* Line 1 — ID & NAVAREA (secondary, prominent) */}
@@ -175,7 +188,9 @@ export const WarningHierarchyLines: React.FC<WarningHierarchyLinesProps> = ({
       <p className="text-[13px] font-[450] text-[var(--ink-body,#1f2937)] leading-snug line-clamp-2">{warningHeadline(w)}</p>
 
       {/* Line 3 — validity · source · status */}
-      <div className="flex items-center gap-1.5 text-[10px] text-[var(--ink-secondary,#5f6b7a)] font-mono min-w-0">
+      <div className="flex flex-wrap items-center gap-1.5 text-[10px] text-[var(--ink-secondary,#5f6b7a)] font-mono min-w-0">
+        <span className="shrink-0 font-medium text-[var(--ink-primary,#1D211E)]">{severityLabel}</span>
+        {validity && <span className="shrink-0 text-[var(--ink-tertiary,#8b97a5)]">·</span>}
         {validity && <span className="shrink-0">{validity}</span>}
         {validity && <span className="shrink-0 text-[var(--ink-tertiary,#8b97a5)]">·</span>}
         <span className="truncate" title={source}>

@@ -368,7 +368,7 @@ export const DataBankWarningList: React.FC<DataBankWarningListProps> = ({
           alone is not announced by assistive tech). */}
       <span role="status" aria-live="polite" className="sr-only">{verifyAnnouncement}</span>
       {/* Mobile Card List (visible on mobile < md) */}
-      <div className="block md:hidden space-y-3">
+      <div data-testid="databank-mobile-warning-list" className="block md:hidden space-y-3">
         {/* Mobile Shifter & Sorting Header */}
         <div className="flex items-center justify-between p-2.5 bg-gw-panel border-2 border-gw-primary rounded-xl text-xs font-bold">
           <div className="flex items-center gap-1.5">
@@ -457,6 +457,7 @@ export const DataBankWarningList: React.FC<DataBankWarningListProps> = ({
               return (
                 <div
                   key={cardId}
+                  data-testid="databank-mobile-warning-card"
                   className="bg-transparent border-b border-[var(--hairline-alt,#f2f5f8)] transition-colors"
                 >
                   <div className="py-2.5 px-1">

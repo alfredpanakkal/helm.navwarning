@@ -311,6 +311,38 @@ test.describe('data bank (authenticated)', () => {
   });
 });
 
+test.describe('data bank review list (mobile)', () => {
+  test.use({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true });
+  test.skip(!hasAdminCredentials, 'requires E2E_ADMIN_EMAIL and E2E_ADMIN_PASSWORD');
+
+  test('uses readable mobile cards, avoids page overflow and keeps card actions touch-sized', async ({ page }) => {
+    const errors = watchPageErrors(page);
+    await openApp(page);
+    await signInAdmin(page);
+    await goTab(page, 'Data Bank');
+
+    const mobileList = page.getByTestId('databank-mobile-warning-list');
+    await expect(mobileList).toBeVisible();
+    await expect(page.getByTestId('databank-mobile-warning-card').first()).toBeVisible();
+
+    const layout = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      clientWidth: document.documentElement.clientWidth,
+    }));
+    expect(layout.scrollWidth, 'mobile Data Bank must not create horizontal page overflow')
+      .toBeLessThanOrEqual(layout.clientWidth);
+
+    const actionHeights = await mobileList.locator('button:not(.touch-hit)').evaluateAll((buttons) =>
+      buttons.map((button) => button.getBoundingClientRect().height),
+    );
+    expect(actionHeights.length).toBeGreaterThan(0);
+    expect(actionHeights.every((height) => height >= 44), 'mobile card controls must be at least 44px high')
+      .toBe(true);
+
+    expect(errors, 'no uncaught page errors').toEqual([]);
+  });
+});
+
 test.describe('map (authenticated)', () => {
   test.skip(!hasAdminCredentials, 'requires E2E_ADMIN_EMAIL and E2E_ADMIN_PASSWORD');
 
