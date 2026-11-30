@@ -799,6 +799,7 @@ export default function App() {
       {selectedWarning && (
         <WarningDetailModal
           warning={selectedWarning}
+          isBackgrounded={!!editingWarning}
           onClose={() => setSelectedWarning(null)}
           onVerify={handleVerifyWarning}
           onEditWarning={(w) => setEditingWarning(w)}

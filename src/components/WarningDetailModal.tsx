@@ -44,6 +44,8 @@ import { useModalBehavior } from '../hooks/useModalBehavior';
 
 interface WarningDetailModalProps {
   warning: NavWarning | null;
+  /** Marks the details dialog inert while the higher-priority edit drawer is open. */
+  isBackgrounded?: boolean;
   onClose: () => void;
   onVerify?: (warningId: string) => void | Promise<{ ok: boolean; error?: string }>;
   /** Opens the admin edit modal for this warning (phone replacement for the desktop-only Edit FAB). */
@@ -59,6 +61,7 @@ interface WarningDetailModalProps {
 
 export const WarningDetailModal: React.FC<WarningDetailModalProps> = ({
   warning,
+  isBackgrounded = false,
   onClose,
   onVerify,
   onEditWarning,
@@ -90,13 +93,13 @@ export const WarningDetailModal: React.FC<WarningDetailModalProps> = ({
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      if (e.key === 'Escape' && !isBackgrounded) {
         onClose();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose]);
+  }, [onClose, isBackgrounded]);
 
   // Audit trail: fetch read-only nav_warning_audits rows the first time the
   // Audit tab is opened for this warning. Reads go through the admin-guarded
@@ -194,9 +197,9 @@ export const WarningDetailModal: React.FC<WarningDetailModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-console-overlay bg-gw-primary/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div aria-hidden={isBackgrounded || undefined} inert={isBackgrounded} className="fixed inset-0 z-console-overlay bg-gw-primary/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
       <span role="status" aria-live="polite" className="sr-only">{verifyAnnouncement}</span>
-      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="warning-detail-title" className="bg-gw-panel border-2 border-gw-primary rounded-xl sm:rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden my-auto">
+      <div ref={dialogRef} role="dialog" aria-modal={!isBackgrounded} aria-labelledby="warning-detail-title" className="bg-gw-panel border-2 border-gw-primary rounded-xl sm:rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden my-auto">
         {/* Header Metadata */}
         <div className="p-4 sm:p-5 border-b-2 border-gw-primary bg-gw-bg">
           <div className="flex items-start justify-between gap-3">
