@@ -10,9 +10,9 @@ describe('warningSeverityLabel', () => {
     expect(warningSeverityLabel(severity)).toBe(expected);
   });
 
-  it('does not infer a severity when the API has no recognized value', () => {
-    expect(warningSeverityLabel(null)).toBeNull();
-    expect(warningSeverityLabel(undefined)).toBeNull();
-    expect(warningSeverityLabel('unknown' as never)).toBeNull();
+  it('labels missing or unsupported severity without inferring a hazard level', () => {
+    expect(warningSeverityLabel(null)).toBe('Severity not recorded');
+    expect(warningSeverityLabel(undefined)).toBe('Severity not recorded');
+    expect(warningSeverityLabel('unknown' as never)).toBe('Severity unavailable');
   });
 });
