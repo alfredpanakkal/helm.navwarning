@@ -40,7 +40,7 @@ async function signInAdmin(page: Page) {
   await expect(dialog).toBeVisible();
   await dialog.locator('input[type="email"]').fill(ADMIN_EMAIL);
   await dialog.locator('input[type="password"]').fill(ADMIN_PASSWORD);
-  await dialog.getByRole('button', { name: /Unlock Admin Mode/ }).click();
+  await dialog.getByRole('button', { name: /Unlock admin mode/i }).click();
   await expect(page.getByRole('button', { name: 'Sign out of admin session' }))
     .toBeVisible({ timeout: 60_000 });
 }
