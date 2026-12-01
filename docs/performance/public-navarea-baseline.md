@@ -110,7 +110,6 @@ Before merge:
 5. Resolve the separate Cloudflare `Workers Builds: navarea` failure; the connected Cloudflare API currently returns 403 for build-log retrieval.
 
 
-
 ## Follow-up production PageSpeed baseline (2026-12-01)
 
 **Target:** `https://navarea.helmology.com/`  
