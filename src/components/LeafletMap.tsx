@@ -1374,7 +1374,7 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
         ref={mapRef}
         role="region"
         aria-label="Interactive chart of live navigational warnings. Use arrow keys to pan and plus or minus to zoom."
-        className="absolute inset-x-0 top-14 bottom-0 z-0 w-full md:inset-0 md:h-full"
+        className="absolute inset-x-0 top-28 bottom-0 z-0 w-full md:inset-0 md:h-full"
       ></div>
 
       {unplottedCount > 0 && (
@@ -1439,7 +1439,7 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
         type="button"
         className={`map-controls-chip absolute top-2 left-2 z-[520] inline-flex min-h-11 items-center gap-2 rounded-md border border-hairline bg-canvas px-3 py-2 text-xs font-medium text-ink-primary shadow-sm backdrop-blur-sm ${isTopFiltersOpen ? 'is-expanded' : ''}`}
         onClick={() => setIsTopFiltersOpen(!isTopFiltersOpen)}
-        aria-label={`${currentNavArea === 'ALL' ? 'Global View' : `NAVAREA ${currentNavArea}`} ${renderedWarnings.length} live`}
+        aria-describedby="chipToggleDescription"
         title="Toggle navigation area filter and controls"
         aria-expanded={isTopFiltersOpen}
       >
@@ -1450,6 +1450,7 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
         <span className="chip-count" id="chipLiveCount">
           {renderedWarnings.length} live
         </span>
+        <span id="chipToggleDescription" className="sr-only">Toggle navigation area filter and controls</span>
         <ChevronDown
           className={`chip-chevron w-3.5 h-3.5 transition-transform duration-200 ${
             isTopFiltersOpen ? 'rotate-180' : ''
@@ -1595,10 +1596,10 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
       )}
 
       {/* TOP-RIGHT TOOLBAR: Re-center, Focus, Layers, Coordinate Picker (Public Harmonized) */}
-      <div className="map-ctrl-topright" role="toolbar" aria-label="Map Navigation Controls">
+      <div className="map-ctrl-topright absolute top-[60px] left-2 z-[520] flex items-center gap-1.5" role="toolbar" aria-label="Map Navigation Controls">
         <button
           type="button"
-          className="map-recenter-pill-btn"
+          className="map-recenter-pill-btn inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-hairline bg-canvas px-3 text-xs font-medium text-ink-primary shadow-sm"
           onClick={() => autoFrameMap(renderedWarnings)}
           title="Re-center / Locate all active warnings"
           aria-label="Re-center navigation area on map"
@@ -1613,7 +1614,7 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
 
         <button
           type="button"
-          className={`map-focus-btn ${isFocused ? 'active' : ''}`}
+          className={`map-focus-btn ${isFocused ? 'active' : ''} inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border border-hairline bg-canvas text-ink-primary shadow-sm`}
           onClick={toggleFocus}
           title={isFocused ? 'Exit Focus Mode (Esc)' : 'Maximize Map View (Focus Mode)'}
           aria-label={isFocused ? 'Exit focus mode' : 'Maximize map view full screen'}
@@ -1627,7 +1628,7 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
 
         <button
           type="button"
-          className={`map-gear-btn ${isLayerSettingsOpen ? 'active' : ''}`}
+          className={`map-gear-btn ${isLayerSettingsOpen ? 'active' : ''} inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border border-hairline bg-canvas text-ink-primary shadow-sm`}
           onClick={(e) => {
             e.stopPropagation();
             if (isLegendOpen) setIsLegendOpen(false);
@@ -1642,7 +1643,7 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
 
         <button
           type="button"
-          className={`map-coord-btn ${isLegendOpen ? 'is-active' : ''}`}
+          className={`map-coord-btn ${isLegendOpen ? 'is-active' : ''} inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border border-hairline bg-canvas text-ink-primary shadow-sm`}
           onClick={(e) => {
             e.stopPropagation();
             if (isLayerSettingsOpen) setIsLayerSettingsOpen(false);
@@ -1657,7 +1658,7 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
 
         <button
           type="button"
-          className={`map-coord-btn ${isCoordPickerActive ? 'is-active' : ''}`}
+          className={`map-coord-btn ${isCoordPickerActive ? 'is-active' : ''} inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border border-hairline bg-canvas text-ink-primary shadow-sm`}
           onClick={() => setIsCoordPickerActive(!isCoordPickerActive)}
           title="Coordinate Picker — click map for exact position"
           aria-label="Toggle coordinate picker"
