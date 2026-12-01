@@ -13,11 +13,15 @@ const FOCUSABLE_SELECTOR =
  *    WCAG 2.4.3 for aria-modal overlays — Tab/Shift+Tab wrap first<->last)
  * Escape-to-close stays at each call site (WarningDetailModal pattern).
  */
-export function useModalBehavior(ref: RefObject<HTMLElement | null>, active: boolean) {
+export function useModalBehavior(
+  ref: RefObject<HTMLElement | null>,
+  active: boolean,
+  returnFocusTarget?: HTMLElement | null
+) {
   useEffect(() => {
     if (!active) return;
     const node = ref.current;
-    const previouslyFocused = document.activeElement as HTMLElement | null;
+    const previouslyFocused = returnFocusTarget ?? (document.activeElement as HTMLElement | null);
     const initialFocusables = node?.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR);
     if (initialFocusables && initialFocusables.length > 0) initialFocusables[0].focus();
     const prevOverflow = document.body.style.overflow;
@@ -59,5 +63,5 @@ export function useModalBehavior(ref: RefObject<HTMLElement | null>, active: boo
         });
       }
     };
-  }, [active, ref]);
+  }, [active, ref, returnFocusTarget]);
 }
