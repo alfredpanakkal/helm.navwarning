@@ -182,7 +182,7 @@ test.describe('public workspace interaction regressions', () => {
   });
 
   test('onboarding step controls have 44px hit targets while visible dots stay compact', async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
+    await page.setViewportSize({ width: 320, height: 844 });
     await installPublicApiMock(page, emptyState(), { showOnboarding: true });
     await page.goto('/', { waitUntil: 'domcontentloaded' });
 
@@ -212,7 +212,7 @@ test.describe('public workspace interaction regressions', () => {
   });
 
   test('warning markers have 44px hit areas without changing their visible size', async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
+    await page.setViewportSize({ width: 320, height: 844 });
     await installPublicApiMock(page, {
       spatialRows: [publicWarning()],
       textRows: [bulletin()],
