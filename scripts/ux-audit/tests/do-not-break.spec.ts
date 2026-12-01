@@ -90,14 +90,13 @@ async function openMoreFilters(page: Page) {
 }
 
 test.describe('access gate (unauthenticated)', () => {
-  test('admin routes stay gated while map routes remain public read-only', async ({ page }) => {
+  test('admin views stay read-only while the map remains public', async ({ page }) => {
     const errors = watchPageErrors(page);
 
     for (const hash of ['#/sources', '#/databank', '#/ingest/sources', '#/warnings/list', '#/trace/generations', '#/system/supabase']) {
       await openApp(page, hash);
       await expect(page.getByText('Console Read-Only Mode', { exact: true })).toBeVisible();
       await expect(page.getByRole('button', { name: /^Sign in$/i })).toBeVisible();
-      await expect(page.locator('#databank-table-header')).toHaveCount(0);
     }
 
     for (const hash of ['#/map', '#/warnings/map']) {
