@@ -4,14 +4,13 @@ import { scanAxe } from '../axe';
 /**
  * Sprint 0 smoke suite: guards docs/ux-audit/do-not-break.md.
  *
- * POLICY UPDATE (PR #27): the whole console requires an authenticated admin
- * session. Map, Data Bank and Sources are no longer public. This suite is
- * therefore split in two:
+ * The console map remains public read-only; administrative views remain
+ * read-only until a verified admin session is established. Unauthenticated
+ * tests guard that distinction and ensure client-side flags cannot unlock it.
  *
- *  1. Unauthenticated tests — the Administrative Gate must be active on every
- *     tab and every hash route, stored client-side flags (helm_admin_mode,
- *     helm_admin_token, hwUI) must never grant access, and the gate's
- *     "Admin Sign In" button must open the real Supabase login modal.
+ * Authenticated tests sign in through the same UI a human uses. They run only
+ * when E2E_ADMIN_EMAIL and E2E_ADMIN_PASSWORD are configured.
+ *
  *  2. Authenticated tests — the content behaviours (data bank, map, warning
  *     details, sources, admin views, resilience). These run only when
  *     E2E_ADMIN_EMAIL and E2E_ADMIN_PASSWORD are set; they sign in through
@@ -41,12 +40,14 @@ async function openApp(page: Page, hash?: string) {
 }
 
 async function signInAdmin(page: Page) {
-  await page.getByRole('button', { name: /^Admin Sign In$/ }).click();
-  await expect(page.getByText('Admin Access Gate')).toBeVisible();
-  await page.locator('input[type="email"]').fill(ADMIN_EMAIL);
-  await page.locator('input[type="password"]').fill(ADMIN_PASSWORD);
-  await page.getByRole('button', { name: /Unlock Admin Mode/ }).click();
-  await expect(page.getByText('Administrative Gate Active')).toBeHidden({ timeout: 60_000 });
+  await page.getByRole('button', { name: /^Sign in$/i }).click();
+  const dialog = page.getByRole('dialog', { name: /Admin access gate/i });
+  await expect(dialog).toBeVisible();
+  await dialog.locator('input[type="email"]').fill(ADMIN_EMAIL);
+  await dialog.locator('input[type="password"]').fill(ADMIN_PASSWORD);
+  await dialog.getByRole('button', { name: /Unlock Admin Mode/ }).click();
+  await expect(page.getByRole('button', { name: 'Sign out of admin session' }))
+    .toBeVisible({ timeout: 60_000 });
 }
 
 async function matchingCount(page: Page): Promise<number> {
@@ -56,10 +57,8 @@ async function matchingCount(page: Page): Promise<number> {
   return Number(match![1]);
 }
 
-// 4-section IA (2026-10-24): section tabs (Warnings / Ingest / Trace / System)
-// live in the desktop header and the mobile bottom quick-nav; view sub-tabs
-// ("Map View", "Data Bank", "Sources", ...) live in the header section strip.
-// goTab activates the owning section first, then clicks the view sub-tab.
+// Console views are buttons in the desktop navigation rail and menu items on
+// mobile. Keep one helper so the same interaction works at every test viewport.
 const TAB_SECTION: Record<string, string> = {
   'Map View': 'Warnings',
   'Data Bank': 'Warnings',
@@ -73,12 +72,14 @@ const TAB_SECTION: Record<string, string> = {
 };
 
 async function goTab(page: Page, name: keyof typeof TAB_SECTION) {
-  const section = TAB_SECTION[name];
-  const sectionTab = page.getByRole('tab', { name: new RegExp('^' + section, 'i') });
-  if ((await sectionTab.getAttribute('aria-selected')) !== 'true') {
-    await sectionTab.click();
+  const desktopNav = page.getByRole('navigation', { name: 'Console sections and views' });
+  if (await desktopNav.isVisible()) {
+    await desktopNav.getByRole('button', { name, exact: true }).click();
+    return;
   }
-  await page.getByRole('tab', { name: new RegExp('^' + name, 'i') }).click();
+
+  await page.getByRole('button', { name: 'Open console menu' }).click();
+  await page.getByRole('menuitem', { name, exact: true }).click();
 }
 
 /**
@@ -98,16 +99,16 @@ test.describe('access gate (unauthenticated)', () => {
 
     for (const hash of ['#/sources', '#/databank', '#/ingest/sources', '#/warnings/list', '#/trace/generations', '#/system/supabase']) {
       await openApp(page, hash);
-      await expect(page.getByText('Administrative Gate Active')).toBeVisible();
-      await expect(page.getByRole('button', { name: /^Admin Sign In$/ })).toBeVisible();
+      await expect(page.getByText('Console Read-Only Mode', { exact: true })).toBeVisible();
+      await expect(page.getByRole('button', { name: /^Sign in$/i })).toBeVisible();
       await expect(page.locator('#databank-table-header')).toHaveCount(0);
     }
 
     for (const hash of ['#/map', '#/warnings/map']) {
       await openApp(page, hash);
       await expect(page.locator('#main-content')).toBeVisible();
-      await expect(page.getByText('Administrative Gate Active')).toBeHidden();
-      await expect(page.getByRole('button', { name: /^Admin Sign In$/ })).toBeVisible();
+      await expect(page.getByText('Console Read-Only Mode', { exact: true })).toBeHidden();
+      await expect(page.getByRole('button', { name: /^Sign in$/i })).toBeVisible();
     }
 
     expect(errors, 'no uncaught page errors').toEqual([]);
@@ -123,7 +124,7 @@ test.describe('access gate (unauthenticated)', () => {
 
     await openApp(page, '#/databank');
 
-    await expect(page.getByText('Administrative Gate Active')).toBeVisible();
+    await expect(page.getByText('Console Read-Only Mode', { exact: true })).toBeVisible();
     // The App must purge the spoofable legacy flags on mount.
     await expect
       .poll(async () => page.evaluate('JSON.stringify({ m: localStorage.getItem("helm_admin_mode"), t: sessionStorage.getItem("helm_admin_token"), u: localStorage.getItem("hwUI") })'))
@@ -136,15 +137,15 @@ test.describe('access gate (unauthenticated)', () => {
     const errors = watchPageErrors(page);
     await openApp(page, '#/databank');
 
-    await page.getByRole('button', { name: /^Admin Sign In$/ }).click();
-    await expect(page.getByText('Admin Access Gate')).toBeVisible();
+    await page.getByRole('button', { name: /^Sign in$/i }).click();
+    await expect(page.getByRole('dialog', { name: /Admin access gate/i })).toBeVisible();
     await expect(page.locator('input[type="email"]')).toBeVisible();
     await expect(page.locator('input[type="password"]')).toBeVisible();
 
     // Cancel via Escape; the gate must still be active afterwards.
     await page.keyboard.press('Escape');
-    await expect(page.getByText('Admin Access Gate')).toBeHidden();
-    await expect(page.getByText('Administrative Gate Active')).toBeVisible();
+    await expect(page.getByRole('dialog', { name: /Admin access gate/i })).toBeHidden();
+    await expect(page.getByText('Console Read-Only Mode', { exact: true })).toBeVisible();
 
     expect(errors, 'no uncaught page errors').toEqual([]);
   });
@@ -153,26 +154,27 @@ test.describe('access gate (unauthenticated)', () => {
     const errors = watchPageErrors(page);
     await openApp(page);
 
-    // 4-section IA: section tabs in the header, view sub-tabs in the strip.
-    await expect(page.getByRole('tab', { name: /^Warnings/i })).toBeVisible();
-    await expect(page.getByRole('tab', { name: /^Ingest/i })).toBeVisible();
-    await expect(page.getByRole('tab', { name: /^Trace/i })).toBeVisible();
-    await expect(page.getByRole('tab', { name: /^System/i })).toBeVisible();
-    // Warnings is the default section: Map View + Data Bank sub-tabs are present.
-    await expect(page.getByRole('tab', { name: /^Map View/i })).toBeVisible();
-    await expect(page.getByRole('tab', { name: /^Data Bank/i })).toBeVisible();
-    await expect(page.getByText('Helm.Warning', { exact: true }).first()).toBeVisible();
-    await expect(page.locator('button[title="Jump to active NAVWARNs in Data Bank"]')).toBeVisible();
+    const nav = page.getByRole('navigation', { name: 'Console sections and views' });
+    for (const section of ['Warnings', 'Ingest', 'Trace', 'System']) {
+      await expect(nav.getByRole('button', { name: section, exact: true })).toBeVisible();
+    }
+    await expect(nav.getByRole('button', { name: 'Map View', exact: true }))
+      .toHaveAttribute('aria-current', 'page');
+    await expect(nav.getByRole('button', { name: 'Data Bank', exact: true })).toBeVisible();
 
     await goTab(page, 'Data Bank');
-    await expect(page.getByRole('tab', { name: /^Data Bank/i })).toHaveAttribute('aria-selected', 'true');
-    await expect(page.getByRole('tab', { name: /^Warnings/i })).toHaveAttribute('aria-selected', 'true');
-    await expect(page.getByText('Administrative Gate Active')).toBeVisible();
+    await expect(nav.getByRole('button', { name: 'Data Bank', exact: true }))
+      .toHaveAttribute('aria-current', 'page');
+    await expect(nav.getByRole('button', { name: 'Warnings', exact: true }))
+      .toHaveAttribute('aria-current', 'true');
+    await expect(page.getByText('Console Read-Only Mode', { exact: true })).toBeVisible();
 
     await goTab(page, 'Sources');
-    await expect(page.getByRole('tab', { name: /^Sources/i })).toHaveAttribute('aria-selected', 'true');
-    await expect(page.getByRole('tab', { name: /^Ingest/i })).toHaveAttribute('aria-selected', 'true');
-    await expect(page.getByText('Administrative Gate Active')).toBeVisible();
+    await expect(nav.getByRole('button', { name: 'Sources', exact: true }))
+      .toHaveAttribute('aria-current', 'page');
+    await expect(nav.getByRole('button', { name: 'Ingest', exact: true }))
+      .toHaveAttribute('aria-current', 'true');
+    await expect(page.getByText('Console Read-Only Mode', { exact: true })).toBeVisible();
 
     expect(errors, 'no uncaught page errors').toEqual([]);
   });
@@ -181,15 +183,20 @@ test.describe('access gate (unauthenticated)', () => {
     const errors = watchPageErrors(page);
     // Legacy single-segment alias (no slash) keeps working.
     await openApp(page, '#sources');
-    await expect(page.getByRole('tab', { name: /^Sources/i })).toHaveAttribute('aria-selected', 'true');
-    await expect(page.getByRole('tab', { name: /^Ingest/i })).toHaveAttribute('aria-selected', 'true');
-    await expect(page.getByText('Administrative Gate Active')).toBeVisible();
+    const nav = page.getByRole('navigation', { name: 'Console sections and views' });
+    await expect(nav.getByRole('button', { name: 'Sources', exact: true }))
+      .toHaveAttribute('aria-current', 'page');
+    await expect(nav.getByRole('button', { name: 'Ingest', exact: true }))
+      .toHaveAttribute('aria-current', 'true');
+    await expect(page.getByText('Console Read-Only Mode', { exact: true })).toBeVisible();
 
     // New two-segment grammar.
     await openApp(page, '#/warnings/list');
-    await expect(page.getByRole('tab', { name: /^Data Bank/i })).toHaveAttribute('aria-selected', 'true');
-    await expect(page.getByRole('tab', { name: /^Warnings/i })).toHaveAttribute('aria-selected', 'true');
-    await expect(page.getByText('Administrative Gate Active')).toBeVisible();
+    await expect(nav.getByRole('button', { name: 'Data Bank', exact: true }))
+      .toHaveAttribute('aria-current', 'page');
+    await expect(nav.getByRole('button', { name: 'Warnings', exact: true }))
+      .toHaveAttribute('aria-current', 'true');
+    await expect(page.getByText('Console Read-Only Mode', { exact: true })).toBeVisible();
     expect(errors).toEqual([]);
   });
 });
@@ -452,17 +459,17 @@ test.describe('admin gate (mobile)', () => {
     await page.getByRole('button', { name: 'Open console menu' }).click();
     await page.getByRole('menuitem', { name: 'Map View', exact: true }).click();
     await expect(page.locator('#main-content')).toBeVisible();
-    await expect(page.getByText('Administrative Gate Active')).toBeHidden();
+    await expect(page.getByText('Console Read-Only Mode', { exact: true })).toBeHidden();
 
     for (const label of ['Pipeline', 'Audit Log', 'Supabase Server'] as const) {
       await page.getByRole('button', { name: 'Open console menu' }).click();
       await page.getByRole('menuitem', { name: label, exact: true }).click();
-      await expect(page.getByText('Administrative Gate Active')).toBeVisible();
+      await expect(page.getByText('Console Read-Only Mode', { exact: true })).toBeVisible();
     }
 
     // The only recovery path is the real login modal.
-    await page.getByRole('button', { name: /^Admin Sign In$/ }).click();
-    await expect(page.getByText('Admin Access Gate')).toBeVisible();
+    await page.getByRole('button', { name: /^Sign in$/i }).click();
+    await expect(page.getByRole('dialog', { name: /Admin access gate/i })).toBeVisible();
 
     expect(errors, 'no uncaught page errors').toEqual([]);
   });
