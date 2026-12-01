@@ -478,7 +478,7 @@ test.describe('admin views (authenticated)', () => {
     await openApp(page);
     await signInAdmin(page);
 
-    const views: Array<[string, string]> = [
+    const views: Array<[ConsoleView, string]> = [
       ['Pipeline', 'CANDIDATE DISCOVERY & INGESTION TOOLS'],
       ['Manual Parser', 'MANUAL WARNING PARSER & OVERRIDE WORKFLOW'],
       ['Bulk Import', 'BULK INGESTION & NAVAREA IMPORTER'],
