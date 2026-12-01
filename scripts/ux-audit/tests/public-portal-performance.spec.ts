@@ -222,18 +222,24 @@ test.describe('public workspace interaction regressions', () => {
     const marker = page.locator('.nw-public-warning-marker').first();
     await expect(marker).toBeVisible({ timeout: 30_000 });
     const sizes = await marker.evaluate((element) => {
-      const visual = element.querySelector('[role="img"]');
+      const accessibleTarget = element.querySelector('[role="img"]');
+      const visual = element.querySelector('.nw-public-warning-marker-visual');
       const hit = element.getBoundingClientRect();
+      const target = accessibleTarget?.getBoundingClientRect();
       const visible = visual?.getBoundingClientRect();
       return {
         hitWidth: hit.width,
         hitHeight: hit.height,
+        targetWidth: target?.width ?? 0,
+        targetHeight: target?.height ?? 0,
         visibleWidth: visible?.width ?? 0,
         visibleHeight: visible?.height ?? 0,
       };
     });
     expect(sizes.hitWidth).toBe(44);
     expect(sizes.hitHeight).toBe(44);
+    expect(sizes.targetWidth).toBe(44);
+    expect(sizes.targetHeight).toBe(44);
     expect(sizes.visibleWidth).toBe(26);
     expect(sizes.visibleHeight).toBe(26);
   });
