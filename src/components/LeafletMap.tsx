@@ -298,7 +298,7 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
       // Cluster Group with Dual-Ring Severity Badges (Plan Spec 2.1)
       clusterGroupRef.current = L.markerClusterGroup({
         showCoverageOnHover: false,
-        maxClusterRadius: 50,
+        maxClusterRadius: (zoom) => (zoom <= 5 ? 60 : 50),
         spiderfyOnMaxZoom: true,
         clusterPane: 'navWarnMarkerPane',
         iconCreateFunction: (cluster) => {
