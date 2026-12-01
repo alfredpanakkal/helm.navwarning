@@ -298,7 +298,7 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
       // Cluster Group with Dual-Ring Severity Badges (Plan Spec 2.1)
       clusterGroupRef.current = L.markerClusterGroup({
         showCoverageOnHover: false,
-        maxClusterRadius: 50,
+        maxClusterRadius: 60, // Preserve a 24px safe gap between 36px cluster targets at global zoom.
         spiderfyOnMaxZoom: true,
         clusterPane: 'navWarnMarkerPane',
         iconCreateFunction: (cluster) => {
@@ -643,6 +643,7 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
           w.sub_area || undefined
         );
 
+        const markerAccessibleName = `NAVAREA ${w.navarea || 'unknown'} warning ${w.source_warning_id || w.warning_id || 'unidentified'}`;
         const icon = L.divIcon({
           className: 'nw-marker-wrap',
           html: badgeHtml,
@@ -653,7 +654,9 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
         const m = L.marker(coords, {
           icon,
           pane: 'navWarnMarkerPane',
+          title: markerAccessibleName,
         }).addTo(activeMarkerLayer);
+        m.getElement()?.setAttribute('aria-label', markerAccessibleName);
         (m as any).warningData = w;
 
         m.on('click', () => onSelectWarning(w));
@@ -1434,7 +1437,7 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
         type="button"
         className={`map-controls-chip ${isTopFiltersOpen ? 'is-expanded' : ''}`}
         onClick={() => setIsTopFiltersOpen(!isTopFiltersOpen)}
-        aria-label="Toggle map filter controls"
+        aria-label={`Toggle map filter controls — ${currentNavArea === 'ALL' ? 'Global View' : `NAVAREA ${currentNavArea}`} — ${renderedWarnings.length} live`}
         title="Toggle navigation area filter and controls"
         aria-expanded={isTopFiltersOpen}
       >
