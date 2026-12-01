@@ -488,7 +488,7 @@ test.describe('admin views (authenticated)', () => {
     ];
 
     for (const [tab, heading] of views) {
-      await goTab(page, tab as keyof typeof TAB_SECTION);
+      await goTab(page, tab);
       await expect(page.getByText(heading).first()).toBeVisible();
     }
 
