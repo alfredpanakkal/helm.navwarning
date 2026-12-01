@@ -22,6 +22,7 @@ interface WarningEditModalProps {
   warning: NavWarning | null;
   onClose: () => void;
   onSaved: (result: WarningEditResult, warning: NavWarning) => void;
+  returnFocusTarget?: HTMLElement | null;
 }
 
 /** datetime-local value from an ISO string (or '' when null). */
@@ -133,7 +134,7 @@ export const WarningEditModal: React.FC<WarningEditModalProps> = ({ warning, onC
     : null;
 
   const dialogRef = useRef<HTMLDivElement>(null);
-  useModalBehavior(dialogRef, !!warning);
+  useModalBehavior(dialogRef, !!warning, returnFocusTarget);
 
   useEffect(() => {
     if (!warning) return;
