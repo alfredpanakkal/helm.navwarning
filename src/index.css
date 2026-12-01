@@ -376,6 +376,28 @@
   user-select: none;
 }
 
+@media (max-width: 767px) {
+  .map-ctrl-topright {
+    top: 60px;
+    left: 8px;
+    right: auto;
+  }
+
+  .map-recenter-pill-btn {
+    height: 44px;
+    min-height: 44px;
+  }
+
+  .map-focus-btn,
+  .map-gear-btn,
+  .map-ctrl-topright .map-coord-btn {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
 .map-recenter-pill-btn {
   display: inline-flex;
   align-items: center;
