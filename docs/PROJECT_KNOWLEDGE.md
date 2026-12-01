@@ -275,3 +275,43 @@ Comprehensive accessibility, design system alignment, and resilience sweep acros
 - **Phase 4 (Single-Fire Guards — PR #180)**: Prevented duplicate write triggers by wiring `.finally` disable/re-enable to `refreshData` in public portal, connecting `runsLoading` disable guard in generation inspector, and adding confirmation before point deletion in ECDIS feature editor.
 - **Phase 5 (Style Consistency Sweep — PRs #181–#182)**: Normalized button font weights to `font-medium` (500 max cap), replaced `rounded-lg`/`rounded-xl` on non-pill buttons with `rounded` (6px default radius), verified zero remaining drop shadows.
 
+## 9. Recent frontend completion (merged 2026-11-30)
+
+The following focused frontend PRs close the latest responsive, dialog-accessibility,
+and neutral-theme work. They are complete; retain their regression coverage rather
+than rebuilding the features.
+
+- **#217 — 320px public portal reflow regression.** Added Playwright coverage for
+  Map, Data Bank, and Info at 320×740, asserting the document does not require
+  horizontal scrolling. This is a regression test; it does not itself represent
+  a new layout change.
+- **#218 — Mobile Review Queue severity clarity.** Added canonical hazard severity
+  text (Critical / High / Moderate) to the shared warning hierarchy, distinct from
+  extraction confidence. Unknown and null values remain absent rather than inferred.
+  Metadata wraps on narrow screens; an authenticated 375px touch regression covers
+  overflow and action target sizing.
+- **#219 — Edit Drawer modal ownership.** While editing, the Details dialog remains
+  mounted for focus restoration and scroll-lock lifecycle, but is inert and hidden
+  from assistive technology; the editor is the only active modal. Escape handling
+  belongs to the topmost editor. Authenticated 375px coverage exercises focus,
+  dismissal, scroll lock, and reflow.
+- **#220 — Neutral console theme-token cleanup.** Replaced the remaining three
+  active raw slate treatments in stale source/pipeline status, the General category
+  badge, and Superseded status with existing semantic tokens. Added regression
+  assertions to the existing `themeContrast.test.ts`. No palette definitions or
+  theme architecture changed.
+
+**Current frontend baseline:** PRs #217–#220 are merged. The repository's default
+branch was verified at `f4e430fdb669e172a9869eccf48c9a4b7e7e4d73` on 2026-12-01,
+and no open pull requests were returned by the repository query. The 2026-11-30
+automated NAVAREA snapshot refresh is a data-artifact commit, not a frontend
+implementation change.
+
+**Theme migration note:** The backlog's references to a separate raw-palette
+allowlist and `themeTokens.test.ts` do not match the current repository. The
+existing guard is `src/theme/themeContrast.test.ts`. PR #220's own inventory
+identified and migrated the three active neutral slate treatments. Re-inventory
+current usages before proposing any additional token migration; do not create a
+parallel test suite or migrate intentional semantic/inverse colours merely to
+remove utility classes.
+
