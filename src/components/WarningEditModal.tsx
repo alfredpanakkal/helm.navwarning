@@ -103,7 +103,7 @@ function layerToGeometryPatches(layer: EcdisIntermediateLayer): WarningGeometryP
 const inputCls =
   'w-full bg-gw-panel border border-gw-secondary rounded px-3 py-2 outline-none text-sm focus:border-gw-primary focus-visible:ring-2 focus-visible:ring-gw-primary/70 transition-colors';
 
-export const WarningEditModal: React.FC<WarningEditModalProps> = ({ warning, onClose, onSaved }) => {
+export const WarningEditModal: React.FC<WarningEditModalProps> = ({ warning, onClose, onSaved, returnFocusTarget }) => {
   const [tab, setTab] = useState<EditTab>('classification');
   const [saving, setSaving] = useState(false);
   const [result, setResult] = useState<WarningEditResult | null>(null);
