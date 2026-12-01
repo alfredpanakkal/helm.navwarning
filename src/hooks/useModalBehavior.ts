@@ -46,7 +46,18 @@ export function useModalBehavior(ref: RefObject<HTMLElement | null>, active: boo
     return () => {
       node?.removeEventListener('keydown', onKeyDown);
       document.body.style.overflow = prevOverflow;
-      previouslyFocused?.focus?.();
+      if (previouslyFocused?.isConnected) {
+        // A nested modal may have just removed inert/aria-hidden from its
+        // parent. Restore focus on the next frame, after that DOM update.
+        window.requestAnimationFrame(() => {
+          if (
+            previouslyFocused.isConnected &&
+            !previouslyFocused.closest('[inert], [aria-hidden="true"]')
+          ) {
+            previouslyFocused.focus();
+          }
+        });
+      }
     };
   }, [active, ref]);
 }
