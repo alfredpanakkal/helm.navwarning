@@ -1816,8 +1816,9 @@ const WARNING_SYMBOL_SVG = {
 function createWarningMarkerIcon(w) {
   const symbol = getWarningPrimarySymbol(w);
   const severityColor = getWarningColor(w);
-  const html = '<div style="width:44px;height:44px;display:flex;align-items:center;justify-content:center">' +
-    '<div role="img" aria-label="' + symbol + ' warning" title="' + symbol + ' warning" ' +
+  const html = '<div role="img" aria-label="' + symbol + ' warning" title="' + symbol + ' warning" ' +
+    'style="width:44px;height:44px;display:flex;align-items:center;justify-content:center">' +
+    '<div class="nw-public-warning-marker-visual" ' +
     'style="width:26px;height:26px;border-radius:50%;background:' + severityColor + ';border:1.5px solid #111827;' +
     'color:#fff;display:flex;align-items:center;justify-content:center;box-sizing:border-box;box-shadow:0 0 0 1px rgba(255,255,255,.95),0 2px 6px rgba(0,0,0,.45)">' +
     '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" xmlns="http://www.w3.org/2000/svg">' +
