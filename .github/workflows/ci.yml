@@ -42,6 +42,8 @@ jobs:
         run: |
           test -n "$E2E_ADMIN_EMAIL" || { echo "::error::E2E_ADMIN_EMAIL repository secret is required"; exit 1; }
           test -n "$E2E_ADMIN_PASSWORD" || { echo "::error::E2E_ADMIN_PASSWORD repository secret is required"; exit 1; }
+          test -n "$VITE_SUPABASE_URL" || { echo "::error::VITE_SUPABASE_URL is required"; exit 1; }
+          test -n "$VITE_SUPABASE_PUBLISHABLE_KEY" || { echo "::error::VITE_SUPABASE_PUBLISHABLE_KEY is required"; exit 1; }
           npx playwright test scripts/ux-audit/tests/do-not-break.spec.ts --grep "access gate|admin gate|320px console reflow and accessibility|edit drawer"
         env:
           E2E_ADMIN_EMAIL: ${{ secrets.E2E_ADMIN_EMAIL }}
