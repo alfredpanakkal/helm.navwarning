@@ -35,7 +35,7 @@ function watchPageErrors(page: Page): PageErrors {
 }
 
 async function openApp(page: Page, hash?: string) {
-  await page.goto(hash ? `/console${hash}` : '/console', { waitUntil: 'domcontentloaded' });
+  await page.goto(hash ? `/console.html${hash}` : '/console.html', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#main-content', { timeout: 60_000 });
   await page.waitForLoadState('networkidle').catch(() => undefined);
 }
