@@ -79,6 +79,12 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<TabType>(initialRoute.tab);
   const [selectedWarning, setSelectedWarning] = useState<NavWarning | null>(null);
   const [editingWarning, setEditingWarning] = useState<NavWarning | null>(null);
+  const editReturnFocusRef = useRef<HTMLElement | null>(null);
+  const openWarningEditor = useCallback((warning: NavWarning) => {
+    editReturnFocusRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setEditingWarning(warning);
+  }, []);
   /** Edited warning to pulse on the map for ~3s after Supabase confirms the save. */
   const [recentlySaved, setRecentlySaved] = useState<{ id: string; at: number } | null>(null);
   const [isolatedWarning, setIsolatedWarning] = useState<NavWarning | null>(null);
@@ -664,7 +670,7 @@ export default function App() {
               }
             }}
             recentlySaved={recentlySaved}
-            onEditWarning={(w) => setEditingWarning(w)}
+            onEditWarning={openWarningEditor}
             isVisible={isMapView}
           />
         </div>
@@ -802,7 +808,7 @@ export default function App() {
           isBackgrounded={!!editingWarning}
           onClose={() => setSelectedWarning(null)}
           onVerify={handleVerifyWarning}
-          onEditWarning={(w) => setEditingWarning(w)}
+          onEditWarning={openWarningEditor}
           onIsolateWarning={setIsolatedWarning}
           isIsolated={
             !!isolatedWarning && isolatedWarning.warning_id === selectedWarning.warning_id
@@ -831,6 +837,7 @@ export default function App() {
       {editingWarning && (
         <WarningEditModal
           warning={editingWarning}
+          returnFocusTarget={editReturnFocusRef.current}
           onClose={() => setEditingWarning(null)}
           onSaved={(result, original) => {
             if (result.moved && result.superseded) {
