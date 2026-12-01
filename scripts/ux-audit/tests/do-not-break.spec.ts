@@ -532,6 +532,28 @@ test.describe('320px console reflow and accessibility (authenticated)', () => {
       expect(dimensions.scrollWidth, tab + ' must reflow within 320 CSS px')
         .toBeLessThanOrEqual(dimensions.clientWidth);
 
+      if (tab === 'Map View') {
+        const mapLayout = await page.evaluate(() =>
+          ['.map-controls-chip', '.map-ctrl-topright', '#map']
+            .flatMap((selector) => Array.from(document.querySelectorAll<HTMLElement>(selector)))
+            .map((element) => {
+              const rect = element.getBoundingClientRect();
+              const style = window.getComputedStyle(element);
+              return {
+                selector: element.className || element.id,
+                text: element.innerText,
+                ariaLabel: element.getAttribute('aria-label'),
+                ariaLabelledBy: element.getAttribute('aria-labelledby'),
+                rect: { x: rect.x, y: rect.y, width: rect.width, height: rect.height },
+                position: style.position,
+                top: style.top,
+                left: style.left,
+                zIndex: style.zIndex,
+              };
+            })
+        );
+        console.log('[map controls layout]', JSON.stringify(mapLayout));
+      }
       const violations = await scanAxe(page);
       const blocking = violations.filter((violation) =>
         violation.impact === 'critical' || violation.impact === 'serious',
