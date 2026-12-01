@@ -690,6 +690,10 @@ const TOUCH_AUDIT_JS = `(() => {
  * exists; otherwise use the first published warning so drawer accessibility
  * coverage does not depend on production having unverified records.
  */
+function visibleVerifyButtons(page: Page) {
+  return page.locator('#main-content button', { hasText: /^Verify$/ });
+}
+
 async function openReviewModal(page: Page) {
   const reviewFab = page.getByRole('button', { name: /Review Next \(\d+\)/ });
   if (await reviewFab.count()) return reviewFab;
