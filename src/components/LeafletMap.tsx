@@ -298,7 +298,7 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
       // Cluster Group with Dual-Ring Severity Badges (Plan Spec 2.1)
       clusterGroupRef.current = L.markerClusterGroup({
         showCoverageOnHover: false,
-        maxClusterRadius: (zoom) => (zoom <= 5 ? 80 : 50), // Keep global-zoom cluster targets at least 24px apart.
+        maxClusterRadius: 50,
         spiderfyOnMaxZoom: true,
         clusterPane: 'navWarnMarkerPane',
         iconCreateFunction: (cluster) => {
@@ -1374,7 +1374,7 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
         ref={mapRef}
         role="region"
         aria-label="Interactive chart of live navigational warnings. Use arrow keys to pan and plus or minus to zoom."
-        className="absolute inset-0 z-0 w-full h-full"
+        className="absolute inset-x-0 top-14 bottom-0 z-0 w-full md:inset-0 md:h-full"
       ></div>
 
       {unplottedCount > 0 && (
@@ -1437,9 +1437,9 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
       {/* FLOATING MAP CONTROLS CHIP (Harmonized with Public Map) */}
       <button
         type="button"
-        className={`map-controls-chip ${isTopFiltersOpen ? 'is-expanded' : ''}`}
+        className={`map-controls-chip absolute top-2 left-2 z-[520] inline-flex min-h-11 items-center gap-2 rounded-md border border-hairline bg-canvas px-3 py-2 text-xs font-medium text-ink-primary shadow-sm backdrop-blur-sm ${isTopFiltersOpen ? 'is-expanded' : ''}`}
         onClick={() => setIsTopFiltersOpen(!isTopFiltersOpen)}
-        aria-labelledby="chipNavAreaText chipLiveCount chipToggleLabel"
+        aria-label={`${currentNavArea === 'ALL' ? 'Global View' : `NAVAREA ${currentNavArea}`} ${renderedWarnings.length} live`}
         title="Toggle navigation area filter and controls"
         aria-expanded={isTopFiltersOpen}
       >
@@ -1450,7 +1450,6 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
         <span className="chip-count" id="chipLiveCount">
           {renderedWarnings.length} live
         </span>
-        <span id="chipToggleLabel" className="sr-only">Toggle map filter controls</span>
         <ChevronDown
           className={`chip-chevron w-3.5 h-3.5 transition-transform duration-200 ${
             isTopFiltersOpen ? 'rotate-180' : ''
