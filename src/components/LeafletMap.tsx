@@ -298,7 +298,7 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
       // Cluster Group with Dual-Ring Severity Badges (Plan Spec 2.1)
       clusterGroupRef.current = L.markerClusterGroup({
         showCoverageOnHover: false,
-        maxClusterRadius: (zoom) => (zoom <= 5 ? 60 : 50), // Preserve a 24px safe gap between cluster targets at global zoom.
+        maxClusterRadius: (zoom) => (zoom <= 5 ? 80 : 50), // Keep global-zoom cluster targets at least 24px apart.
         spiderfyOnMaxZoom: true,
         clusterPane: 'navWarnMarkerPane',
         iconCreateFunction: (cluster) => {
@@ -1439,7 +1439,7 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
         type="button"
         className={`map-controls-chip ${isTopFiltersOpen ? 'is-expanded' : ''}`}
         onClick={() => setIsTopFiltersOpen(!isTopFiltersOpen)}
-        aria-label={`Toggle map filter controls — ${currentNavArea === 'ALL' ? 'Global View' : `NAVAREA ${currentNavArea}`} — ${renderedWarnings.length} live`}
+        aria-labelledby="chipNavAreaText chipLiveCount chipToggleLabel"
         title="Toggle navigation area filter and controls"
         aria-expanded={isTopFiltersOpen}
       >
@@ -1450,6 +1450,7 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
         <span className="chip-count" id="chipLiveCount">
           {renderedWarnings.length} live
         </span>
+        <span id="chipToggleLabel" className="sr-only">Toggle map filter controls</span>
         <ChevronDown
           className={`chip-chevron w-3.5 h-3.5 transition-transform duration-200 ${
             isTopFiltersOpen ? 'rotate-180' : ''
