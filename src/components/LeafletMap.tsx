@@ -1595,7 +1595,7 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
       )}
 
       {/* TOP-RIGHT TOOLBAR: Re-center, Focus, Layers, Coordinate Picker (Public Harmonized) */}
-      <div className="map-ctrl-topright absolute top-[60px] left-2 z-[520] flex items-center gap-1.5" role="toolbar" aria-label="Map Navigation Controls">
+      <div className="map-ctrl-topright" role="toolbar" aria-label="Map Navigation Controls">
         <button
           type="button"
           className="map-recenter-pill-btn inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-hairline bg-canvas px-3 text-xs font-medium text-ink-primary shadow-sm"
