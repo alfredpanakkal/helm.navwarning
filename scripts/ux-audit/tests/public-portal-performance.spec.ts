@@ -182,6 +182,7 @@ test.describe('public workspace interaction regressions', () => {
   });
 
   test('onboarding step controls have 44px hit targets while visible dots stay compact', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
     await installPublicApiMock(page, emptyState(), { showOnboarding: true });
     await page.goto('/', { waitUntil: 'domcontentloaded' });
 
@@ -206,6 +207,8 @@ test.describe('public workspace interaction regressions', () => {
       expect(size.dotHeight).toBe(9);
       expect([9, 24]).toContain(size.dotWidth);
     }
+    await dots.nth(2).click();
+    await expect(modal.locator('#navareaOnboardingTitle')).toHaveText('How do I find my area?');
   });
 
   test('warning markers have 44px hit areas without changing their visible size', async ({ page }) => {
