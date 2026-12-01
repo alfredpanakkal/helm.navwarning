@@ -69,7 +69,7 @@ function watchPageErrors(page: Page) {
   return errors;
 }
 
-async function installPublicApiMock(page: Page, state: PublicApiState) {
+async function installPublicApiMock(page: Page, state: PublicApiState, options: { showOnboarding?: boolean } = {}) {
   await page.route(`${SUPABASE_ORIGIN}/rest/v1/**`, async (route) => {
     const request = route.request();
     const corsHeaders = {
@@ -136,9 +136,11 @@ async function installPublicApiMock(page: Page, state: PublicApiState) {
   // unrelated to the public warning snapshot and is tested separately.
   await page.route('https://tile.openstreetmap.org/**', (route) => route.abort());
   await page.route('https://tiles.openseamap.org/**', (route) => route.abort());
-  await page.addInitScript(() => {
-    localStorage.setItem('hw-navarea-onboarding-v1', 'complete');
-  });
+  await page.addInitScript((showOnboarding) => {
+    const key = 'hw-navarea-onboarding-v1';
+    if (showOnboarding) localStorage.removeItem(key);
+    else localStorage.setItem(key, 'complete');
+  }, options.showOnboarding === true);
 }
 
 async function readPublicSnapshot(page: Page) {
@@ -177,6 +179,63 @@ test.describe('public workspace interaction regressions', () => {
     textRows: [],
     fail: false,
     delayMs: 0,
+  });
+
+  test('onboarding step controls have 44px hit targets while visible dots stay compact', async ({ page }) => {
+    await installPublicApiMock(page, emptyState(), { showOnboarding: true });
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+
+    const modal = page.locator('#navareaOnboarding');
+    await expect(modal).toBeVisible({ timeout: 10_000 });
+    const dots = modal.locator('[data-onboarding-step]');
+    await expect(dots).toHaveCount(4);
+
+    const sizes = await dots.evaluateAll((buttons) => buttons.map((button) => {
+      const rect = button.getBoundingClientRect();
+      const dot = getComputedStyle(button, '::before');
+      return {
+        width: rect.width,
+        height: rect.height,
+        dotWidth: Number.parseFloat(dot.width),
+        dotHeight: Number.parseFloat(dot.height),
+      };
+    }));
+    for (const size of sizes) {
+      expect(size.width).toBeGreaterThanOrEqual(44);
+      expect(size.height).toBeGreaterThanOrEqual(44);
+      expect(size.dotHeight).toBe(9);
+      expect([9, 24]).toContain(size.dotWidth);
+    }
+  });
+
+  test('warning markers have 44px hit areas without changing their visible size', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await installPublicApiMock(page, {
+      spatialRows: [publicWarning()],
+      textRows: [bulletin()],
+      fail: false,
+      delayMs: 0,
+    });
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#dataSubtitle')).toContainText('1 published warning', { timeout: 30_000 });
+
+    const marker = page.locator('.nw-public-warning-marker').first();
+    await expect(marker).toBeVisible({ timeout: 30_000 });
+    const sizes = await marker.evaluate((element) => {
+      const visual = element.querySelector('[role="img"]');
+      const hit = element.getBoundingClientRect();
+      const visible = visual?.getBoundingClientRect();
+      return {
+        hitWidth: hit.width,
+        hitHeight: hit.height,
+        visibleWidth: visible?.width ?? 0,
+        visibleHeight: visible?.height ?? 0,
+      };
+    });
+    expect(sizes.hitWidth).toBe(44);
+    expect(sizes.hitHeight).toBe(44);
+    expect(sizes.visibleWidth).toBe(26);
+    expect(sizes.visibleHeight).toBe(26);
   });
 
   test('desktop warning selection keeps the newest two in order', async ({ page }) => {
