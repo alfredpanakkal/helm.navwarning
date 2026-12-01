@@ -36,8 +36,18 @@
 .navarea-onboarding-progress { height: 3px; margin: 22px 0 0; border-radius: 99px; background: var(--hairline); overflow: hidden; }
 .navarea-onboarding-progress span { display: block; height: 100%; width: 25%; background: var(--accent); transition: width .2s ease; }
 .navarea-onboarding-dots { display: flex; align-items: center; gap: 8px; margin-top: 16px; }
-.navarea-onboarding-dots button { width: 9px; height: 9px; padding: 0; border: 0; border-radius: 50%; background: var(--border-input); cursor: pointer; }
-.navarea-onboarding-dots button[aria-current="step"] { width: 24px; border-radius: 99px; background: var(--accent); }
+.navarea-onboarding-dots button {
+  display: flex; flex: 0 0 44px; align-items: center; justify-content: center;
+  width: 44px; height: 44px; min-width: 44px; min-height: 44px;
+  padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer;
+}
+.navarea-onboarding-dots button::before {
+  content: ''; display: block; width: 9px; height: 9px;
+  border-radius: 50%; background: var(--border-input);
+}
+.navarea-onboarding-dots button[aria-current="step"]::before {
+  width: 24px; height: 9px; border-radius: 99px; background: var(--accent);
+}
 @media (max-width: 520px) {
   .navarea-onboarding { align-items: end; padding: 10px 10px max(10px, env(safe-area-inset-bottom)); }
   .navarea-onboarding-dialog { width: 100%; max-height: min(82dvh, 680px); border-radius: 16px; padding: 24px 20px 20px; }
