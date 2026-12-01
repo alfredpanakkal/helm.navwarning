@@ -1439,7 +1439,6 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
         type="button"
         className={`map-controls-chip absolute top-2 left-2 z-[520] inline-flex min-h-11 items-center gap-2 rounded-md border border-hairline bg-canvas px-3 py-2 text-xs font-medium text-ink-primary shadow-sm backdrop-blur-sm ${isTopFiltersOpen ? 'is-expanded' : ''}`}
         onClick={() => setIsTopFiltersOpen(!isTopFiltersOpen)}
-        aria-describedby="chipToggleDescription"
         title="Toggle navigation area filter and controls"
         aria-expanded={isTopFiltersOpen}
       >
