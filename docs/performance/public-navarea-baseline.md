@@ -109,7 +109,6 @@ Before merge:
 4. Compare the same mobile PSI/DebugBear profile and hostname against the baseline. Re-run the Pingdom HAR only as a static-shell/network check; it is not a warning-ready or map-ready measurement.
 5. Resolve the separate Cloudflare `Workers Builds: navarea` failure; the connected Cloudflare API currently returns 403 for build-log retrieval.
 
-
 ## Follow-up production PageSpeed baseline (2026-12-01)
 
 **Target:** `https://navarea.helmology.com/`  
