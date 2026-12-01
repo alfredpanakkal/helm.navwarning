@@ -302,10 +302,9 @@ than rebuilding the features.
   theme architecture changed.
 
 **Current frontend baseline:** PRs #217–#220 are merged. The repository's default
-branch was verified at `f4e430fdb669e172a9869eccf48c9a4b7e7e4d73` on 2026-12-01,
-and no open pull requests were returned by the repository query. The 2026-11-30
-automated NAVAREA snapshot refresh is a data-artifact commit, not a frontend
-implementation change.
+branch was verified at `f4e430fdb669e172a9869eccf48c9a4b7e7e4d73` on 2026-12-01.
+The 2026-11-30 automated NAVAREA snapshot refresh is a data-artifact commit,
+not a frontend implementation change.
 
 **Theme migration note:** The backlog's references to a separate raw-palette
 allowlist and `themeTokens.test.ts` do not match the current repository. The
