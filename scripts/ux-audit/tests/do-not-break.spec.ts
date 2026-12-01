@@ -8,14 +8,9 @@ import { scanAxe } from '../axe';
  * read-only until a verified admin session is established. Unauthenticated
  * tests guard that distinction and ensure client-side flags cannot unlock it.
  *
- * Authenticated tests sign in through the same UI a human uses. They run only
- * when E2E_ADMIN_EMAIL and E2E_ADMIN_PASSWORD are configured.
- *
- *  2. Authenticated tests — the content behaviours (data bank, map, warning
- *     details, sources, admin views, resilience). These run only when
- *     E2E_ADMIN_EMAIL and E2E_ADMIN_PASSWORD are set; they sign in through
- *     the same UI a human uses. Without the credentials they are skipped,
- *     NOT silently passed.
+ * Authenticated regression tests sign in through the same UI a human uses.
+ * They are skipped locally unless E2E_ADMIN_EMAIL and E2E_ADMIN_PASSWORD
+ * are configured; the CI workflow explicitly requires both credentials.
  *
  * page.evaluate payloads are passed as strings on purpose (a function literal
  * breaks under the tsx/esbuild toolchain used for the capture driver).
@@ -59,19 +54,20 @@ async function matchingCount(page: Page): Promise<number> {
 
 // Console views are buttons in the desktop navigation rail and menu items on
 // mobile. Keep one helper so the same interaction works at every test viewport.
-const TAB_SECTION: Record<string, string> = {
-  'Map View': 'Warnings',
-  'Data Bank': 'Warnings',
-  Sources: 'Ingest',
-  Pipeline: 'Ingest',
-  'Manual Parser': 'Ingest',
-  'Bulk Import': 'Ingest',
-  'Audit Log': 'Trace',
-  Evidence: 'Trace',
-  'Supabase Server': 'System',
-};
+const CONSOLE_VIEWS = [
+  'Map View',
+  'Data Bank',
+  'Sources',
+  'Pipeline',
+  'Manual Parser',
+  'Bulk Import',
+  'Audit Log',
+  'Evidence',
+  'Supabase Server',
+] as const;
+type ConsoleView = (typeof CONSOLE_VIEWS)[number];
 
-async function goTab(page: Page, name: keyof typeof TAB_SECTION) {
+async function goTab(page: Page, name: ConsoleView) {
   const desktopNav = page.getByRole('navigation', { name: 'Console sections and views' });
   if (await desktopNav.isVisible()) {
     await desktopNav.getByRole('button', { name, exact: true }).click();
