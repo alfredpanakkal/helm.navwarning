@@ -35,7 +35,7 @@ function watchPageErrors(page: Page): PageErrors {
 }
 
 async function openApp(page: Page, hash?: string) {
-  await page.goto(hash ? `/${hash}` : '/', { waitUntil: 'domcontentloaded' });
+  await page.goto(hash ? `/console${hash}` : '/console', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#main-content', { timeout: 60_000 });
   await page.waitForLoadState('networkidle').catch(() => undefined);
 }
@@ -93,18 +93,21 @@ async function openMoreFilters(page: Page) {
 }
 
 test.describe('access gate (unauthenticated)', () => {
-  test('the administrative gate is active on direct hash routes', async ({ page }) => {
+  test('admin routes stay gated while map routes remain public read-only', async ({ page }) => {
     const errors = watchPageErrors(page);
 
-    // The exact URLs reported in PR #27: direct navigation must never
-    // render console content without a session.
-    // Legacy single-segment hashes and the new two-segment grammar all
-    // stay gated. The exact URLs reported in PR #27 keep working as aliases.
-    for (const hash of ['#/sources', '#/databank', '#/map', '#/ingest/sources', '#/warnings/list', '#/warnings/map', '#/trace/generations', '#/system/supabase']) {
+    for (const hash of ['#/sources', '#/databank', '#/ingest/sources', '#/warnings/list', '#/trace/generations', '#/system/supabase']) {
       await openApp(page, hash);
       await expect(page.getByText('Administrative Gate Active')).toBeVisible();
       await expect(page.getByRole('button', { name: /^Admin Sign In$/ })).toBeVisible();
       await expect(page.locator('#databank-table-header')).toHaveCount(0);
+    }
+
+    for (const hash of ['#/map', '#/warnings/map']) {
+      await openApp(page, hash);
+      await expect(page.locator('#main-content')).toBeVisible();
+      await expect(page.getByText('Administrative Gate Active')).toBeHidden();
+      await expect(page.getByRole('button', { name: /^Admin Sign In$/ })).toBeVisible();
     }
 
     expect(errors, 'no uncaught page errors').toEqual([]);
@@ -118,7 +121,7 @@ test.describe('access gate (unauthenticated)', () => {
       localStorage.setItem('hwUI', 'classic');
     });
 
-    await openApp(page);
+    await openApp(page, '#/databank');
 
     await expect(page.getByText('Administrative Gate Active')).toBeVisible();
     // The App must purge the spoofable legacy flags on mount.
@@ -131,7 +134,7 @@ test.describe('access gate (unauthenticated)', () => {
 
   test('Admin Sign In opens the Supabase login modal; no client-side unlock exists', async ({ page }) => {
     const errors = watchPageErrors(page);
-    await openApp(page);
+    await openApp(page, '#/databank');
 
     await page.getByRole('button', { name: /^Admin Sign In$/ }).click();
     await expect(page.getByText('Admin Access Gate')).toBeVisible();
@@ -442,11 +445,16 @@ test.describe('sources (authenticated)', () => {
 test.describe('admin gate (mobile)', () => {
   test.use({ viewport: { width: 375, height: 812 } });
 
-  test('every quick-nav destination stays gated while signed out', async ({ page }) => {
+  test('public map remains read-only and admin quick-nav destinations stay gated', async ({ page }) => {
     const errors = watchPageErrors(page);
     await openApp(page);
 
-    for (const label of ['Map View', 'Pipeline', 'Audit Log', 'Supabase Server'] as const) {
+    await page.getByRole('button', { name: 'Open console menu' }).click();
+    await page.getByRole('menuitem', { name: 'Map View', exact: true }).click();
+    await expect(page.locator('#main-content')).toBeVisible();
+    await expect(page.getByText('Administrative Gate Active')).toBeHidden();
+
+    for (const label of ['Pipeline', 'Audit Log', 'Supabase Server'] as const) {
       await page.getByRole('button', { name: 'Open console menu' }).click();
       await page.getByRole('menuitem', { name: label, exact: true }).click();
       await expect(page.getByText('Administrative Gate Active')).toBeVisible();
