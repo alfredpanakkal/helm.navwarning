@@ -686,17 +686,17 @@ const TOUCH_AUDIT_JS = `(() => {
 })()`;
 
 /**
- * Card-level "Verify" buttons in the Data Bank list. The review modal is
- * rendered outside #main-content, so its own Verify button never matches.
+ * Select a warning to open its detail modal. Prefer the review queue when it
+ * exists; otherwise use the first published warning so drawer accessibility
+ * coverage does not depend on production having unverified records.
  */
-function visibleVerifyButtons(page: Page) {
-  return page.locator('#main-content button', { hasText: /^Verify$/ });
-}
-
 async function openReviewModal(page: Page) {
   const reviewFab = page.getByRole('button', { name: /Review Next \(\d+\)/ });
-  test.skip(!(await reviewFab.count()), 'seed data has no unverified review queue');
-  return reviewFab;
+  if (await reviewFab.count()) return reviewFab;
+
+  const firstWarningCard = page.getByTestId('databank-mobile-warning-card').first();
+  await expect(firstWarningCard).toBeVisible();
+  return firstWarningCard.getByRole('button', { name: 'View on map', exact: true });
 }
 
 test.describe('touch targets (390x844, hasTouch, authenticated)', () => {
