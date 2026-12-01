@@ -298,7 +298,7 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
       // Cluster Group with Dual-Ring Severity Badges (Plan Spec 2.1)
       clusterGroupRef.current = L.markerClusterGroup({
         showCoverageOnHover: false,
-        maxClusterRadius: 60, // Preserve a 24px safe gap between 36px cluster targets at global zoom.
+        maxClusterRadius: (zoom) => (zoom <= 5 ? 60 : 50), // Preserve a 24px safe gap between cluster targets at global zoom.
         spiderfyOnMaxZoom: true,
         clusterPane: 'navWarnMarkerPane',
         iconCreateFunction: (cluster) => {
@@ -655,7 +655,9 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
           icon,
           pane: 'navWarnMarkerPane',
           title: markerAccessibleName,
-        }).addTo(activeMarkerLayer);
+        });
+        m.on('add', () => m.getElement()?.setAttribute('aria-label', markerAccessibleName));
+        m.addTo(activeMarkerLayer);
         m.getElement()?.setAttribute('aria-label', markerAccessibleName);
         (m as any).warningData = w;
 
