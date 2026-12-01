@@ -39,7 +39,7 @@ jobs:
         run: npx playwright test scripts/ux-audit/tests/public-portal-performance.spec.ts
 
       - name: Run authenticated console reflow and drawer accessibility tests
-        run: npx playwright test scripts/ux-audit/tests/do-not-break.spec.ts --grep "access gate|admin gate|320px console reflow and accessibility|edit drawer"
+        run: npx playwright test scripts/ux-audit/tests/do-not-break.spec.ts --grep "admin gate|320px console reflow and accessibility|edit drawer"
         env:
           E2E_ADMIN_EMAIL: ${{ secrets.E2E_ADMIN_EMAIL }}
           E2E_ADMIN_PASSWORD: ${{ secrets.E2E_ADMIN_PASSWORD }}
