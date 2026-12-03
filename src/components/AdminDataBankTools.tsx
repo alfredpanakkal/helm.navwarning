@@ -312,7 +312,7 @@ export const AdminDataBankTools: React.FC<AdminDataBankToolsProps> = ({ warnings
                 {warnings.length} in-force
               </span>
             </div>
-            <p className="text-[11px] text-ink-tertiary">
+            <p className="text-[11px] text-ink-secondary">
               Audited batch modifications, compliance exports, and lifecycle state management
             </p>
           </div>
@@ -397,6 +397,7 @@ export const AdminDataBankTools: React.FC<AdminDataBankToolsProps> = ({ warnings
               <select
                 value={bulkStatus}
                 onChange={(e) => setBulkStatus(e.target.value)}
+                aria-label="Set new status for selected warnings"
                 className="px-3 py-1.5 border border-border-input rounded-lg text-xs font-medium bg-canvas text-ink-primary focus:border-accent focus:outline-none min-h-[36px]"
               >
                 <option value="">Set new status…</option>
@@ -409,6 +410,7 @@ export const AdminDataBankTools: React.FC<AdminDataBankToolsProps> = ({ warnings
               <select
                 value={bulkTier}
                 onChange={(e) => setBulkTier(e.target.value)}
+                aria-label="Set triage tier for selected warnings"
                 className="px-3 py-1.5 border border-border-input rounded-lg text-xs font-medium bg-canvas text-ink-primary focus:border-accent focus:outline-none min-h-[36px]"
               >
                 <option value="">Set triage tier…</option>

@@ -381,6 +381,7 @@ export const DataBankWarningList: React.FC<DataBankWarningListProps> = ({
                 setSortDirection(d);
                 setCurrentPage(1);
               }}
+              aria-label="Sort warnings"
               className="bg-gw-bg border border-gw-secondary rounded px-2 py-1 text-xs font-bold text-gw-primary outline-none min-w-0 max-w-full"
             >
               <option value="issued-desc">Date (Newest First)</option>
