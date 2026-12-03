@@ -419,7 +419,7 @@ CREATE TABLE public.raw_messages (
                 <div className="text-[10px] font-bold text-emerald-900 uppercase tracking-wider">
                   Model Generated Response Output:
                 </div>
-                <div className="bg-gw-primary text-gw-secondary p-3.5 rounded-lg border border-gw-secondary leading-relaxed overflow-x-auto whitespace-pre-wrap font-mono">
+                <div className="bg-gw-primary text-gw-bg p-3.5 rounded-lg border border-gw-secondary leading-relaxed overflow-x-auto whitespace-pre-wrap font-mono">
                   {geminiResult.response}
                 </div>
               </div>
@@ -472,7 +472,7 @@ CREATE TABLE public.raw_messages (
             </button>
           </div>
 
-          <pre className="bg-gw-primary text-gw-secondary p-4 rounded-lg font-mono text-xs overflow-x-auto max-h-[300px] whitespace-pre border border-gw-secondary">
+          <pre className="bg-gw-primary text-gw-bg p-4 rounded-lg font-mono text-xs overflow-x-auto max-h-[300px] whitespace-pre border border-gw-secondary">
             {sqlSchemaScript}
           </pre>
         </div>

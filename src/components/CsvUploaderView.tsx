@@ -1224,7 +1224,7 @@ export const CsvUploaderView: React.FC<CsvUploaderViewProps> = ({ onCommitWarnin
               type="button"
               onClick={handleParseMarkdown}
               disabled={isProcessing || !markdownContent.trim()}
-              className="w-full sm:w-auto bg-gw-primary hover:bg-gw-accent disabled:opacity-50 text-gw-secondary text-xs font-medium uppercase tracking-wider px-6 py-2.5 rounded flex items-center justify-center gap-2 transition-all "
+              className="w-full sm:w-auto bg-gw-primary hover:bg-gw-accent disabled:opacity-50 text-gw-bg text-xs font-medium uppercase tracking-wider px-6 py-2.5 rounded flex items-center justify-center gap-2 transition-all "
             >
               {isProcessing ? (
                 <RefreshCw className="w-4 h-4 animate-spin" />
@@ -1300,7 +1300,7 @@ export const CsvUploaderView: React.FC<CsvUploaderViewProps> = ({ onCommitWarnin
               type="button"
               onClick={handleParsePastedData}
               disabled={isProcessing || !pasteContent.trim()}
-              className="bg-gw-primary hover:bg-gw-accent disabled:opacity-50 text-gw-secondary text-xs font-medium uppercase tracking-wider px-6 py-2.5 rounded flex items-center gap-2 transition-all "
+              className="bg-gw-primary hover:bg-gw-accent disabled:opacity-50 text-gw-bg text-xs font-medium uppercase tracking-wider px-6 py-2.5 rounded flex items-center gap-2 transition-all "
             >
               {isProcessing ? (
                 <RefreshCw className="w-4 h-4 animate-spin" />
@@ -1352,7 +1352,7 @@ export const CsvUploaderView: React.FC<CsvUploaderViewProps> = ({ onCommitWarnin
               />
               <label
                 htmlFor="csv-upload-input"
-                className="inline-block bg-gw-primary hover:bg-gw-accent text-gw-secondary text-xs font-bold uppercase tracking-wider px-5 py-2.5 rounded cursor-pointer transition-colors shadow-sm"
+                className="inline-block bg-gw-primary hover:bg-gw-accent text-gw-bg text-xs font-bold uppercase tracking-wider px-5 py-2.5 rounded cursor-pointer transition-colors shadow-sm"
               >
                 Select File(s)
               </label>
@@ -1404,7 +1404,7 @@ export const CsvUploaderView: React.FC<CsvUploaderViewProps> = ({ onCommitWarnin
               type="button"
               onClick={handleApiSync}
               disabled={isProcessing}
-              className="w-full md:w-auto bg-gw-primary hover:bg-gw-accent disabled:opacity-50 text-gw-secondary text-xs font-medium uppercase tracking-wider px-6 py-2.5 rounded flex items-center justify-center gap-2 transition-all "
+              className="w-full md:w-auto bg-gw-primary hover:bg-gw-accent disabled:opacity-50 text-gw-bg text-xs font-medium uppercase tracking-wider px-6 py-2.5 rounded flex items-center justify-center gap-2 transition-all "
             >
               {isProcessing ? (
                 <RefreshCw className="w-4 h-4 animate-spin" />
@@ -1740,7 +1740,7 @@ export const CsvUploaderView: React.FC<CsvUploaderViewProps> = ({ onCommitWarnin
                         {/* Header Row */}
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-xs font-bold bg-gw-primary text-gw-secondary px-2.5 py-1 rounded">
+                            <span className="text-xs font-bold bg-gw-primary text-gw-bg px-2.5 py-1 rounded">
                               {warn.source_warning_id || warn.warning_number}
                             </span>
                             <span className="text-xs font-bold text-gw-primary bg-gw-secondary/15 px-2 py-1 rounded">
@@ -1876,7 +1876,7 @@ export const CsvUploaderView: React.FC<CsvUploaderViewProps> = ({ onCommitWarnin
                         </div>
 
                         {/* Raw Text Content */}
-                        <div className="text-xs font-mono text-gw-secondary bg-gw-primary p-3 rounded-lg whitespace-pre-wrap max-h-36 overflow-y-auto leading-relaxed border border-gw-primary/30">
+                        <div className="text-xs font-mono text-gw-bg bg-gw-primary p-3 rounded-lg whitespace-pre-wrap max-h-36 overflow-y-auto leading-relaxed border border-gw-primary/30">
                           {warn.raw_text.trim()}
                         </div>
                       </div>

@@ -412,7 +412,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
                 </button>
               )}
             </div>
-            <div className="px-3 sm:px-6 py-3 sm:py-4 text-[11px] sm:text-xs bg-gw-primary text-gw-secondary max-h-[280px] overflow-y-auto table-scroll-container font-mono">
+            <div className="px-3 sm:px-6 py-3 sm:py-4 text-[11px] sm:text-xs bg-gw-primary text-gw-bg max-h-[280px] overflow-y-auto table-scroll-container font-mono">
               {generations.length > 0 ? (
                 generations.slice(0, 10).map((gen, i) => {
                   const runStatus = gen.run_status || gen.completeness_status || 'verified';
@@ -440,7 +440,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setIsIngestionProcedureOpen?.(true)}
-                    className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 bg-gw-primary hover:bg-gw-tertiary text-gw-secondary border border-gw-secondary rounded text-[11px] font-sans font-medium uppercase transition-colors"
+                    className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 bg-gw-primary hover:bg-gw-tertiary text-gw-bg hover:text-gw-primary border border-gw-secondary rounded text-[11px] font-sans font-medium uppercase transition-colors"
                   >
                     Open Ingestion Procedure →
                   </button>

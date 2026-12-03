@@ -219,7 +219,7 @@ export const SourceRegistryView: React.FC<SourceRegistryViewProps> = ({
                             type="button"
                             onClick={() => onTriggerRefresh(src.source_id)}
                             disabled={isRefreshing}
-                            className="flex items-center gap-1 bg-gw-primary hover:bg-gw-accent text-gw-secondary px-2.5 py-1 rounded text-[11px] font-medium uppercase tracking-wider transition-colors disabled:opacity-50 "
+                            className="flex items-center gap-1 bg-gw-primary hover:bg-gw-accent text-gw-bg px-2.5 py-1 rounded text-[11px] font-medium uppercase tracking-wider transition-colors disabled:opacity-50 "
                           >
                             <Play className="w-3 h-3" />
                             <span>Run Worker</span>
@@ -243,7 +243,7 @@ export const SourceRegistryView: React.FC<SourceRegistryViewProps> = ({
           <div ref={checklistRef} role="dialog" aria-modal="true" aria-labelledby="source-checklist-title" className="bg-gw-panel border-2 border-gw-primary rounded-xl sm:rounded-2xl max-w-xl w-full p-6 space-y-4 shadow-2xl">
             <div className="flex items-start justify-between gap-2 border-b-2 border-gw-primary pb-3">
               <div>
-                <span className="bg-gw-primary text-gw-secondary font-mono text-xs font-bold px-2.5 py-0.5 rounded uppercase">
+                <span className="bg-gw-primary text-gw-bg font-mono text-xs font-bold px-2.5 py-0.5 rounded uppercase">
                   NAVAREA {selectedSourceForChecklist.navareas.join(', ')}
                 </span>
                 <h3 id="source-checklist-title" className="text-base font-bold text-gw-primary mt-2 uppercase tracking-wider">Source Onboarding Checklist</h3>
@@ -297,7 +297,7 @@ export const SourceRegistryView: React.FC<SourceRegistryViewProps> = ({
               <button
                 type="button"
                 onClick={() => setSelectedSourceForChecklist(null)}
-                className="bg-gw-primary hover:bg-gw-accent text-gw-secondary font-medium text-xs uppercase tracking-wider px-5 py-2 rounded transition-all "
+                className="bg-gw-primary hover:bg-gw-accent text-gw-bg font-medium text-xs uppercase tracking-wider px-5 py-2 rounded transition-all "
               >
                 Close Checklist
               </button>
