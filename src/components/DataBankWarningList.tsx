@@ -1105,6 +1105,7 @@ export const DataBankWarningList: React.FC<DataBankWarningListProps> = ({
               <span className="text-[var(--ink-tertiary,#8b97a5)] text-[11px] uppercase tracking-wider font-medium">Rows:</span>
               <select
                 value={pageSize}
+                aria-label="Rows per page"
                 onChange={(e) => {
                   setPageSize(e.target.value === 'ALL' ? 'ALL' : Number(e.target.value));
                   setCurrentPage(1);
