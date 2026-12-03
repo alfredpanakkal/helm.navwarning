@@ -194,7 +194,7 @@ CREATE TABLE public.raw_messages (
             <Database className="w-6 h-6 text-emerald-400" />
             <h1 className="text-xl sm:text-2xl font-bold tracking-tight">Supabase Database Server Hub</h1>
           </div>
-          <p className="text-xs sm:text-sm text-gw-accent max-w-2xl">
+          <p className="text-xs sm:text-sm text-gw-bg max-w-2xl">
             All maritime warning notices, geometry features, and raw artifacts are persisted directly into your Supabase Postgres database.
           </p>
         </div>
@@ -204,7 +204,7 @@ CREATE TABLE public.raw_messages (
             type="button"
             onClick={loadStatus}
             disabled={isLoading}
-            className="flex items-center gap-1.5 px-3 py-2 bg-gw-tertiary hover:bg-gw-secondary text-gw-bg hover:text-gw-primary font-medium text-xs uppercase tracking-wider rounded border border-gw-accent transition-all"
+            className="flex items-center gap-1.5 px-3 py-2 bg-gw-tertiary hover:bg-gw-bg text-gw-primary font-medium text-xs uppercase tracking-wider rounded border border-gw-accent transition-all"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
             <span>Check Status</span>
@@ -240,7 +240,7 @@ CREATE TABLE public.raw_messages (
             type="button"
             onClick={handleManualSync}
             disabled={isSyncing}
-            className="flex items-center gap-2 px-4 py-2 bg-gw-primary text-gw-bg font-medium text-xs uppercase tracking-wider rounded border-2 border-gw-primary hover:bg-gw-tertiary transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-gw-primary text-gw-bg font-medium text-xs uppercase tracking-wider rounded border-2 border-gw-primary hover:bg-gw-tertiary hover:text-gw-primary transition-colors"
           >
             <RefreshCw className={`w-4 h-4 ${isSyncing ? 'animate-spin' : ''}`} />
             <span>{isSyncing ? 'Syncing...' : 'Sync to Supabase Now'}</span>
@@ -367,7 +367,8 @@ CREATE TABLE public.raw_messages (
               type="button"
               onClick={handleTestGemini}
               disabled={isTestingGemini || !geminiPrompt.trim()}
-              className="px-4 py-2 bg-gw-primary text-gw-bg hover:bg-gw-tertiary rounded font-medium text-xs uppercase tracking-wider transition-colors disabled:opacity-50 flex items-center gap-1.5"
+              className="px-4 py-2 bg-gw-primary text-gw-bg hover:bg-gw-tertiary hover:text-gw-primary rounded font-medium text-xs uppercase tracking-wider transition-colors disabled:opacity-50 flex items-center gap-1.5"
+              aria-label="Execute Gemini test"
             >
               <Send className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Execute</span>
@@ -492,7 +493,7 @@ CREATE TABLE public.raw_messages (
           <button
             type="button"
             onClick={handleExportJson}
-            className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-gw-primary text-gw-bg font-medium text-xs uppercase tracking-wider rounded border-2 border-gw-primary hover:bg-gw-tertiary transition-colors"
+            className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-gw-primary text-gw-bg font-medium text-xs uppercase tracking-wider rounded border-2 border-gw-primary hover:bg-gw-tertiary hover:text-gw-primary transition-colors"
           >
             <Download className="w-4 h-4" />
             <span>Download Database JSON Backup</span>
