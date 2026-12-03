@@ -13,11 +13,15 @@ const FOCUSABLE_SELECTOR =
  *    WCAG 2.4.3 for aria-modal overlays — Tab/Shift+Tab wrap first<->last)
  * Escape-to-close stays at each call site (WarningDetailModal pattern).
  */
-export function useModalBehavior(ref: RefObject<HTMLElement | null>, active: boolean) {
+export function useModalBehavior(
+  ref: RefObject<HTMLElement | null>,
+  active: boolean,
+  returnFocusTarget?: HTMLElement | null
+) {
   useEffect(() => {
     if (!active) return;
     const node = ref.current;
-    const previouslyFocused = document.activeElement as HTMLElement | null;
+    const previouslyFocused = returnFocusTarget ?? (document.activeElement as HTMLElement | null);
     const initialFocusables = node?.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR);
     if (initialFocusables && initialFocusables.length > 0) initialFocusables[0].focus();
     const prevOverflow = document.body.style.overflow;
@@ -46,7 +50,18 @@ export function useModalBehavior(ref: RefObject<HTMLElement | null>, active: boo
     return () => {
       node?.removeEventListener('keydown', onKeyDown);
       document.body.style.overflow = prevOverflow;
-      previouslyFocused?.focus?.();
+      if (previouslyFocused?.isConnected) {
+        // A nested modal may have just removed inert/aria-hidden from its
+        // parent. Restore focus on the next frame, after that DOM update.
+        window.requestAnimationFrame(() => {
+          if (
+            previouslyFocused.isConnected &&
+            !previouslyFocused.closest('[inert], [aria-hidden="true"]')
+          ) {
+            previouslyFocused.focus();
+          }
+        });
+      }
     };
-  }, [active, ref]);
+  }, [active, ref, returnFocusTarget]);
 }

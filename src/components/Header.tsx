@@ -178,7 +178,7 @@ export const Header: React.FC<HeaderProps> = ({
           
           {/* Logo & Console Title */}
           <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
-            <a href="#/warnings/map" className="logo flex items-center gap-2 text-decoration-none" aria-label="Helm.Warning Console Home">
+            <a href="#/warnings/map" className="logo flex items-center gap-2 text-decoration-none" aria-label="HW Helm.Warning Console Home">
               <span className="logo-badge w-7 h-7 rounded border border-border-input text-ink-primary font-medium flex items-center justify-center text-xs select-none" aria-hidden="true">
                 HW
               </span>
@@ -196,7 +196,7 @@ export const Header: React.FC<HeaderProps> = ({
               aria-haspopup="menu"
               aria-expanded={menuOpen}
               aria-controls="mobile-console-menu"
-              aria-label="Open console menu"
+              aria-label={`Open console menu — ${activeSectionLabel} ${activeViewLabel}`}
               className="w-full min-h-[44px] flex items-center justify-between gap-2 px-3 rounded border border-border-input text-xs font-medium text-ink-primary cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
             >
               <span className="truncate">{activeSectionLabel} · {activeViewLabel}</span>

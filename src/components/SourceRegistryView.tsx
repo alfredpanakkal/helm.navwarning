@@ -137,7 +137,7 @@ export const SourceRegistryView: React.FC<SourceRegistryViewProps> = ({
                   <tr key={src.source_id} className="hover:bg-gw-bg transition-colors">
                     <td className="py-3 px-4 font-mono font-bold text-gw-primary">
                       <div className="flex items-center gap-2">
-                        <span className="bg-gw-primary text-gw-secondary px-2 py-0.5 rounded font-bold uppercase text-[11px]">
+                        <span className="bg-gw-primary text-gw-bg px-2 py-0.5 rounded font-bold uppercase text-[11px]">
                           {src.navareas.join(', ')}
                         </span>
                       </div>

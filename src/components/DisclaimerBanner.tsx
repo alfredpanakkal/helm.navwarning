@@ -31,6 +31,7 @@ export const DisclaimerBanner: React.FC = () => {
             type="button"
             onClick={() => setExpanded(!expanded)}
             aria-expanded={expanded}
+            aria-label={expanded ? 'Hide principles' : 'Show principles'}
             className="flex items-center gap-1 px-2 py-0.5 bg-transparent border border-[var(--border-input,#dde2e8)] rounded-[6px] text-xs font-medium text-[var(--ink-secondary,#5f6b7a)] hover:text-[var(--ink-primary,#0b0e11)] transition-colors min-h-[26px]"
           >
             <span className="hidden sm:inline">Principles</span>

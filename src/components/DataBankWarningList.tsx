@@ -370,8 +370,8 @@ export const DataBankWarningList: React.FC<DataBankWarningListProps> = ({
       {/* Mobile Card List (visible on mobile < md) */}
       <div data-testid="databank-mobile-warning-list" className="block md:hidden space-y-3">
         {/* Mobile Shifter & Sorting Header */}
-        <div className="flex items-center justify-between p-2.5 bg-gw-panel border-2 border-gw-primary rounded-xl text-xs font-bold">
-          <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 bg-gw-panel border-2 border-gw-primary rounded-xl text-xs font-bold">
+          <div className="flex items-center gap-1.5 min-w-0">
             <span className="text-gw-accent text-[11px]">Sort:</span>
             <select
               value={`${sortField}-${sortDirection}`}
@@ -381,7 +381,8 @@ export const DataBankWarningList: React.FC<DataBankWarningListProps> = ({
                 setSortDirection(d);
                 setCurrentPage(1);
               }}
-              className="bg-gw-bg border border-gw-secondary rounded px-2 py-1 text-xs font-bold text-gw-primary outline-none"
+              aria-label="Sort warnings"
+              className="bg-gw-bg border border-gw-secondary rounded px-2 py-1 text-xs font-bold text-gw-primary outline-none min-w-0 max-w-full"
             >
               <option value="issued-desc">Date (Newest First)</option>
               <option value="issued-asc">Date (Oldest First)</option>
@@ -1104,6 +1105,7 @@ export const DataBankWarningList: React.FC<DataBankWarningListProps> = ({
               <span className="text-[var(--ink-tertiary,#8b97a5)] text-[11px] uppercase tracking-wider font-medium">Rows:</span>
               <select
                 value={pageSize}
+                aria-label="Rows per page"
                 onChange={(e) => {
                   setPageSize(e.target.value === 'ALL' ? 'ALL' : Number(e.target.value));
                   setCurrentPage(1);

@@ -22,6 +22,7 @@ interface WarningEditModalProps {
   warning: NavWarning | null;
   onClose: () => void;
   onSaved: (result: WarningEditResult, warning: NavWarning) => void;
+  returnFocusTarget?: HTMLElement | null;
 }
 
 /** datetime-local value from an ISO string (or '' when null). */
@@ -102,7 +103,7 @@ function layerToGeometryPatches(layer: EcdisIntermediateLayer): WarningGeometryP
 const inputCls =
   'w-full bg-gw-panel border border-gw-secondary rounded px-3 py-2 outline-none text-sm focus:border-gw-primary focus-visible:ring-2 focus-visible:ring-gw-primary/70 transition-colors';
 
-export const WarningEditModal: React.FC<WarningEditModalProps> = ({ warning, onClose, onSaved }) => {
+export const WarningEditModal: React.FC<WarningEditModalProps> = ({ warning, onClose, onSaved, returnFocusTarget }) => {
   const [tab, setTab] = useState<EditTab>('classification');
   const [saving, setSaving] = useState(false);
   const [result, setResult] = useState<WarningEditResult | null>(null);
@@ -133,7 +134,7 @@ export const WarningEditModal: React.FC<WarningEditModalProps> = ({ warning, onC
     : null;
 
   const dialogRef = useRef<HTMLDivElement>(null);
-  useModalBehavior(dialogRef, !!warning);
+  useModalBehavior(dialogRef, !!warning, returnFocusTarget);
 
   useEffect(() => {
     if (!warning) return;
