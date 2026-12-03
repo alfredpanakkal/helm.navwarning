@@ -66,7 +66,7 @@ export const EvidenceLockerView: React.FC<EvidenceLockerViewProps> = ({ artifact
                   >
                     <div className="flex items-center justify-between">
                       <span className="font-mono font-bold text-gw-primary">{art.source_id}</span>
-                      <span className="text-[10px] bg-gw-primary text-gw-secondary px-2 py-0.5 rounded font-mono uppercase font-bold">{art.content_type.split('/')[1]}</span>
+                      <span className="text-[10px] bg-gw-primary text-gw-bg px-2 py-0.5 rounded font-mono uppercase font-bold">{art.content_type.split('/')[1]}</span>
                     </div>
 
                     <div className="font-mono text-[11px] text-gw-accent truncate">{art.path}</div>
@@ -125,7 +125,7 @@ export const EvidenceLockerView: React.FC<EvidenceLockerViewProps> = ({ artifact
                   <span className="font-mono text-[10px] text-gw-accent">{selectedArtifact.content_type}</span>
                 </div>
 
-                <pre className="bg-gw-primary text-gw-secondary p-4 rounded-lg text-xs font-mono overflow-x-auto max-h-96 whitespace-pre-wrap leading-relaxed">
+                <pre className="bg-gw-primary text-gw-bg p-4 rounded-lg text-xs font-mono overflow-x-auto max-h-96 whitespace-pre-wrap leading-relaxed">
                   {selectedArtifact.full_content || selectedArtifact.preview_text}
                 </pre>
               </div>

@@ -246,12 +246,13 @@ export const ManualParserView: React.FC<ManualParserViewProps> = ({
         {/* Input Form */}
         <form onSubmit={handleParse} className="bg-gw-panel border-2 border-gw-primary rounded-xl sm:rounded-2xl p-5 space-y-4 shadow-sm">
           <div className="flex flex-col sm:flex-row flex-wrap items-start sm:items-center gap-4">
-            <div className="flex items-center gap-2">
-              <label className="text-xs font-bold text-gw-primary uppercase tracking-wider">Target NAVAREA</label>
+            <div className="flex items-center gap-2 max-w-full">
+              <label htmlFor="manual-navarea-select" className="text-xs font-bold text-gw-primary uppercase tracking-wider">Target NAVAREA</label>
               <select
+                id="manual-navarea-select"
                 value={navarea}
                 onChange={(e) => setNavarea(e.target.value)}
-                className="bg-gw-bg border-2 border-gw-primary text-gw-primary text-xs px-3 py-1.5 rounded font-mono font-bold focus:outline-none focus:border-gw-accent transition-colors"
+                className="min-w-0 max-w-full bg-gw-bg border-2 border-gw-primary text-gw-primary text-xs px-3 py-1.5 rounded font-mono font-bold focus:outline-none focus:border-gw-accent transition-colors"
               >
                 {['I', 'Baltic', 'II', 'III', 'IV', 'XII', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX', 'XXI'].map((a) => (
                   <option key={a} value={a}>
@@ -261,12 +262,13 @@ export const ManualParserView: React.FC<ManualParserViewProps> = ({
               </select>
             </div>
 
-            <div className="flex items-center gap-2">
-              <label className="text-xs font-bold text-gw-primary uppercase tracking-wider">Engine</label>
+            <div className="flex items-center gap-2 max-w-full">
+              <label htmlFor="manual-engine-select" className="text-xs font-bold text-gw-primary uppercase tracking-wider">Engine</label>
               <select
+                id="manual-engine-select"
                 value={parseMode}
                 onChange={(e) => setParseMode(e.target.value as any)}
-                className="bg-gw-bg border-2 border-gw-primary text-gw-primary text-xs px-3 py-1.5 rounded font-mono font-bold focus:outline-none focus:border-gw-accent transition-colors"
+                className="min-w-0 max-w-full bg-gw-bg border-2 border-gw-primary text-gw-primary text-xs px-3 py-1.5 rounded font-mono font-bold focus:outline-none focus:border-gw-accent transition-colors"
               >
                 <option value="hybrid">✨ Auto (Rules First → Gemini)</option>
                 <option value="jhod_structured">🇯🇵 JHOD Gemini 3.1 Flash-Lite (Strict Schema)</option>
@@ -275,14 +277,15 @@ export const ManualParserView: React.FC<ManualParserViewProps> = ({
               </select>
             </div>
 
-            <div className="flex items-center gap-2">
-              <label className="text-xs font-bold text-gw-primary uppercase tracking-wider">
+            <div className="flex items-center gap-2 max-w-full">
+              <label htmlFor="manual-ai-model-select" className="text-xs font-bold text-gw-primary uppercase tracking-wider">
                 {parseMode === 'hybrid' ? 'AI Escalation' : parseMode === 'jhod_structured' ? 'Grounding Guard' : 'AI Model'}
               </label>
               <select
+                id="manual-ai-model-select"
                 value={aiModel}
                 onChange={(e) => setAiModel(e.target.value)}
-                className="bg-gw-bg border-2 border-gw-primary text-gw-primary text-xs px-3 py-1.5 rounded font-mono font-bold focus:outline-none focus:border-gw-accent transition-colors"
+                className="min-w-0 max-w-full bg-gw-bg border-2 border-gw-primary text-gw-primary text-xs px-3 py-1.5 rounded font-mono font-bold focus:outline-none focus:border-gw-accent transition-colors"
                 disabled={parseMode === 'regex' || parseMode === 'hybrid' || parseMode === 'jhod_structured'}
               >
                 {parseMode === 'jhod_structured' ? (
@@ -408,7 +411,7 @@ export const ManualParserView: React.FC<ManualParserViewProps> = ({
             <button
               type="submit"
               disabled={isParsing}
-              className="flex items-center justify-center gap-2 bg-gw-primary hover:bg-gw-accent text-gw-secondary font-medium text-xs uppercase tracking-wider px-5 py-2.5 rounded transition-all disabled:opacity-50 "
+              className="flex items-center justify-center gap-2 bg-gw-primary hover:bg-gw-accent text-gw-bg font-medium text-xs uppercase tracking-wider px-5 py-2.5 rounded transition-all disabled:opacity-50 "
             >
               <Sparkles className="w-4 h-4" />
               <span>{isParsing ? 'Parsing & Extracting...' : 'Parse & Extract Geometry'}</span>
@@ -470,7 +473,7 @@ export const ManualParserView: React.FC<ManualParserViewProps> = ({
                       type="button"
                       onClick={() => setViewMode('table')}
                       className={`flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-medium transition-all ${
- viewMode === 'table' ? 'bg-gw-primary text-gw-secondary ' : 'text-gw-accent hover:text-gw-primary'
+ viewMode === 'table' ? 'bg-gw-primary text-gw-bg ' : 'text-gw-accent hover:text-gw-primary'
  }`}
                     >
                       <TableIcon className="w-3.5 h-3.5" />
@@ -480,7 +483,7 @@ export const ManualParserView: React.FC<ManualParserViewProps> = ({
                       type="button"
                       onClick={() => setViewMode('cards')}
                       className={`flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-medium transition-all ${
- viewMode === 'cards' ? 'bg-gw-primary text-gw-secondary ' : 'text-gw-accent hover:text-gw-primary'
+ viewMode === 'cards' ? 'bg-gw-primary text-gw-bg ' : 'text-gw-accent hover:text-gw-primary'
  }`}
                     >
                       <LayoutGrid className="w-3.5 h-3.5" />
@@ -714,7 +717,7 @@ export const ManualParserView: React.FC<ManualParserViewProps> = ({
                               <button
                                 type="button"
                                 onClick={() => setInspectedWarning(w)}
-                                className="px-2 py-1 bg-gw-bg hover:bg-gw-primary hover:text-gw-secondary text-gw-primary text-[11px] font-medium rounded border border-gw-primary transition-colors"
+                                className="px-2 py-1 bg-gw-bg hover:bg-gw-primary hover:text-gw-bg text-gw-primary text-[11px] font-medium rounded border border-gw-primary transition-colors"
                                 title="Inspect attributes and ECDIS feature editor"
                               >
                                 <Eye className="w-3.5 h-3.5" />
@@ -722,7 +725,7 @@ export const ManualParserView: React.FC<ManualParserViewProps> = ({
                               <button
                                 type="button"
                                 onClick={() => onSelectWarning(w)}
-                                className="px-2 py-1 bg-gw-primary hover:bg-gw-accent text-gw-secondary text-[11px] font-medium rounded transition-colors"
+                                className="px-2 py-1 bg-gw-primary hover:bg-gw-accent text-gw-bg text-[11px] font-medium rounded transition-colors"
                                 title="Inspect in Data Bank & Cartographic Map"
                               >
                                 <ArrowRight className="w-3.5 h-3.5" />
@@ -749,7 +752,7 @@ export const ManualParserView: React.FC<ManualParserViewProps> = ({
                         </div>
                       </div>
 
-                      <span className="bg-gw-primary text-gw-secondary font-mono text-xs px-3 py-1 rounded font-bold uppercase">
+                      <span className="bg-gw-primary text-gw-bg font-mono text-xs px-3 py-1 rounded font-bold uppercase">
                         {parsedResult.series}
                       </span>
                     </div>
@@ -908,7 +911,7 @@ export const ManualParserView: React.FC<ManualParserViewProps> = ({
                       <button
                         type="button"
                         onClick={() => onSelectWarning(parsedResult)}
-                        className="flex-1 bg-gw-primary hover:bg-gw-accent text-gw-secondary font-medium text-xs uppercase tracking-wider py-2.5 rounded transition-all flex items-center justify-center gap-2 "
+                        className="flex-1 bg-gw-primary hover:bg-gw-accent text-gw-bg font-medium text-xs uppercase tracking-wider py-2.5 rounded transition-all flex items-center justify-center gap-2 "
                       >
                         <span>Inspect in Bank & Map</span>
                         <ArrowRight className="w-4 h-4" />
@@ -1066,7 +1069,7 @@ export const ManualParserView: React.FC<ManualParserViewProps> = ({
                       onSelectWarning(inspectedWarning);
                       setInspectedWarning(null);
                     }}
-                    className="flex-1 bg-gw-primary hover:bg-gw-accent text-gw-secondary font-medium text-xs uppercase tracking-wider py-2.5 rounded transition-all flex items-center justify-center gap-1.5 "
+                    className="flex-1 bg-gw-primary hover:bg-gw-accent text-gw-bg font-medium text-xs uppercase tracking-wider py-2.5 rounded transition-all flex items-center justify-center gap-1.5 "
                   >
                     <span>Inspect in Bank & Map</span>
                     <ArrowRight className="w-4 h-4" />

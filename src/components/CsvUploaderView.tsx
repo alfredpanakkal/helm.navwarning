@@ -852,12 +852,13 @@ export const CsvUploaderView: React.FC<CsvUploaderViewProps> = ({ onCommitWarnin
         </div>
 
         {/* Global NAVAREA Override */}
-        <div className="flex items-center gap-2 self-start sm:self-auto bg-gw-bg border border-gw-primary px-3 py-1.5 rounded-lg">
+        <div className="flex items-center gap-2 max-w-full self-start sm:self-auto bg-gw-bg border border-gw-primary px-3 py-1.5 rounded-lg">
           <span className="text-xs font-bold text-gw-accent whitespace-nowrap">NAVAREA Mode:</span>
           <select
+            aria-label="NAVAREA override mode"
             value={csvNavArea}
             onChange={(e) => setCsvNavArea(e.target.value as NavAreaId | 'AUTO')}
-            className="bg-gw-panel border border-gw-secondary text-gw-primary text-xs px-2.5 py-1 rounded font-bold focus:outline-none focus:ring-1 focus:ring-gw-primary"
+            className="min-w-0 max-w-full bg-gw-panel border border-gw-secondary text-gw-primary text-xs px-2.5 py-1 rounded font-bold focus:outline-none focus:ring-1 focus:ring-gw-primary"
           >
             <option value="AUTO">Auto-detect from Data (e.g. XVII)</option>
             {Object.keys(NAVAREA_BOUNDS).map((area) => (
@@ -1024,13 +1025,14 @@ export const CsvUploaderView: React.FC<CsvUploaderViewProps> = ({ onCommitWarnin
 
           {/* AI Settings Bar */}
           <div className="flex flex-wrap items-center justify-between gap-4 bg-sky-50/60 border border-sky-200 p-3.5 rounded-xl text-xs">
-            <div className="flex flex-wrap items-center gap-4">
-              <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-4 min-w-0 max-w-full">
+              <div className="flex items-center gap-2 max-w-full">
                 <span className="font-bold text-sky-900 uppercase tracking-wide">Gemini Model:</span>
                 <select
+                  aria-label="Gemini model"
                   value={aiModel}
                   onChange={(e) => setAiModel(e.target.value)}
-                  className="bg-gw-panel border border-sky-300 text-sky-900 text-xs px-2.5 py-1 rounded font-bold focus:outline-none focus:ring-1 focus:ring-sky-500"
+                  className="min-w-0 max-w-full bg-gw-panel border border-sky-300 text-sky-900 text-xs px-2.5 py-1 rounded font-bold focus:outline-none focus:ring-1 focus:ring-sky-500"
                 >
                   <option value="gemini-3.1-flash-lite">Gemini 3.1 Flash-Lite (Fast / Recommended)</option>
                   <option value="gemini-flash-latest">Gemini Flash Latest</option>
@@ -1038,12 +1040,13 @@ export const CsvUploaderView: React.FC<CsvUploaderViewProps> = ({ onCommitWarnin
                 </select>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 max-w-full">
                 <span className="font-bold text-sky-900 uppercase tracking-wide">Ingestion Strictness:</span>
                 <select
+                  aria-label="Ingestion strictness"
                   value={aiBulkStrictness}
                   onChange={(e) => setAiBulkStrictness(e.target.value as any)}
-                  className="bg-gw-panel border border-sky-300 text-sky-900 text-xs px-2.5 py-1 rounded font-bold focus:outline-none focus:ring-1 focus:ring-sky-500"
+                  className="min-w-0 max-w-full bg-gw-panel border border-sky-300 text-sky-900 text-xs px-2.5 py-1 rounded font-bold focus:outline-none focus:ring-1 focus:ring-sky-500"
                 >
                   <option value="standard">Standard (Balanced Noise Filtering)</option>
                   <option value="strict">Strict (Require Coordinates & Strict IDs)</option>
@@ -1183,12 +1186,13 @@ export const CsvUploaderView: React.FC<CsvUploaderViewProps> = ({ onCommitWarnin
             </div>
 
             {markdownEngine === 'ai' && (
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 max-w-full">
                 <span className="font-bold text-gw-accent">Model:</span>
                 <select
+                  aria-label="Markdown parsing model"
                   value={aiModel}
                   onChange={(e) => setAiModel(e.target.value)}
-                  className="bg-gw-panel border border-gw-secondary text-gw-primary text-xs px-2 py-1 rounded font-bold"
+                  className="min-w-0 max-w-full bg-gw-panel border border-gw-secondary text-gw-primary text-xs px-2 py-1 rounded font-bold"
                 >
                   <option value="gemini-3.1-flash-lite">Gemini 3.1 Flash-Lite (Fast/Recommended)</option>
                   <option value="gemini-flash-latest">Gemini Flash Latest</option>
@@ -1224,7 +1228,7 @@ export const CsvUploaderView: React.FC<CsvUploaderViewProps> = ({ onCommitWarnin
               type="button"
               onClick={handleParseMarkdown}
               disabled={isProcessing || !markdownContent.trim()}
-              className="w-full sm:w-auto bg-gw-primary hover:bg-gw-accent disabled:opacity-50 text-gw-secondary text-xs font-medium uppercase tracking-wider px-6 py-2.5 rounded flex items-center justify-center gap-2 transition-all "
+              className="w-full sm:w-auto bg-gw-primary hover:bg-gw-accent disabled:opacity-50 text-gw-bg text-xs font-medium uppercase tracking-wider px-6 py-2.5 rounded flex items-center justify-center gap-2 transition-all "
             >
               {isProcessing ? (
                 <RefreshCw className="w-4 h-4 animate-spin" />
@@ -1300,7 +1304,7 @@ export const CsvUploaderView: React.FC<CsvUploaderViewProps> = ({ onCommitWarnin
               type="button"
               onClick={handleParsePastedData}
               disabled={isProcessing || !pasteContent.trim()}
-              className="bg-gw-primary hover:bg-gw-accent disabled:opacity-50 text-gw-secondary text-xs font-medium uppercase tracking-wider px-6 py-2.5 rounded flex items-center gap-2 transition-all "
+              className="bg-gw-primary hover:bg-gw-accent disabled:opacity-50 text-gw-bg text-xs font-medium uppercase tracking-wider px-6 py-2.5 rounded flex items-center gap-2 transition-all "
             >
               {isProcessing ? (
                 <RefreshCw className="w-4 h-4 animate-spin" />
@@ -1352,7 +1356,7 @@ export const CsvUploaderView: React.FC<CsvUploaderViewProps> = ({ onCommitWarnin
               />
               <label
                 htmlFor="csv-upload-input"
-                className="inline-block bg-gw-primary hover:bg-gw-accent text-gw-secondary text-xs font-bold uppercase tracking-wider px-5 py-2.5 rounded cursor-pointer transition-colors shadow-sm"
+                className="inline-block bg-gw-primary hover:bg-gw-accent text-gw-bg text-xs font-bold uppercase tracking-wider px-5 py-2.5 rounded cursor-pointer transition-colors shadow-sm"
               >
                 Select File(s)
               </label>
@@ -1388,8 +1392,9 @@ export const CsvUploaderView: React.FC<CsvUploaderViewProps> = ({ onCommitWarnin
             </div>
 
             <div className="w-full md:w-48 space-y-1.5">
-              <label className="block text-xs font-bold text-gw-primary uppercase tracking-wider">Target NAVAREA</label>
+              <label htmlFor="api-navarea-select" className="block text-xs font-bold text-gw-primary uppercase tracking-wider">Target NAVAREA</label>
               <select
+                id="api-navarea-select"
                 value={apiNavArea}
                 onChange={(e) => setApiNavArea(e.target.value as NavAreaId)}
                 className="w-full bg-gw-bg border border-gw-primary rounded px-3 py-2 text-xs font-bold text-gw-primary focus:outline-none focus:ring-2 focus:ring-gw-primary"
@@ -1404,7 +1409,7 @@ export const CsvUploaderView: React.FC<CsvUploaderViewProps> = ({ onCommitWarnin
               type="button"
               onClick={handleApiSync}
               disabled={isProcessing}
-              className="w-full md:w-auto bg-gw-primary hover:bg-gw-accent disabled:opacity-50 text-gw-secondary text-xs font-medium uppercase tracking-wider px-6 py-2.5 rounded flex items-center justify-center gap-2 transition-all "
+              className="w-full md:w-auto bg-gw-primary hover:bg-gw-accent disabled:opacity-50 text-gw-bg text-xs font-medium uppercase tracking-wider px-6 py-2.5 rounded flex items-center justify-center gap-2 transition-all "
             >
               {isProcessing ? (
                 <RefreshCw className="w-4 h-4 animate-spin" />
@@ -1740,7 +1745,7 @@ export const CsvUploaderView: React.FC<CsvUploaderViewProps> = ({ onCommitWarnin
                         {/* Header Row */}
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-xs font-bold bg-gw-primary text-gw-secondary px-2.5 py-1 rounded">
+                            <span className="text-xs font-bold bg-gw-primary text-gw-bg px-2.5 py-1 rounded">
                               {warn.source_warning_id || warn.warning_number}
                             </span>
                             <span className="text-xs font-bold text-gw-primary bg-gw-secondary/15 px-2 py-1 rounded">
@@ -1876,7 +1881,7 @@ export const CsvUploaderView: React.FC<CsvUploaderViewProps> = ({ onCommitWarnin
                         </div>
 
                         {/* Raw Text Content */}
-                        <div className="text-xs font-mono text-gw-secondary bg-gw-primary p-3 rounded-lg whitespace-pre-wrap max-h-36 overflow-y-auto leading-relaxed border border-gw-primary/30">
+                        <div className="text-xs font-mono text-gw-bg bg-gw-primary p-3 rounded-lg whitespace-pre-wrap max-h-36 overflow-y-auto leading-relaxed border border-gw-primary/30">
                           {warn.raw_text.trim()}
                         </div>
                       </div>

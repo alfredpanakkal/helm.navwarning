@@ -206,7 +206,7 @@ export const WarningDetailModal: React.FC<WarningDetailModalProps> = ({
             <div className="space-y-1.5 flex-1 min-w-0">
               {/* Badge Row */}
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="bg-gw-primary text-gw-secondary font-mono text-xs font-bold px-2.5 py-0.5 rounded uppercase tracking-wider shadow-xs">
+                <span className="bg-gw-primary text-gw-bg font-mono text-xs font-bold px-2.5 py-0.5 rounded uppercase tracking-wider shadow-xs">
                   NAVAREA {warning.navarea}
                 </span>
 
@@ -373,7 +373,7 @@ export const WarningDetailModal: React.FC<WarningDetailModalProps> = ({
                   </button>
                 </div>
 
-                <pre className="bg-gw-primary text-gw-secondary p-4 sm:p-5 rounded-xl font-mono text-xs sm:text-sm whitespace-pre-wrap leading-relaxed max-h-[380px] overflow-y-auto shadow-inner border border-gw-primary select-all">
+                <pre className="bg-gw-primary text-gw-bg p-4 sm:p-5 rounded-xl font-mono text-xs sm:text-sm whitespace-pre-wrap leading-relaxed max-h-[380px] overflow-y-auto shadow-inner border border-gw-primary select-all">
                   {getWarningBulletinText(warning)}
                 </pre>
               </div>

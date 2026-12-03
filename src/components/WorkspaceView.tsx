@@ -317,7 +317,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
                     <div className="text-sm sm:text-base font-bold text-gw-primary mt-0.5">{verifiedSourcesCount}</div>
                   </div>
                 </div>
-                <div className="mt-3 flex justify-end items-center gap-1.5 text-[9px] sm:text-[10px] font-bold uppercase text-emerald-700">
+                <div className="mt-3 flex justify-end items-center gap-1.5 text-[9px] sm:text-[10px] font-bold uppercase text-accent">
                   <div className="w-1.5 h-1.5 rounded-full bg-emerald-500"></div>{activeSourcesCount > 0 ? 'READY' : 'STANDBY'}
                 </div>
               </div>
@@ -340,7 +340,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
                     <div className="text-sm sm:text-base font-bold text-gw-primary mt-0.5">{unverifiedWarningsCount}</div>
                   </div>
                 </div>
-                <div className="mt-3 flex justify-end items-center gap-1.5 text-[9px] sm:text-[10px] font-bold uppercase text-emerald-700">
+                <div className="mt-3 flex justify-end items-center gap-1.5 text-[9px] sm:text-[10px] font-bold uppercase text-accent">
                   <div className="w-1.5 h-1.5 rounded-full bg-emerald-500"></div>SYNCHRONIZED
                 </div>
               </div>
@@ -363,7 +363,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
                     <div className="text-sm sm:text-base font-bold text-gw-primary mt-0.5">{deterministicCount}D/{aiCount}AI</div>
                   </div>
                 </div>
-                <div className="mt-3 flex justify-end items-center gap-1.5 text-[9px] sm:text-[10px] font-bold uppercase text-emerald-700">
+                <div className="mt-3 flex justify-end items-center gap-1.5 text-[9px] sm:text-[10px] font-bold uppercase text-accent">
                   <div className="w-1.5 h-1.5 rounded-full bg-emerald-500"></div>{spatialCount > 0 ? 'MAPPED' : 'STANDBY'}
                 </div>
               </div>
@@ -386,7 +386,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
                     <div className="text-sm sm:text-base font-bold text-gw-primary mt-0.5">{supabaseConnected ? 'LIVE' : 'LOCAL'}</div>
                   </div>
                 </div>
-                <div className="mt-3 flex justify-end items-center gap-1.5 text-[9px] sm:text-[10px] font-bold uppercase text-emerald-700">
+                <div className="mt-3 flex justify-end items-center gap-1.5 text-[9px] sm:text-[10px] font-bold uppercase text-accent">
                   <div className="w-1.5 h-1.5 rounded-full bg-emerald-500"></div>SEALED
                 </div>
               </div>
@@ -412,7 +412,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
                 </button>
               )}
             </div>
-            <div className="px-3 sm:px-6 py-3 sm:py-4 text-[11px] sm:text-xs bg-gw-primary text-gw-secondary max-h-[280px] overflow-y-auto table-scroll-container font-mono">
+            <div tabIndex={0} className="px-3 sm:px-6 py-3 sm:py-4 text-[11px] sm:text-xs text-gw-primary max-h-[280px] overflow-y-auto table-scroll-container font-mono focus:outline-none focus-visible:ring-2 focus-visible:ring-gw-primary">
               {generations.length > 0 ? (
                 generations.slice(0, 10).map((gen, i) => {
                   const runStatus = gen.run_status || gen.completeness_status || 'verified';
@@ -422,8 +422,8 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
                     <div key={gen.generation_id || i} className="flex gap-2 sm:gap-4 py-1.5 border-b border-dashed border-gw-tertiary last:border-b-0 min-w-[500px] sm:min-w-0">
                       <span className="text-gw-accent shrink-0">{timeStr}</span>
                       <span className={`font-bold w-16 shrink-0 ${
-                        runStatus === 'succeeded' || runStatus === 'verified' ? 'text-green-400' :
-                        runStatus === 'running' ? 'text-sky-400' : 'text-amber-400'
+                        runStatus === 'succeeded' || runStatus === 'verified' ? 'text-accent' :
+                        runStatus === 'running' ? 'text-gw-moderate' : 'text-gw-high'
                       }`}>{runStatus.toUpperCase()}</span>
                       <span className="truncate">
                         Gen {gen.generation_id?.slice(0, 12)} — Source {gen.source_id || 'manual'}: {gen.parsed_count ?? 0} warnings parsed
@@ -440,7 +440,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setIsIngestionProcedureOpen?.(true)}
-                    className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 bg-gw-primary hover:bg-gw-tertiary text-gw-secondary border border-gw-secondary rounded text-[11px] font-sans font-medium uppercase transition-colors"
+                    className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 bg-gw-primary hover:bg-gw-tertiary text-gw-bg hover:text-gw-primary border border-gw-secondary rounded text-[11px] font-sans font-medium uppercase transition-colors"
                   >
                     Open Ingestion Procedure →
                   </button>
@@ -468,7 +468,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
                 Manage All
               </button>
             </div>
-            <div className="p-2 overflow-y-auto flex-1 max-h-[500px]">
+            <div tabIndex={0} className="p-2 overflow-y-auto flex-1 max-h-[500px] focus:outline-none focus-visible:ring-2 focus-visible:ring-gw-primary">
               {sources.map((s, i) => (
                 <div key={s.source_id || i} className="flex items-center gap-2.5 sm:gap-3 px-3 sm:px-4 py-2.5 sm:py-3 border-b border-gw-secondary last:border-0 hover:bg-gw-bg transition-colors">
                   <div className="w-10 h-6 border border-gw-primary rounded flex items-center justify-center text-[10px] font-bold shrink-0 bg-gw-bg">
