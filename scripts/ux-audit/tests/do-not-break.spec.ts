@@ -538,7 +538,15 @@ test.describe('320px console reflow and accessibility (authenticated)', () => {
         scrollWidth: document.documentElement.scrollWidth,
         clientWidth: document.documentElement.clientWidth,
       }));
-      expect(dimensions.scrollWidth, tab + ' must reflow within 320 CSS px')
+      const offenders = dimensions.scrollWidth > dimensions.clientWidth
+        ? await page.evaluate(() => Array.from(document.querySelectorAll('*'))
+            .map((el) => ({ el, rect: el.getBoundingClientRect() }))
+            .filter(({ rect }) => rect.right > 321 && rect.width > 0)
+            .sort((a, b) => b.rect.right - a.rect.right)
+            .slice(0, 10)
+            .map(({ el, rect }) => `${el.tagName}.${String(el.className).slice(0, 80)} right=${Math.round(rect.right)} w=${Math.round(rect.width)}`))
+        : [];
+      expect(dimensions.scrollWidth, tab + ' must reflow within 320 CSS px; offenders:\n' + offenders.join('\n'))
         .toBeLessThanOrEqual(dimensions.clientWidth);
 
       if (tab === 'Map View') {
