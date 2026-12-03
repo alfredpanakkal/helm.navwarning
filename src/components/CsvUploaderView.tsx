@@ -857,7 +857,7 @@ export const CsvUploaderView: React.FC<CsvUploaderViewProps> = ({ onCommitWarnin
           <select
             value={csvNavArea}
             onChange={(e) => setCsvNavArea(e.target.value as NavAreaId | 'AUTO')}
-            className="bg-gw-panel border border-gw-secondary text-gw-primary text-xs px-2.5 py-1 rounded font-bold focus:outline-none focus:ring-1 focus:ring-gw-primary"
+            className="min-w-0 max-w-full bg-gw-panel border border-gw-secondary text-gw-primary text-xs px-2.5 py-1 rounded font-bold focus:outline-none focus:ring-1 focus:ring-gw-primary"
           >
             <option value="AUTO">Auto-detect from Data (e.g. XVII)</option>
             {Object.keys(NAVAREA_BOUNDS).map((area) => (
@@ -1030,7 +1030,7 @@ export const CsvUploaderView: React.FC<CsvUploaderViewProps> = ({ onCommitWarnin
                 <select
                   value={aiModel}
                   onChange={(e) => setAiModel(e.target.value)}
-                  className="bg-gw-panel border border-sky-300 text-sky-900 text-xs px-2.5 py-1 rounded font-bold focus:outline-none focus:ring-1 focus:ring-sky-500"
+                  className="min-w-0 max-w-full bg-gw-panel border border-sky-300 text-sky-900 text-xs px-2.5 py-1 rounded font-bold focus:outline-none focus:ring-1 focus:ring-sky-500"
                 >
                   <option value="gemini-3.1-flash-lite">Gemini 3.1 Flash-Lite (Fast / Recommended)</option>
                   <option value="gemini-flash-latest">Gemini Flash Latest</option>
@@ -1043,7 +1043,7 @@ export const CsvUploaderView: React.FC<CsvUploaderViewProps> = ({ onCommitWarnin
                 <select
                   value={aiBulkStrictness}
                   onChange={(e) => setAiBulkStrictness(e.target.value as any)}
-                  className="bg-gw-panel border border-sky-300 text-sky-900 text-xs px-2.5 py-1 rounded font-bold focus:outline-none focus:ring-1 focus:ring-sky-500"
+                  className="min-w-0 max-w-full bg-gw-panel border border-sky-300 text-sky-900 text-xs px-2.5 py-1 rounded font-bold focus:outline-none focus:ring-1 focus:ring-sky-500"
                 >
                   <option value="standard">Standard (Balanced Noise Filtering)</option>
                   <option value="strict">Strict (Require Coordinates & Strict IDs)</option>
@@ -1188,7 +1188,7 @@ export const CsvUploaderView: React.FC<CsvUploaderViewProps> = ({ onCommitWarnin
                 <select
                   value={aiModel}
                   onChange={(e) => setAiModel(e.target.value)}
-                  className="bg-gw-panel border border-gw-secondary text-gw-primary text-xs px-2 py-1 rounded font-bold"
+                  className="min-w-0 max-w-full bg-gw-panel border border-gw-secondary text-gw-primary text-xs px-2 py-1 rounded font-bold"
                 >
                   <option value="gemini-3.1-flash-lite">Gemini 3.1 Flash-Lite (Fast/Recommended)</option>
                   <option value="gemini-flash-latest">Gemini Flash Latest</option>

@@ -472,7 +472,7 @@ CREATE TABLE public.raw_messages (
             </button>
           </div>
 
-          <pre className="bg-gw-primary text-gw-bg p-4 rounded-lg font-mono text-xs overflow-x-auto max-h-[300px] whitespace-pre border border-gw-secondary">
+          <pre tabIndex={0} className="bg-gw-primary text-gw-bg p-4 rounded-lg font-mono text-xs overflow-x-auto max-h-[300px] whitespace-pre border border-gw-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-gw-primary">
             {sqlSchemaScript}
           </pre>
         </div>

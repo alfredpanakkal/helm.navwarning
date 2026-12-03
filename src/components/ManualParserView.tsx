@@ -251,7 +251,7 @@ export const ManualParserView: React.FC<ManualParserViewProps> = ({
               <select
                 value={navarea}
                 onChange={(e) => setNavarea(e.target.value)}
-                className="bg-gw-bg border-2 border-gw-primary text-gw-primary text-xs px-3 py-1.5 rounded font-mono font-bold focus:outline-none focus:border-gw-accent transition-colors"
+                className="min-w-0 max-w-full bg-gw-bg border-2 border-gw-primary text-gw-primary text-xs px-3 py-1.5 rounded font-mono font-bold focus:outline-none focus:border-gw-accent transition-colors"
               >
                 {['I', 'Baltic', 'II', 'III', 'IV', 'XII', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX', 'XXI'].map((a) => (
                   <option key={a} value={a}>
@@ -266,7 +266,7 @@ export const ManualParserView: React.FC<ManualParserViewProps> = ({
               <select
                 value={parseMode}
                 onChange={(e) => setParseMode(e.target.value as any)}
-                className="bg-gw-bg border-2 border-gw-primary text-gw-primary text-xs px-3 py-1.5 rounded font-mono font-bold focus:outline-none focus:border-gw-accent transition-colors"
+                className="min-w-0 max-w-full bg-gw-bg border-2 border-gw-primary text-gw-primary text-xs px-3 py-1.5 rounded font-mono font-bold focus:outline-none focus:border-gw-accent transition-colors"
               >
                 <option value="hybrid">✨ Auto (Rules First → Gemini)</option>
                 <option value="jhod_structured">🇯🇵 JHOD Gemini 3.1 Flash-Lite (Strict Schema)</option>
@@ -282,7 +282,7 @@ export const ManualParserView: React.FC<ManualParserViewProps> = ({
               <select
                 value={aiModel}
                 onChange={(e) => setAiModel(e.target.value)}
-                className="bg-gw-bg border-2 border-gw-primary text-gw-primary text-xs px-3 py-1.5 rounded font-mono font-bold focus:outline-none focus:border-gw-accent transition-colors"
+                className="min-w-0 max-w-full bg-gw-bg border-2 border-gw-primary text-gw-primary text-xs px-3 py-1.5 rounded font-mono font-bold focus:outline-none focus:border-gw-accent transition-colors"
                 disabled={parseMode === 'regex' || parseMode === 'hybrid' || parseMode === 'jhod_structured'}
               >
                 {parseMode === 'jhod_structured' ? (
