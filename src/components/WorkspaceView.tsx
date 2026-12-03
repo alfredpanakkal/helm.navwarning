@@ -412,7 +412,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
                 </button>
               )}
             </div>
-            <div className="px-3 sm:px-6 py-3 sm:py-4 text-[11px] sm:text-xs text-gw-primary max-h-[280px] overflow-y-auto table-scroll-container font-mono">
+            <div tabIndex={0} className="px-3 sm:px-6 py-3 sm:py-4 text-[11px] sm:text-xs text-gw-primary max-h-[280px] overflow-y-auto table-scroll-container font-mono focus:outline-none focus-visible:ring-2 focus-visible:ring-gw-primary">
               {generations.length > 0 ? (
                 generations.slice(0, 10).map((gen, i) => {
                   const runStatus = gen.run_status || gen.completeness_status || 'verified';
@@ -468,7 +468,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
                 Manage All
               </button>
             </div>
-            <div className="p-2 overflow-y-auto flex-1 max-h-[500px]">
+            <div tabIndex={0} className="p-2 overflow-y-auto flex-1 max-h-[500px] focus:outline-none focus-visible:ring-2 focus-visible:ring-gw-primary">
               {sources.map((s, i) => (
                 <div key={s.source_id || i} className="flex items-center gap-2.5 sm:gap-3 px-3 sm:px-4 py-2.5 sm:py-3 border-b border-gw-secondary last:border-0 hover:bg-gw-bg transition-colors">
                   <div className="w-10 h-6 border border-gw-primary rounded flex items-center justify-center text-[10px] font-bold shrink-0 bg-gw-bg">
