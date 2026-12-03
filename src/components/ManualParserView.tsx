@@ -246,7 +246,7 @@ export const ManualParserView: React.FC<ManualParserViewProps> = ({
         {/* Input Form */}
         <form onSubmit={handleParse} className="bg-gw-panel border-2 border-gw-primary rounded-xl sm:rounded-2xl p-5 space-y-4 shadow-sm">
           <div className="flex flex-col sm:flex-row flex-wrap items-start sm:items-center gap-4">
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 max-w-full">
               <label className="text-xs font-bold text-gw-primary uppercase tracking-wider">Target NAVAREA</label>
               <select
                 value={navarea}
@@ -261,7 +261,7 @@ export const ManualParserView: React.FC<ManualParserViewProps> = ({
               </select>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 max-w-full">
               <label className="text-xs font-bold text-gw-primary uppercase tracking-wider">Engine</label>
               <select
                 value={parseMode}
@@ -275,7 +275,7 @@ export const ManualParserView: React.FC<ManualParserViewProps> = ({
               </select>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 max-w-full">
               <label className="text-xs font-bold text-gw-primary uppercase tracking-wider">
                 {parseMode === 'hybrid' ? 'AI Escalation' : parseMode === 'jhod_structured' ? 'Grounding Guard' : 'AI Model'}
               </label>

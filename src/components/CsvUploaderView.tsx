@@ -852,7 +852,7 @@ export const CsvUploaderView: React.FC<CsvUploaderViewProps> = ({ onCommitWarnin
         </div>
 
         {/* Global NAVAREA Override */}
-        <div className="flex items-center gap-2 self-start sm:self-auto bg-gw-bg border border-gw-primary px-3 py-1.5 rounded-lg">
+        <div className="flex items-center gap-2 max-w-full self-start sm:self-auto bg-gw-bg border border-gw-primary px-3 py-1.5 rounded-lg">
           <span className="text-xs font-bold text-gw-accent whitespace-nowrap">NAVAREA Mode:</span>
           <select
             value={csvNavArea}
@@ -1025,7 +1025,7 @@ export const CsvUploaderView: React.FC<CsvUploaderViewProps> = ({ onCommitWarnin
           {/* AI Settings Bar */}
           <div className="flex flex-wrap items-center justify-between gap-4 bg-sky-50/60 border border-sky-200 p-3.5 rounded-xl text-xs">
             <div className="flex flex-wrap items-center gap-4">
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 max-w-full">
                 <span className="font-bold text-sky-900 uppercase tracking-wide">Gemini Model:</span>
                 <select
                   value={aiModel}
@@ -1038,7 +1038,7 @@ export const CsvUploaderView: React.FC<CsvUploaderViewProps> = ({ onCommitWarnin
                 </select>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 max-w-full">
                 <span className="font-bold text-sky-900 uppercase tracking-wide">Ingestion Strictness:</span>
                 <select
                   value={aiBulkStrictness}
@@ -1183,7 +1183,7 @@ export const CsvUploaderView: React.FC<CsvUploaderViewProps> = ({ onCommitWarnin
             </div>
 
             {markdownEngine === 'ai' && (
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 max-w-full">
                 <span className="font-bold text-gw-accent">Model:</span>
                 <select
                   value={aiModel}
