@@ -40,17 +40,19 @@
 - Modify: `src/App.tsx` (Review Next FAB, ~line 775)
 - Possibly: `src/index.css` if the fix is cleaner as a max-width media query
 
-- [ ] **Step 1: Reproduce.** With `E2E_ADMIN_EMAIL`/`E2E_ADMIN_PASSWORD` set locally, run the audit dev server (`npm run dev:audit`) and `npx playwright test scripts/ux-audit/tests/do-not-break.spec.ts -g "320px console reflow"`. If local credentials are unavailable, rely on the CI diagnostic JSON already captured above — it is sufficient to locate every offender.
-- [ ] **Step 2: Fix the NAVAREA select row.** Add `min-w-0` to the `DIV.relative.flex.items-center` parent and make the select shrinkable (`w-auto min-w-0 max-w-full`, plus `flex-wrap` on the row so the select wraps rather than forcing width). Verify the select still shows its selected value truncated acceptably (`text-ellipsis` if needed).
-- [ ] **Step 3: Fix the pagination cluster.** Let the "1/43" counter + 44 px button row wrap (`flex-wrap`) or reduce horizontal gap so the cluster's right edge stays within the viewport at 320 px.
-- [ ] **Step 4: Fix the FAB.** Constrain "Review Next (34)" with `max-w-[calc(100vw-2rem)]` (it already uses `right-4`) and allow the label to truncate/wrap so its right edge never exceeds the viewport.
-- [ ] **Step 5: Verify locally.** `npm run lint` (tsc `--noEmit`), `npm test` (Vitest), production build, and the full `do-not-break.spec.ts` group green (both the 320 px reflow/Axe and 375 px edit-drawer groups).
-- [ ] **Step 6: Push and confirm CI.** Push to `ci/console-a11y-smoke-2026-12` with `--force-with-lease` only if history was rewritten; otherwise a normal push. Confirm the successor run to 46679766862 passes and PR #223 reports `CLEAN` with all checks green.
-- [ ] **Step 7: Refresh the PR body.** Remove the stale "Out of scope" contradiction, list the component/CSS commits actually on the branch, and tick the two open maintainer-checklist items (secrets configured; both authenticated test groups verified passing).
+- [x] **Step 1: Reproduce.** With `E2E_ADMIN_EMAIL`/`E2E_ADMIN_PASSWORD` set locally, run the audit dev server (`npm run dev:audit`) and `npx playwright test scripts/ux-audit/tests/do-not-break.spec.ts -g "320px console reflow"`. If local credentials are unavailable, rely on the CI diagnostic JSON already captured above — it is sufficient to locate every offender.
+- [x] **Step 2: Fix the NAVAREA select row.** Add `min-w-0` to the `DIV.relative.flex.items-center` parent and make the select shrinkable (`w-auto min-w-0 max-w-full`, plus `flex-wrap` on the row so the select wraps rather than forcing width). Verify the select still shows its selected value truncated acceptably (`text-ellipsis` if needed).
+- [x] **Step 3: Fix the pagination cluster.** Let the "1/43" counter + 44 px button row wrap (`flex-wrap`) or reduce horizontal gap so the cluster's right edge stays within the viewport at 320 px.
+- [x] **Step 4: Fix the FAB (evidence-adjusted).** The FAB was a victim of the inflated layout viewport, not a driver; no change was needed. Original contingency: constrain "Review Next (34)" with `max-w-[calc(100vw-2rem)]` (it already uses `right-4`) and allow the label to truncate/wrap so its right edge never exceeds the viewport.
+- [x] **Step 5: Verify locally.** `npm run lint` (tsc `--noEmit`), `npm test` (Vitest), production build, and the full `do-not-break.spec.ts` group green (both the 320 px reflow/Axe and 375 px edit-drawer groups).
+- [x] **Step 6: Push and confirm CI.** Done: head `4bca112`, run 47086565505 green (8/8 Playwright groups). Only the Vercel preview check is red from an account-level build rate limit (retry in 24h); the GitHub Actions build check passes on the same head.
+- [x] **Step 7: Refresh the PR body.** Remove the stale "Out of scope" contradiction, list the component/CSS commits actually on the branch, and tick the two open maintainer-checklist items (secrets configured; both authenticated test groups verified passing).
 
 ---
 
 ### Task 2: Merge the queue (only after Task 1 completes)
+
+> **Execution note (2026-12-03):** Task 1 is complete (head `4bca112`, CI green). The merge steps below are handed to the maintainer: the automation is not permitted to combine pull requests through the command line in this environment. All five PRs are verified ready; merge in the GitHub UI in this order.
 
 - [ ] Merge **#225** (`security: apply baseline headers to Vercel routes`, 1 commit) with `gh pr merge 225 --merge`.
 - [ ] Re-check mergeability of #222, #224, #226, #223. Merge **#222** (docs ledger), then **#224** (docs performance baseline).
