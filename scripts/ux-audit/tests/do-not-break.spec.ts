@@ -518,37 +518,26 @@ test.describe('320px console reflow and accessibility (authenticated)', () => {
   test.use({ viewport: { width: 320, height: 740 }, isMobile: true, hasTouch: true });
   test.skip(!hasAdminCredentials, 'requires E2E_ADMIN_EMAIL and E2E_ADMIN_PASSWORD');
 
-  test('Map, Data Bank and Sources reflow without serious WCAG A/AA violations', async ({ page }) => {
+  test('all primary console tabs reflow without serious WCAG A/AA violations', async ({ page }) => {
     const errors = watchPageErrors(page);
     await openApp(page);
     await signInAdmin(page);
 
-    for (const tab of ['Map View', 'Data Bank', 'Sources'] as const) {
+    for (const tab of [
+      'Map View',
+      'Data Bank',
+      'Sources',
+      'Pipeline',
+      'Manual Parser',
+      'Bulk Import',
+      'Evidence',
+      'Supabase Server',
+    ] as const) {
       await goTab(page, tab);
       const dimensions = await page.evaluate(() => ({
         scrollWidth: document.documentElement.scrollWidth,
         clientWidth: document.documentElement.clientWidth,
       }));
-      if (tab === 'Data Bank' && dimensions.scrollWidth > dimensions.clientWidth) {
-        const overflowElements = await page.evaluate(() =>
-          Array.from(document.querySelectorAll<HTMLElement>('body *'))
-            .map((element) => {
-              const rect = element.getBoundingClientRect();
-              return {
-                tag: element.tagName,
-                className: typeof element.className === 'string' ? element.className : '',
-                role: element.getAttribute('role'),
-                text: element.innerText?.slice(0, 80),
-                rect: { left: rect.left, right: rect.right, width: rect.width },
-                scrollWidth: element.scrollWidth,
-                clientWidth: element.clientWidth,
-              };
-            })
-            .filter((item) => item.rect.right > document.documentElement.clientWidth + 1 || item.rect.left < -1)
-            .slice(0, 30)
-        );
-        console.log('[Data Bank overflow]', JSON.stringify(overflowElements));
-      }
       expect(dimensions.scrollWidth, tab + ' must reflow within 320 CSS px')
         .toBeLessThanOrEqual(dimensions.clientWidth);
 
