@@ -214,7 +214,7 @@ CREATE TABLE public.raw_messages (
 
       {/* Connection Status Banner */}
       <div className="bg-gw-panel border-2 border-gw-primary rounded-xl p-5 shadow-hard space-y-4">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className={`p-2.5 rounded-lg border ${
               status?.connected ? 'bg-green-100 text-green-700 border-green-300' : 'bg-amber-100 text-amber-800 border-amber-300'

@@ -538,23 +538,7 @@ test.describe('320px console reflow and accessibility (authenticated)', () => {
         scrollWidth: document.documentElement.scrollWidth,
         clientWidth: document.documentElement.clientWidth,
       }));
-      const offenders = dimensions.scrollWidth > dimensions.clientWidth
-        ? await page.evaluate(() => Array.from(document.querySelectorAll('*'))
-            .map((el) => ({ el, rect: el.getBoundingClientRect() }))
-            .filter(({ rect }) => rect.right > 321 && rect.width > 0)
-            .sort((a, b) => b.rect.right - a.rect.right)
-            .slice(0, 10)
-            .map(({ el, rect }) => {
-              const chain: string[] = [];
-              let cur: HTMLElement | null = el.parentElement;
-              for (let i = 0; cur && i < 4; i++) {
-                chain.push(`${cur.tagName}.${String(cur.className).slice(0, 60)}`);
-                cur = cur.parentElement;
-              }
-              return `${el.tagName}.${String(el.className).slice(0, 60)} right=${Math.round(rect.right)} w=${Math.round(rect.width)} text=${JSON.stringify((el.textContent ?? '').trim().slice(0, 50))} parents=${chain.join(' < ')}`;
-            }))
-        : [];
-      expect(dimensions.scrollWidth, tab + ' must reflow within 320 CSS px; offenders:\n' + offenders.join('\n'))
+      expect(dimensions.scrollWidth, tab + ' must reflow within 320 CSS px')
         .toBeLessThanOrEqual(dimensions.clientWidth);
 
       if (tab === 'Map View') {
