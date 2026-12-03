@@ -108,3 +108,63 @@ Before merge:
 3. Verify offline startup, actual map rendering, all NAVAREAs, filters, mobile/desktop layouts and manual refresh.
 4. Compare the same mobile PSI/DebugBear profile and hostname against the baseline. Re-run the Pingdom HAR only as a static-shell/network check; it is not a warning-ready or map-ready measurement.
 5. Resolve the separate Cloudflare `Workers Builds: navarea` failure; the connected Cloudflare API currently returns 403 for build-log retrieval.
+
+## Follow-up production PageSpeed baseline (2026-12-01)
+
+**Target:** `https://navarea.helmology.com/`  
+**Tool:** PageSpeed Insights / Lighthouse 13.6.0  
+**Capture window:** 2026-12-01 04:24–04:32 EST  
+**CrUX:** No field data available for this URL.
+
+### Lab measurements
+
+Two mobile runs were captured with the same emulated Moto G Power / Slow 4G profile. One desktop run used Lighthouse's desktop profile and custom throttling. Scores can vary between runs; use the individual metrics rather than treating the score as a deterministic regression threshold.
+
+| Metric | Mobile run 1 | Mobile run 2 | Desktop run 1 |
+|---|---:|---:|---:|
+| Performance | 61 | 66 | 93 |
+| FCP | 1.5 s | 1.1 s | 0.3 s |
+| LCP | 5.4 s | 5.4 s | 0.9 s |
+| TBT | 200 ms | 130 ms | 140 ms |
+| CLS | 0.218 | 0.215 | 0.112 |
+| Speed Index | 5.3 s | 4.4 s | 1.2 s |
+
+The mobile LCP remained 5.4 seconds across both runs. This is a repeatable lab bottleneck in this capture window, not evidence of real-user Core Web Vitals because CrUX data is unavailable.
+
+### LCP diagnosis
+
+The mobile LCP element was a Leaflet base-map tile:
+
+`img.leaflet-tile` — `/api/tiles/osm/6/45/32`
+
+The first mobile run's LCP breakdown was:
+
+| Subpart | Duration |
+|---|---:|
+| Time to first byte | 0 ms |
+| Resource load delay | 5,750 ms |
+| Resource load duration | 130 ms |
+| Element render delay | 60 ms |
+
+The resource-load delay dominates. The tile download and element render are comparatively short. Lighthouse reports that the request is discoverable in the initial document and recommends high fetch priority; this does not establish that a fixed tile URL is safe to preload. The current map's first-fit and data-loading behaviour must be understood before changing when or which tile is requested.
+
+Desktop LCP breakdown was 10 ms TTFB, 610 ms resource-load delay, 120 ms resource-load duration and 410 ms element-render delay.
+
+### Other measured diagnostics
+
+- **Mobile layout shift:** `.public-warning-workspace` accounted for approximately 0.203 of the 0.218 CLS in the expanded Lighthouse breakdown. The desktop report attributed approximately 0.106 to `.map-container`. Investigate actual size/position changes before adding layout reservations or CSS overrides.
+- **Unused JavaScript:** the mobile report estimated approximately 135 KiB of savings across `main-AH28PBp8.js` (45.5 KiB), Leaflet (24.0 KiB), `public.js` (21.8 KiB), and the Supabase UMD bundle (43.7 KiB). The public HTML loads `/src/features/voyage-planner/public-entry.ts` as its module entry; confirm the final build manifest mapping before considering any feature-level deferral.
+- **Render-blocking CSS:** estimated savings varied between 140 ms and 560 ms across the mobile/desktop reports. The measured stylesheets were Leaflet, tokens, components, onboarding and Voyage Planner CSS. Do not split or defer them solely from this variable estimate.
+- **Touch targets:** the report identified onboarding step buttons and 26×26 px public warning markers as failing touch-target size/spacing checks. This is a concrete accessibility follow-up; retain the visual marker size if desired, but assess a larger hit area separately.
+- **CrUX:** no real-user field data was available, so lab results must not be presented as population-level performance.
+
+### Console measurement status
+
+The authenticated React console was not measured. The unauthenticated `/console` PageSpeed attempt did not complete, and the CI run confirmed that `E2E_ADMIN_EMAIL` and `E2E_ADMIN_PASSWORD` are not configured. The public page loads its own Voyage Planner module; `console.html` separately loads `src/main.tsx`. Do not claim that console route code affects public-page initial load or implement route-level splitting without a successful authenticated console measurement.
+
+### Optimization decision
+
+No source-code optimization is included in this measurement update. The data establishes an LCP delay and unused-JavaScript opportunity, but does not yet prove a safe minimal fix. Do not preload a fixed OSM tile, change map first-fit behaviour, alter tile providers, or split CSS based on this report alone. Investigate the delayed first tile and the public planner entry as separate, evidence-led follow-ups.
+
+**Report:** [PageSpeed Insights — public NAVAREA portal](https://pagespeed.web.dev/analysis/https-navarea-helmology-com/5fumtq5gf2vqw3n0p9594k?form_factor=mobile)
+
