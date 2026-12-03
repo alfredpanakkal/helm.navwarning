@@ -12,7 +12,7 @@ const SMART_SORT_OPTIONS: { id: string; label: string }[] = [
 ];
 
 const selectClass = (active: boolean) =>
-  `appearance-none rounded-full border px-3 pr-7 py-1.5 text-xs font-medium cursor-pointer outline-none transition-all min-h-[36px] max-w-full ${
+  `appearance-none rounded-full border px-3 pr-7 py-1.5 text-xs font-medium cursor-pointer outline-none transition-all min-h-[36px] min-w-0 max-w-full ${
     active
       ? 'bg-surface-subtle border-border-chip-on text-ink-primary'
       : 'bg-canvas border-border-chip text-ink-secondary hover:border-border-chip-on'
@@ -114,7 +114,7 @@ export const DataBankControls: React.FC<{ model: DataBankModel }> = ({ model }) 
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <div className="relative flex items-center">
+          <div className="relative flex items-center min-w-0 max-w-full">
             <select
               id="databank-navarea-filter"
               aria-label="Filter by NAVAREA"
@@ -140,7 +140,7 @@ export const DataBankControls: React.FC<{ model: DataBankModel }> = ({ model }) 
             {selectChevron(selectedNavArea !== 'ALL')}
           </div>
 
-          <div className="relative flex items-center">
+          <div className="relative flex items-center min-w-0 max-w-full">
             <select
               aria-label="Filter by status"
               value={selectedStatus}
@@ -158,7 +158,7 @@ export const DataBankControls: React.FC<{ model: DataBankModel }> = ({ model }) 
             {selectChevron(selectedStatus !== 'ALL')}
           </div>
 
-          <div className="relative flex items-center">
+          <div className="relative flex items-center min-w-0 max-w-full">
             <select
               aria-label="Filter by hazard category"
               value={selectedCategory}
@@ -314,7 +314,7 @@ export const DataBankControls: React.FC<{ model: DataBankModel }> = ({ model }) 
         <div className="pt-2 border-t border-subtle flex flex-col gap-3">
           {/* Sort controls (secondary): dropdown + direction */}
           <div className="flex flex-wrap items-center gap-3">
-            <div className="relative flex items-center gap-1.5">
+            <div className="relative flex items-center gap-1.5 min-w-0 max-w-full">
               <span className="text-[10px] font-bold uppercase tracking-wider text-gw-accent">
                 Sort:
               </span>
@@ -412,7 +412,7 @@ export const DataBankControls: React.FC<{ model: DataBankModel }> = ({ model }) 
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <div className="relative flex items-center">
+            <div className="relative flex items-center min-w-0 max-w-full">
               <select
                 aria-label="Filter by data confidence"
                 value={selectedSeverity}
@@ -429,7 +429,7 @@ export const DataBankControls: React.FC<{ model: DataBankModel }> = ({ model }) 
               {selectChevron(selectedSeverity !== 'ALL')}
             </div>
 
-            <div className="relative flex items-center">
+            <div className="relative flex items-center min-w-0 max-w-full">
               <select
                 aria-label="Filter by coordinates"
                 value={coordFilter}
@@ -446,7 +446,7 @@ export const DataBankControls: React.FC<{ model: DataBankModel }> = ({ model }) 
               {selectChevron(coordFilter !== 'ALL')}
             </div>
 
-            <div className="relative flex items-center">
+            <div className="relative flex items-center min-w-0 max-w-full">
               <select
                 aria-label="Group warnings"
                 value={groupByMode}
