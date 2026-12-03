@@ -1025,7 +1025,7 @@ export const CsvUploaderView: React.FC<CsvUploaderViewProps> = ({ onCommitWarnin
 
           {/* AI Settings Bar */}
           <div className="flex flex-wrap items-center justify-between gap-4 bg-sky-50/60 border border-sky-200 p-3.5 rounded-xl text-xs">
-            <div className="flex flex-wrap items-center gap-4">
+            <div className="flex flex-wrap items-center gap-4 min-w-0 max-w-full">
               <div className="flex items-center gap-2 max-w-full">
                 <span className="font-bold text-sky-900 uppercase tracking-wide">Gemini Model:</span>
                 <select
