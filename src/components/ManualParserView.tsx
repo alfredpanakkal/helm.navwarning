@@ -247,8 +247,9 @@ export const ManualParserView: React.FC<ManualParserViewProps> = ({
         <form onSubmit={handleParse} className="bg-gw-panel border-2 border-gw-primary rounded-xl sm:rounded-2xl p-5 space-y-4 shadow-sm">
           <div className="flex flex-col sm:flex-row flex-wrap items-start sm:items-center gap-4">
             <div className="flex items-center gap-2 max-w-full">
-              <label className="text-xs font-bold text-gw-primary uppercase tracking-wider">Target NAVAREA</label>
+              <label htmlFor="manual-navarea-select" className="text-xs font-bold text-gw-primary uppercase tracking-wider">Target NAVAREA</label>
               <select
+                id="manual-navarea-select"
                 value={navarea}
                 onChange={(e) => setNavarea(e.target.value)}
                 className="min-w-0 max-w-full bg-gw-bg border-2 border-gw-primary text-gw-primary text-xs px-3 py-1.5 rounded font-mono font-bold focus:outline-none focus:border-gw-accent transition-colors"
@@ -262,8 +263,9 @@ export const ManualParserView: React.FC<ManualParserViewProps> = ({
             </div>
 
             <div className="flex items-center gap-2 max-w-full">
-              <label className="text-xs font-bold text-gw-primary uppercase tracking-wider">Engine</label>
+              <label htmlFor="manual-engine-select" className="text-xs font-bold text-gw-primary uppercase tracking-wider">Engine</label>
               <select
+                id="manual-engine-select"
                 value={parseMode}
                 onChange={(e) => setParseMode(e.target.value as any)}
                 className="min-w-0 max-w-full bg-gw-bg border-2 border-gw-primary text-gw-primary text-xs px-3 py-1.5 rounded font-mono font-bold focus:outline-none focus:border-gw-accent transition-colors"
@@ -276,10 +278,11 @@ export const ManualParserView: React.FC<ManualParserViewProps> = ({
             </div>
 
             <div className="flex items-center gap-2 max-w-full">
-              <label className="text-xs font-bold text-gw-primary uppercase tracking-wider">
+              <label htmlFor="manual-ai-model-select" className="text-xs font-bold text-gw-primary uppercase tracking-wider">
                 {parseMode === 'hybrid' ? 'AI Escalation' : parseMode === 'jhod_structured' ? 'Grounding Guard' : 'AI Model'}
               </label>
               <select
+                id="manual-ai-model-select"
                 value={aiModel}
                 onChange={(e) => setAiModel(e.target.value)}
                 className="min-w-0 max-w-full bg-gw-bg border-2 border-gw-primary text-gw-primary text-xs px-3 py-1.5 rounded font-mono font-bold focus:outline-none focus:border-gw-accent transition-colors"

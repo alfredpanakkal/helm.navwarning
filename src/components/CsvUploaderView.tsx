@@ -855,6 +855,7 @@ export const CsvUploaderView: React.FC<CsvUploaderViewProps> = ({ onCommitWarnin
         <div className="flex items-center gap-2 max-w-full self-start sm:self-auto bg-gw-bg border border-gw-primary px-3 py-1.5 rounded-lg">
           <span className="text-xs font-bold text-gw-accent whitespace-nowrap">NAVAREA Mode:</span>
           <select
+            aria-label="NAVAREA override mode"
             value={csvNavArea}
             onChange={(e) => setCsvNavArea(e.target.value as NavAreaId | 'AUTO')}
             className="min-w-0 max-w-full bg-gw-panel border border-gw-secondary text-gw-primary text-xs px-2.5 py-1 rounded font-bold focus:outline-none focus:ring-1 focus:ring-gw-primary"
@@ -1028,6 +1029,7 @@ export const CsvUploaderView: React.FC<CsvUploaderViewProps> = ({ onCommitWarnin
               <div className="flex items-center gap-2 max-w-full">
                 <span className="font-bold text-sky-900 uppercase tracking-wide">Gemini Model:</span>
                 <select
+                  aria-label="Gemini model"
                   value={aiModel}
                   onChange={(e) => setAiModel(e.target.value)}
                   className="min-w-0 max-w-full bg-gw-panel border border-sky-300 text-sky-900 text-xs px-2.5 py-1 rounded font-bold focus:outline-none focus:ring-1 focus:ring-sky-500"
@@ -1041,6 +1043,7 @@ export const CsvUploaderView: React.FC<CsvUploaderViewProps> = ({ onCommitWarnin
               <div className="flex items-center gap-2 max-w-full">
                 <span className="font-bold text-sky-900 uppercase tracking-wide">Ingestion Strictness:</span>
                 <select
+                  aria-label="Ingestion strictness"
                   value={aiBulkStrictness}
                   onChange={(e) => setAiBulkStrictness(e.target.value as any)}
                   className="min-w-0 max-w-full bg-gw-panel border border-sky-300 text-sky-900 text-xs px-2.5 py-1 rounded font-bold focus:outline-none focus:ring-1 focus:ring-sky-500"
@@ -1186,6 +1189,7 @@ export const CsvUploaderView: React.FC<CsvUploaderViewProps> = ({ onCommitWarnin
               <div className="flex items-center gap-2 max-w-full">
                 <span className="font-bold text-gw-accent">Model:</span>
                 <select
+                  aria-label="Markdown parsing model"
                   value={aiModel}
                   onChange={(e) => setAiModel(e.target.value)}
                   className="min-w-0 max-w-full bg-gw-panel border border-gw-secondary text-gw-primary text-xs px-2 py-1 rounded font-bold"
@@ -1388,8 +1392,9 @@ export const CsvUploaderView: React.FC<CsvUploaderViewProps> = ({ onCommitWarnin
             </div>
 
             <div className="w-full md:w-48 space-y-1.5">
-              <label className="block text-xs font-bold text-gw-primary uppercase tracking-wider">Target NAVAREA</label>
+              <label htmlFor="api-navarea-select" className="block text-xs font-bold text-gw-primary uppercase tracking-wider">Target NAVAREA</label>
               <select
+                id="api-navarea-select"
                 value={apiNavArea}
                 onChange={(e) => setApiNavArea(e.target.value as NavAreaId)}
                 className="w-full bg-gw-bg border border-gw-primary rounded px-3 py-2 text-xs font-bold text-gw-primary focus:outline-none focus:ring-2 focus:ring-gw-primary"
