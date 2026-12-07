@@ -12,7 +12,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   buildPageHtml, buildAboutPageHtml, buildWarningShellHtml, buildWarningPageHtml,
-  buildSitemapXml, warningDetailPath, NAVAREA_REGIONS, normalizeStoredNavarea,
+  buildSitemapXml, warningDetailPath, NAVAREA_REGIONS, normalizeStoredNavarea, isIndexableWarning,
 } from './navareaConfig.mjs';
 import { fetchActiveWarnings } from './fetchActiveWarnings.mjs';
 import { buildNavareaSnapshots } from './snapshotData.mjs';
@@ -40,6 +40,18 @@ const previousSnapshotWarningCount = NAVAREA_REGIONS.reduce(function (total, reg
 }, 0);
 const suspiciousEmptyResult = fetchedWarnings !== null && warnings.length === 0 &&
   previousSnapshotWarningCount > 0 && process.env.ALLOW_EMPTY_NAVAREA_SNAPSHOT !== 'true';
+
+// On transient Supabase failures or suspicious empty responses, build detail
+// pages and the sitemap from the last known-good committed regional snapshots.
+const useSnapshots = fetchedWarnings === null || suspiciousEmptyResult;
+const pageWarnings = useSnapshots
+  ? NAVAREA_REGIONS.flatMap(function (region) {
+      try {
+        const snapshot = JSON.parse(fs.readFileSync(path.join(root, 'public', 'navarea', region.id, 'warnings.json'), 'utf8'));
+        return Array.isArray(snapshot.warnings) ? snapshot.warnings : [];
+      } catch (e) { return []; }
+    })
+  : warnings;
 if (fetchedWarnings !== null && !suspiciousEmptyResult) {
   const generatedAt = new Date().toISOString();
   const snapshots = buildNavareaSnapshots(warnings, generatedAt);
@@ -66,9 +78,9 @@ for (const r of NAVAREA_REGIONS) {
 // warnings removed since the last build are handled by the /warning-shell
 // rewrite at runtime (no 404s, no stale pages).
 const byPath = new Map();
-for (const w of warnings) {
-  const regionId = normalizeStoredNavarea(w.navarea) || normalizeStoredNavarea(w.canonical_id);
-  if (!regionId) continue;
+for (const w of pageWarnings) {
+  const regionId = normalizeStoredNavarea(w.navarea);
+  if (!regionId || !isIndexableWarning(regionId, w)) continue;
   const p = warningDetailPath(regionId, w.canonical_id);
   if (!p || byPath.has(p)) continue;
   byPath.set(p, { regionId, w });
@@ -85,6 +97,6 @@ for (const [p, { regionId, w }] of byPath) {
   fs.writeFileSync(path.join(root, 'public', p, 'index.html'), buildWarningPageHtml(region, w));
   detailCount++;
 }
-fs.writeFileSync(path.join(root, 'public', 'sitemap.xml'), buildSitemapXml(new Date().toISOString().slice(0, 10), Array.from(byPath.keys())));
+fs.writeFileSync(path.join(root, 'public', 'sitemap.xml'), buildSitemapXml(new Date().toISOString().slice(0, 10), Array.from(byPath, function ([urlPath, entry]) { return { path: urlPath, lastmod: entry.w.updated_at || entry.w.issued_at }; })));
 console.log('Generated ' + NAVAREA_REGIONS.length + ' regional pages, combined about/source-registry page, warning shell, sitemap and ' + detailCount + ' warning detail pages');
 
