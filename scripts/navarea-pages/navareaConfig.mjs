@@ -810,7 +810,7 @@ function sitemapXmlEscape(value) {
 }
 
 function sitemapDate(value, fallback) {
-  if (typeof value !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}(?:T.*)?$/.test(value)) return fallback;
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}(?:T.*)?$/.test(value)) return fallback;
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? fallback : date.toISOString().slice(0, 10);
 }
@@ -827,7 +827,7 @@ export function buildSitemapXml(todayIso, detailEntries) {
   for (const item of (detailEntries || [])) {
     const entry = typeof item === 'string' ? { path: item } : item;
     if (!entry || typeof entry.path !== 'string' ||
-        !/^\\/navarea\\/(?:I|II|III|IV|V|VI|VII|VIII|IX|X|XI|XII|XIII|XIV|XV|XVI|XVII|XVIII|XIX|XX|XXI)\\/warning\\/\\d+-\\d+$/.test(entry.path)) continue;
+        !/^\/navarea\/(?:I|II|III|IV|V|VI|VII|VIII|IX|X|XI|XII|XIII|XIV|XV|XVI|XVII|XVIII|XIX|XX|XXI)\/warning\/\d+-\d+$/.test(entry.path)) continue;
     entries.push({
       loc: SITE_URL + entry.path,
       lastmod: sitemapDate(entry.lastmod, fallbackDate)
@@ -838,8 +838,8 @@ export function buildSitemapXml(todayIso, detailEntries) {
     if (!unique.has(entry.loc)) unique.set(entry.loc, entry);
   }
   const urls = Array.from(unique.values()).map(function (entry) {
-    return '  <url>\\n    <loc>' + sitemapXmlEscape(entry.loc) + '</loc>\\n    <lastmod>' +
-      entry.lastmod + '</lastmod>\\n  </url>';
-  }).join('\\n');
-  return '<?xml version="1.0" encoding="UTF-8"?>\\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\\n' + urls + '\\n</urlset>\\n';
+    return '  <url>\n    <loc>' + sitemapXmlEscape(entry.loc) + '</loc>\n    <lastmod>' +
+      entry.lastmod + '</lastmod>\n  </url>';
+  }).join('\n');
+  return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + '\n</urlset>\n';
 }
