@@ -9,7 +9,7 @@ import {
   isValidNavareaId, navareaCode, canonicalPath, navareaMapHref,
   normalizeStoredNavarea, belongsToNavarea, buildPageHtml, buildAboutPageHtml,
   feedStatus, FEED_STATUS,
-  warningSlug, warningDetailPath, buildWarningPageHtml, buildWarningShellHtml,
+  warningSlug, warningDetailPath, isIndexableWarning, buildWarningPageHtml, buildWarningShellHtml,
   buildSitemapXml,
 } from './navareaConfig.mjs';
 
@@ -195,6 +195,23 @@ describe('Warning detail pages', () => {
     expect(warningSlug('navarea xix 0648/26')).toBe('0648-26'); // prefix case does not matter
     expect(warningSlug('garbage')).toBeNull();
     expect(warningSlug(null)).toBeNull();
+  });
+
+  it('admits only active, region-matched warnings with valid ids and useful content', () => {
+    const valid = {
+      canonical_id: 'NAVAREA IV 1157/21',
+      navarea: 'NA IV',
+      status: 'active',
+      title: 'Temporary exclusion zone',
+      raw_text: 'Original NAVAREA bulletin text'
+    };
+    expect(isIndexableWarning('IV', valid)).toBe(true);
+    expect(isIndexableWarning('IV', { ...valid, status: 'cancelled' })).toBe(false);
+    expect(isIndexableWarning('V', valid)).toBe(false);
+    expect(isIndexableWarning('IV', { ...valid, canonical_id: 'invalid' })).toBe(false);
+    expect(isIndexableWarning('IV', { ...valid, title: '', raw_text: '', area_text: '' })).toBe(false);
+    expect(isIndexableWarning('XXII', valid)).toBe(false);
+    expect(isIndexableWarning('IV', null)).toBe(false);
   });
 
   it('builds stable detail paths under the regional route', () => {
