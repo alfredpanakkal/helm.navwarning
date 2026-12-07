@@ -17,17 +17,23 @@ const EXPECTED_IDS = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','X
 
 
 describe('Data Bank NAVAREA discovery', () => {
-  it('exposes all 21 canonical regional pages from the Data Bank', () => {
+  it('reuses the canonical Sources registry for all 21 regional links', () => {
     const indexHtml = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
-    const start = indexHtml.indexOf('<details class="info-section data-bank-navareas"');
-    const end = indexHtml.indexOf('</details>', start);
-    expect(start).toBeGreaterThanOrEqual(0);
-    expect(end).toBeGreaterThan(start);
+    const directoryStart = indexHtml.indexOf('<details class="info-section data-bank-navareas"');
+    expect(directoryStart).toBeGreaterThanOrEqual(0);
+    expect(indexHtml.slice(directoryStart, directoryStart + 500)).toContain('Browse NAVAREAs');
+    expect(indexHtml).toContain('id="data-bank-navarea-list"');
+    expect(indexHtml).toContain('directory.appendChild(sourceRegistry.cloneNode(true))');
 
-    const directoryHtml = indexHtml.slice(start, end);
-    expect(directoryHtml).toContain('Browse NAVAREAs');
+    const sourcesStart = indexHtml.indexOf('<div class="tab-panel" id="tab-sources"');
+    const registryStart = indexHtml.indexOf('<ul class="info-src-grid">', sourcesStart);
+    const registryEnd = indexHtml.indexOf('</ul>', registryStart);
+    expect(registryStart).toBeGreaterThan(sourcesStart);
+    expect(registryEnd).toBeGreaterThan(registryStart);
+
+    const registryHtml = indexHtml.slice(registryStart, registryEnd);
     const hrefs = Array.from(
-      directoryHtml.matchAll(/class="info-src-card" href="(\/navarea\/[IVX]+)"/g),
+      registryHtml.matchAll(/class="info-src-card" href="(\\/navarea\\/[IVX]+)"/g),
       (match) => match[1]
     );
     expect(hrefs).toEqual(NAVAREA_REGIONS.map((region) => canonicalPath(region.id)));
