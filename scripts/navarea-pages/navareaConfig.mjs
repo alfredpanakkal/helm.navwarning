@@ -298,6 +298,20 @@ export function warningDetailPath(regionId, canonicalId) {
   return slug ? canonicalPath(regionId) + '/warning/' + slug : null;
 }
 
+// Sitemap eligibility is deliberately stricter than route availability.
+// The client-hydrated warning shell is noindex; only complete, active,
+// statically renderable warning records may enter the indexable URL inventory.
+export function isIndexableWarning(regionId, warning) {
+  if (!isValidNavareaId(regionId) || !warning || typeof warning !== 'object') return false;
+  if (warning.status !== 'active') return false;
+  if (normalizeStoredNavarea(warning.navarea) !== regionId &&
+      normalizeStoredNavarea(warning.canonical_id) !== regionId) return false;
+  if (!warningDetailPath(regionId, warning.canonical_id)) return false;
+  const hasUsefulContent = [warning.title, warning.area_text, warning.raw_text]
+    .some(function (value) { return typeof value === 'string' && value.trim().length > 0; });
+  return hasUsefulContent;
+}
+
 function escapeHtml(v) {
   return String(v === null || v === undefined ? '' : v)
     .split('&').join('&amp;')
