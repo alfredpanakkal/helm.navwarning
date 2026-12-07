@@ -3,6 +3,7 @@
 // pages, the source-registry hub and the warning detail pages
 // (Step 1 + Source Registry + Step 2).
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
 import {
   NAVAREA_REGIONS, VALID_IDS, SITE_URL,
   isValidNavareaId, navareaCode, canonicalPath, navareaMapHref,
@@ -13,6 +14,25 @@ import {
 } from './navareaConfig.mjs';
 
 const EXPECTED_IDS = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX','XXI'];
+
+
+describe('Data Bank NAVAREA discovery', () => {
+  it('exposes all 21 canonical regional pages from the Data Bank', () => {
+    const indexHtml = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+    const start = indexHtml.indexOf('<details class="info-section data-bank-navareas"');
+    const end = indexHtml.indexOf('</details>', start);
+    expect(start).toBeGreaterThanOrEqual(0);
+    expect(end).toBeGreaterThan(start);
+
+    const directoryHtml = indexHtml.slice(start, end);
+    expect(directoryHtml).toContain('Browse NAVAREAs');
+    const hrefs = Array.from(
+      directoryHtml.matchAll(/class="info-src-card" href="(\\/navarea\\/[IVX]+)"/g),
+      (match) => match[1]
+    );
+    expect(hrefs).toEqual(NAVAREA_REGIONS.map((region) => canonicalPath(region.id)));
+  });
+});
 
 describe('NAVAREA regional routes and configuration', () => {
   it('defines exactly the 21 canonical NAVAREA identifiers', () => {
