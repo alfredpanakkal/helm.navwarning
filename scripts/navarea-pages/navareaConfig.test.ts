@@ -34,6 +34,22 @@ describe('NAVAREA regional routes and configuration', () => {
     }
   });
 
+  it('uses the current official name for the NAVAREA VIII coordinator', () => {
+    const region = NAVAREA_REGIONS.find((item) => item.id === 'VIII');
+    expect(region?.authority).toBe('the Indian Naval Hydrographic Department (INHD)');
+
+    const sourceRegistry = readFileSync(
+      new URL('../../src/data/sourcesRegistry.ts', import.meta.url),
+      'utf8'
+    );
+    expect(sourceRegistry).toContain(
+      "publisher_name: 'Indian Naval Hydrographic Department (INHD)'"
+    );
+    expect(sourceRegistry).not.toContain(
+      "publisher_name: 'Indian Naval Hydrographic Office (INHO)'"
+    );
+  });
+
   it('classifies ingestion reliability per region', () => {
     const byId = Object.fromEntries(NAVAREA_REGIONS.map((r) => [r.id, r.ingest]));
     expect(byId).toEqual({
