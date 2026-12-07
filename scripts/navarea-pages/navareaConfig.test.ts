@@ -50,6 +50,18 @@ describe('NAVAREA regional routes and configuration', () => {
     );
   });
 
+  it('does not hard-code volatile production warning or source counts on the landing page', () => {
+    const landing = readFileSync(
+      new URL('../../public/landing/index.html', import.meta.url),
+      'utf8'
+    );
+    expect(landing).not.toContain('IN FORCE NOW');
+    expect(landing).not.toContain('Cancelled today');
+    expect(landing).not.toContain('19 registered source entries');
+    expect(landing).not.toContain('14 currently enabled');
+    expect(landing).not.toContain('polling intervals vary from 6 to 24 hours');
+  });
+
   it('classifies ingestion reliability per region', () => {
     const byId = Object.fromEntries(NAVAREA_REGIONS.map((r) => [r.id, r.ingest]));
     expect(byId).toEqual({
