@@ -349,7 +349,7 @@
               <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
               <span class="ui-win__crumb">Helm.Warning <i>/</i> <b>In force</b></span>
               <span class="ui-spacer"></span>
-              <span class="ui-win__search" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span class="ui-win__ph">Region or number</span><span class="ui-kbd">/</span></span>
+              <span class="ui-win__search" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span class="ui-win__ph">Region or number</span></span>
             </div>
             <div class="ui-win__body">
               <nav class="ui-win__side" aria-hidden="true">
@@ -415,8 +415,8 @@
       </div>
       <div class="grid">
         <article class="card card--row card--open span-6">
-          <h3>The map&rsquo;s layers, each on its own switch</h3>
-          <p>Hazard points, danger areas, seamarks and soundings, each on its own switch. Turn the clutter off before you plot.</p>
+          <h3>Independent chart layers</h3>
+          <p>Hazard points, danger areas, seamarks and soundings stay on separate layers. Turn off what you do not need to keep the chart readable.</p>
           <div class="panel">
             <div class="stage stage--fade-b"><div class="at-right to-edge" style="--ax: 32px; --ay: 56px; --ay-sm: 24px" data-ui-loop>
               <div class="ui ui-panel ui-toggles" data-ui="toggles">
@@ -457,7 +457,7 @@
                 <div class="ui-search__field">
                   <svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>
                   <span class="ui-search__q"><span data-search-q>navarea i</span><i class="ui-search__caret"></i></span>
-                  <kbd class="ui-search__kbd">Ctrl K</kbd>
+                  
                 </div>
                 <div class="ui-search__group">Warnings</div>
                 <ul class="ui-search__list" data-search-list>
@@ -503,15 +503,15 @@
           </div>
         </article>
         <article class="card card--row card--open span-6">
-          <h3>New warnings and cancellations, as sources update</h3>
+          <h3>New warnings and cancellations, as source updates arrive</h3>
           <p>The activity view makes new publications and coordinator cancellations easier to scan.</p>
           <div class="panel">
             <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max: 400px; --ax: max(24px, 50% - 200px); --ay: calc(100% - 180px); --ay-sm: calc(100% - 150px)">
               <div class="ui ui-notify" data-ui="notify">
                 <ul class="ui-notify__list" data-notify-list>
-                  <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M2.5 9 4 3.5h8L13.5 9v3.5h-11z"/></svg></span><span class="ui-note__text"><span class="ui-note__title">0311/26 in force<time>14 Sep</time></span><span class="ui-note__body">Coral Sea · NAVAREA X</span></span><span class="ui-btn ui-btn--sm ui-note__btn">Open</span></li>
-                  <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg></span><span class="ui-note__text"><span class="ui-note__title">0812/26 in force<time>14 Sep</time></span><span class="ui-note__body">Western North Atlantic · NAVAREA IV</span></span></li>
-                  <li class="ui-note"><span class="ui-avatar ui-note__av" data-tone="1">UK</span><span class="ui-note__text"><span class="ui-note__title">Example source snapshot<time>14 Sep 2026</time></span><span class="ui-note__body">Historical records · not live status</span></span></li>
+                  <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M2.5 9 4 3.5h8L13.5 9v3.5h-11z"/></svg></span><span class="ui-note__text"><span class="ui-note__title">0311/26 in force<time datetime="2026-09-14">14 Sep</time></span><span class="ui-note__body">Coral Sea · NAVAREA X</span></span><span class="ui-btn ui-btn--sm ui-note__btn">Open</span></li>
+                  <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg></span><span class="ui-note__text"><span class="ui-note__title">0812/26 in force<time datetime="2026-09-14">14 Sep</time></span><span class="ui-note__body">Western North Atlantic · NAVAREA IV</span></span></li>
+                  <li class="ui-note"><span class="ui-avatar ui-note__av" data-tone="1">UK</span><span class="ui-note__text"><span class="ui-note__title">Example source snapshot<time datetime="2026-09-14">14 Sep 2026</time></span><span class="ui-note__body">Historical records · not live status</span></span></li>
                 </ul>
               </div>
             </div></div>
