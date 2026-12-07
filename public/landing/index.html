@@ -3,13 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Helm.Warning: live NAVAREA warnings for watchkeepers</title>
-<meta name="description" content="Every NAVAREA navigational warning, parsed and placed on one live chart. Twenty-one regions, nineteen coordinator feeds, on watch around the clock.">
+<title>Helm.Warning: latest NAVAREA warnings for watchkeepers</title>
+<meta name="description" content="Latest available NAVAREA warnings on one chart. Coverage spans 21 NAVAREAs plus the Baltic; source availability varies.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Helm.Warning: live NAVAREA warnings for watchkeepers">
-<meta property="og:description" content="Warnings from nineteen hydrographic offices, parsed and placed on one live chart. What is in force, what is cancelled, where it is.">
+<meta property="og:title" content="Helm.Warning: latest NAVAREA warnings for watchkeepers">
+<meta property="og:description" content="19 registered source entries, 14 currently enabled. Configured polling intervals vary from 6 to 24 hours.">
 <meta property="og:image" content="https://navarea.helmology.com/landing/assets/img/photo-f113875616-960.jpg">
+<meta property="og:url" content="https://navarea.helmology.com/landing/">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Helm.Warning: latest NAVAREA warnings for watchkeepers">
+<meta name="twitter:description" content="Latest available NAVAREA warnings on one chart. Coverage spans 21 NAVAREAs plus the Baltic.">
+<meta name="twitter:image" content="https://navarea.helmology.com/landing/assets/img/photo-f113875616-960.jpg">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#fafaf7">
 <link rel="canonical" href="https://navarea.helmology.com/landing/">
@@ -242,7 +246,7 @@
     <a class="nav__logo" href="#top">Helm.Warning</a>
     <nav class="nav__links" aria-label="Main">
       <div class="nav__item">
-        <a class="nav__link" href="#live">Live map <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="nav__link" href="/">Live map <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         <div class="nav__menu">
           <div class="wrap grid">
             <div class="menu-col span-3">
@@ -252,12 +256,12 @@
             </div>
             <div class="menu-col span-3">
               <p class="t-label">The data</p>
-              <a href="#sources">Coordinator feeds<span>Nineteen offices, polled hourly</span></a>
+              <a href="#sources">Source coverage<span>19 registered entries · 14 enabled</span></a>
               <a href="#faq">Questions<span>Statuses and use on board</span></a>
             </div>
             <a class="menu-card span-3 start-10" href="#sources">
               <div class="panel"><img class="frame__img" src="assets/img/photo-f95787635-500.jpg" alt="Inside a lighthouse Fresnel lens, the sea visible through its prisms" loading="lazy"></div>
-              <span class="t-card">Nineteen feeds, one chart</span>
+              <span class="t-card">19 source entries, one chart</span>
               <span class="t-small muted">From NAVAREA I to XXI, plus the Baltic</span>
             </a>
           </div>
@@ -281,24 +285,24 @@
   <section class="hero hero--triptych" data-enter aria-labelledby="hero-h">
     <div class="wrap"><div class="hero-text grid hero__grid">
       <div class="span-3">
-        <h1 id="hero-h">NAVAREA warnings, live on one map</h1>
-        <p class="hero__lead">For watchkeepers: warnings from 19 hydrographic offices, parsed and placed on one chart. What is in force, what is cancelled, where it is.</p>
+        <h1 id="hero-h">Latest NAVAREA warnings, one live map</h1>
+        <p class="hero__lead">For watchkeepers: the latest available warnings from 19 registered source entries, with 14 currently enabled. See what is in force, cancelled or awaiting verification.</p>
       </div>
-      <div class="ly-collage span-6 start-4" role="img" aria-label="The Helm.Warning queue beside a bulletin card and a map-layers card, over photographs of a lighthouse lens and a heavy-weather sea">
+      <div class="ly-collage span-6 start-4" role="img" aria-label="Illustrative Helm.Warning interface preview with example warning records, a bulletin card and map-layer controls">
         <div class="ly-collage__set is-on">
           <div class="ly-piece" style="left: 40%; top: 38%; width: 56%; height: 58%"><img src="assets/img/photo-f95787635-960.jpg" alt="" style="object-position: 50% 45%"></div>
           <div class="ly-piece pc-list" style="left: 4%; top: 6%; width: 52%">
-            <div class="hd"><span>Queue</span><span>In force</span></div>
+            <div class="hd"><span>Example queue</span><span>14 Sep 2026</span></div>
             <div class="rw"><span class="rg">I</span><span><b>0142/26</b><small>North Sea, Dogger Bank</small></span><span class="st on">Active</span></div>
             <div class="rw"><span class="rg">I</span><span><b>0140/26</b><small>Dover Strait</small></span><span class="st on">Active</span></div>
             <div class="rw"><span class="rg">X</span><span><b>0311/26</b><small>Coral Sea</small></span><span class="st on">Active</span></div>
-            <div class="rw"><span class="rg">IV</span><span><b>0812/26</b><small>Western North Atlantic</small></span><span class="st">Cancelled</span></div>
+            <div class="rw"><span class="rg">IV</span><span><b>0812/26</b><small>Western North Atlantic</small></span><span class="st on">Active</span></div>
           </div>
           <div class="ly-piece pc-regions" style="left: 59%; top: 8%; width: 37%">
             <b>Region select</b>
-            <div class="ln"><span>NAVAREA I</span><em>38</em></div>
-            <div class="ln"><span>NAVAREA III</span><em>21</em></div>
-            <div class="ln off"><span>NAVAREA XI</span><em>9</em></div>
+            <div class="ln"><span>NAVAREA I</span><em>Source</em></div>
+            <div class="ln"><span>NAVAREA III</span><em>Source</em></div>
+            <div class="ln"><span>NAVAREA XI</span><em>Source</em></div>
           </div>
         </div>
         <div class="ly-collage__set" aria-hidden="true">
@@ -332,12 +336,13 @@
   <section class="section" id="live" aria-labelledby="live-h">
     <div class="wrap">
       <div class="grid">
-        <div class="section-head span-5"><h2 id="live-h">Every warning in force, one window.</h2></div>
+        <div class="section-head span-5"><h2 id="live-h">In-force warnings, one window.</h2></div>
         <div class="span-6 start-7">
           <p>The queue reads region first, then the warning and its subject, then its state. Choose one to read the bulletin as the coordinator wrote it, positions included. <a class="link" href="/">Open the live map</a></p>
+          <p class="t-small muted">Interface preview · example source records from 14 September 2026; statuses shown are not live.</p>
         </div>
       </div>
-      <div class="ui app fill" role="img" aria-label="The Helm.Warning warning queue beside the open bulletin for NAVAREA I 0142/26, with its position table and source" data-ui-pause-host>
+      <div class="ui app fill" role="img" aria-label="Illustrative warning queue and bulletin for NAVAREA I 0142/26, using example source data from 14 September 2026; not live status" data-ui-pause-host>
         <div class="app__pane app__pane--list">
           <div class="ui ui-panel ui-win" data-ui="window">
             <div class="ui-win__bar">
@@ -348,27 +353,22 @@
             </div>
             <div class="ui-win__body">
               <nav class="ui-win__side" aria-hidden="true">
-                <span class="ui-win__nav is-on"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M2.5 9h3l1 1.5h3l1-1.5h3"/><path d="M2.5 9 4 3.5h8L13.5 9v3.5h-11z"/></svg>In force<em>6</em></span>
-                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg>Unverified<em>2</em></span>
-                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg>Cancelled<em>3</em></span>
+                <span class="ui-win__nav is-on"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M2.5 9h3l1 1.5h3l1-1.5h3"/><path d="M2.5 9 4 3.5h8L13.5 9v3.5h-11z"/></svg>In force<em>5</em></span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg>Unverified<em>0</em></span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg>Cancelled<em>0</em></span>
                 <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M4 12 12 4M6 4h6v6"/></svg>Superseded</span>
                 <span class="ui-win__label">Regions</span>
                 <span class="ui-win__nav"><span class="ui-win__hash">#</span>NAVAREA I</span>
                 <span class="ui-win__nav"><span class="ui-win__hash">#</span>NAVAREA X</span>
               </nav>
               <div class="ui-win__main">
-                <div class="ui-win__cols" aria-hidden="true"><span>Warning</span><span>Subject</span><span>Status</span><span>Age</span></div>
+                <div class="ui-win__cols" aria-hidden="true"><span>Warning</span><span>Subject</span><span>Status</span><span>As of</span></div>
                 <ul class="ui-win__rows">
-                  <li class="ui-win__row is-sel" data-row><span class="ui-avatar" data-tone="1">I</span><span class="ui-win__who">0142/26</span><span class="ui-win__sub">North Sea, Dogger Bank · UXO</span><span class="ui-win__st" data-st>In force</span><span class="ui-win__age">2d</span></li>
-                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">I</span><span class="ui-win__who">0140/26</span><span class="ui-win__sub">Dover Strait · drifting container</span><span class="ui-win__st" data-st>In force</span><span class="ui-win__age">4d</span></li>
-                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">III</span><span class="ui-win__who">0095/26</span><span class="ui-win__sub">Gibraltar Strait · gunnery</span><span class="ui-win__st" data-st>In force</span><span class="ui-win__age">5d</span></li>
-                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">IV</span><span class="ui-win__who">0812/26</span><span class="ui-win__sub">Western North Atlantic · rocket</span><span class="ui-win__st is-you" data-st>Unverified</span><span class="ui-win__age">9h</span></li>
-                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">X</span><span class="ui-win__who">0311/26</span><span class="ui-win__sub">Coral Sea · unlit buoy</span><span class="ui-win__st" data-st>In force</span><span class="ui-win__age">7d</span></li>
-                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">X</span><span class="ui-win__who">0315/26</span><span class="ui-win__sub">Torres Strait · dredging</span><span class="ui-win__st" data-st>In force</span><span class="ui-win__age">12h</span></li>
-                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="5">XI</span><span class="ui-win__who">0047/26</span><span class="ui-win__sub">Sea of Japan · mine report</span><span class="ui-win__st is-work" data-st>Unverified</span><span class="ui-win__age">9h</span></li>
-                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">I</span><span class="ui-win__who">0138/26</span><span class="ui-win__sub">Firth of Forth · cable repair</span><span class="ui-win__st is-done" data-st>Cancelled</span><span class="ui-win__age">9d</span></li>
-                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="5">XI</span><span class="ui-win__who">0051/26</span><span class="ui-win__sub">Yellow Sea · naval firing</span><span class="ui-win__st is-work" data-st>Unverified</span><span class="ui-win__age">1d</span></li>
-                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">IV</span><span class="ui-win__who">0815/26</span><span class="ui-win__sub">Sargasso Sea · derelict vessel</span><span class="ui-win__st" data-st>In force</span><span class="ui-win__age">18h</span></li>
+                  <li class="ui-win__row is-sel" data-row><span class="ui-avatar" data-tone="1">I</span><span class="ui-win__who">0142/26</span><span class="ui-win__sub">North Sea, Dogger Bank · UXO</span><span class="ui-win__st" data-st>In force</span><span class="ui-win__age">14 Sep</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">I</span><span class="ui-win__who">0140/26</span><span class="ui-win__sub">Dover Strait · drifting container</span><span class="ui-win__st" data-st>In force</span><span class="ui-win__age">14 Sep</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">III</span><span class="ui-win__who">0095/26</span><span class="ui-win__sub">Strait of Gibraltar · artillery firing</span><span class="ui-win__st" data-st>In force</span><span class="ui-win__age">14 Sep</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">IV</span><span class="ui-win__who">0812/26</span><span class="ui-win__sub">Western North Atlantic · rocket operations</span><span class="ui-win__st" data-st>In force</span><span class="ui-win__age">14 Sep</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">X</span><span class="ui-win__who">0311/26</span><span class="ui-win__sub">Coral Sea · unlit drifting buoy</span><span class="ui-win__st" data-st>In force</span><span class="ui-win__age">14 Sep</span></li>
                 </ul>
               </div>
             </div>
@@ -463,7 +463,7 @@
                 <ul class="ui-search__list" data-search-list>
                   <li class="ui-search__row is-sel"><span class="ui-search__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M2.5 9 4 3.5h8L13.5 9v3.5h-11z"/></svg></span><span class="ui-search__t"><b>0142/26</b> North Sea, Dogger Bank</span><span class="ui-search__m">In force</span></li>
                   <li class="ui-search__row"><span class="ui-search__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M2.5 9 4 3.5h8L13.5 9v3.5h-11z"/></svg></span><span class="ui-search__t"><b>0140/26</b> Dover Strait, container</span><span class="ui-search__m">In force</span></li>
-                  <li class="ui-search__row"><span class="ui-search__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg></span><span class="ui-search__t"><b>0138/26</b> Firth of Forth, cable</span><span class="ui-search__m">Cancelled</span></li>
+                  <li class="ui-search__row"><span class="ui-search__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg></span><span class="ui-search__t"><b>0095/26</b> Strait of Gibraltar, artillery</span><span class="ui-search__m">In force</span></li>
                 </ul>
                 <div class="ui-search__foot"><span><kbd>&uarr;</kbd><kbd>&darr;</kbd> to move</span><span><kbd>Enter</kbd> to open</span></div>
               </div>
@@ -475,19 +475,19 @@
       <div class="group">
       <div class="grid">
         <article class="card card--row card--open span-6">
-          <h3>In-force counts across 21 regions</h3>
-          <p>Warnings in force across the regions, with the state of every feed. The number you quote at handover, without counting.</p>
+          <h3>Coverage across 21 NAVAREAs</h3>
+          <p>The map spans NAVAREA I–XXI plus the Baltic sub-area. Source availability varies by coordinator; not every source entry is currently enabled.</p>
           <div class="panel">
             <div class="stage stage--fade-b"><div class="at-rise to-edge" style="--ax: max(24px, 50% - 200px); --ay: 56px; --ay-sm: 24px">
               <div class="ui ui-panel ui-stat" data-ui="stat" data-from="0" data-to="21" data-suffix="" data-ui-opts='{"fill":true}'>
                 <div class="ui-stat__head">
                   <div class="ui-stat__top">
-                    <span class="ui-stat__label">Regions covered</span>
-                    <span class="ui-stat__range">Worldwide</span>
+                    <span class="ui-stat__label">NAVAREAs covered</span>
+                    <span class="ui-stat__range">I–XXI + Baltic</span>
                   </div>
                   <div class="ui-stat__line">
                     <span class="ui-stat__num" data-stat-num>21</span>
-                    <span class="ui-stat__sub">NAVAREA I to XXI, plus the Baltic</span>
+                    <span class="ui-stat__sub">21 NAVAREAs plus the Baltic sub-area</span>
                   </div>
                 </div>
                 <div class="ui-stat__chart">
@@ -503,15 +503,15 @@
           </div>
         </article>
         <article class="card card--row card--open span-6">
-          <h3>New warnings and cancellations, as they land</h3>
-          <p>New warnings and cancellations stack up in order, newest on top, until you clear them.</p>
+          <h3>New warnings and cancellations, as sources update</h3>
+          <p>The activity view makes new publications and coordinator cancellations easier to scan.</p>
           <div class="panel">
             <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max: 400px; --ax: max(24px, 50% - 200px); --ay: calc(100% - 180px); --ay-sm: calc(100% - 150px)">
               <div class="ui ui-notify" data-ui="notify">
                 <ul class="ui-notify__list" data-notify-list>
-                  <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M2.5 9 4 3.5h8L13.5 9v3.5h-11z"/></svg></span><span class="ui-note__text"><span class="ui-note__title">0151/26 published<time>now</time></span><span class="ui-note__body">North Sea, German Bight · NAVAREA I</span></span><span class="ui-btn ui-btn--sm ui-note__btn">Open</span></li>
-                  <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg></span><span class="ui-note__text"><span class="ui-note__title">0138/26 cancelled<time>12m</time></span><span class="ui-note__body">By the NAVAREA I coordinator</span></span></li>
-                  <li class="ui-note"><span class="ui-avatar ui-note__av" data-tone="1">UK</span><span class="ui-note__text"><span class="ui-note__title">In-force list re-read<time>41m</time></span><span class="ui-note__body">UKHO feed, 3 warnings confirmed</span></span></li>
+                  <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M2.5 9 4 3.5h8L13.5 9v3.5h-11z"/></svg></span><span class="ui-note__text"><span class="ui-note__title">0311/26 in force<time>14 Sep</time></span><span class="ui-note__body">Coral Sea · NAVAREA X</span></span><span class="ui-btn ui-btn--sm ui-note__btn">Open</span></li>
+                  <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg></span><span class="ui-note__text"><span class="ui-note__title">0812/26 in force<time>14 Sep</time></span><span class="ui-note__body">Western North Atlantic · NAVAREA IV</span></span></li>
+                  <li class="ui-note"><span class="ui-avatar ui-note__av" data-tone="1">UK</span><span class="ui-note__text"><span class="ui-note__title">Example source snapshot<time>14 Sep 2026</time></span><span class="ui-note__body">Historical records · not live status</span></span></li>
                 </ul>
               </div>
             </div></div>
@@ -526,12 +526,12 @@
       <div class="grid">
         <div class="section-head span-5"><h2 id="sources-h">Sources. From the coordinator to the live map.</h2></div>
         <div class="span-6 start-7">
-          <p>Each NAVAREA coordinator publishes its region&rsquo;s warnings in its own format. Nineteen feeds are polled around the clock; every bulletin is parsed, checked and placed before it reaches the map. <a class="link" href="/">Watch a feed run</a></p>
+          <p>Each NAVAREA coordinator publishes its region&rsquo;s warnings in its own format. The registry contains 19 source entries, 14 currently enabled; configured polling intervals vary from 6 to 24 hours. Available bulletins are parsed and checked before they appear on the map. <a class="link" href="/">Open the live map</a></p>
         </div>
       </div>
       <div class="frame" data-visual data-fx="silk-folds" data-fx-seed="21" data-fx-params='{"drift":0}'>
         <div class="panel panel--flush">
-          <div class="dg" data-diagram='{"layout":"fanin","alt":"Six NAVAREA coordinator feeds flowing through ingestion into the live map","sources":[{"label":"UKHO","icon":"text:UK","sub":"NAVAREA I"},{"label":"IHM Spain","icon":"text:IH","sub":"NAVAREA III"},{"label":"NGA","icon":"text:NG","sub":"NAVAREA IV, XII"},{"label":"INHO","icon":"text:IN","sub":"NAVAREA VIII"},{"label":"AMSA","icon":"text:AM","sub":"NAVAREA X"},{"label":"JCG","icon":"text:JC","sub":"NAVAREA XI"}],"target":{"label":"Ingestion","icon":"ui:database"},"then":{"label":"Live map","icon":"ui:chart-column","meta":"live"}}'></div>
+          <div class="dg" data-diagram='{"layout":"fanin","alt":"Six example source entries flowing through ingestion into the live map","sources":[{"label":"UKHO","icon":"text:UK","sub":"NAVAREA I"},{"label":"IHM Spain","icon":"text:IH","sub":"NAVAREA III"},{"label":"NGA","icon":"text:NG","sub":"NAVAREA IV, XII"},{"label":"INHD","icon":"text:IN","sub":"NAVAREA VIII"},{"label":"AMSA","icon":"text:AM","sub":"NAVAREA X"},{"label":"JCG","icon":"text:JC","sub":"NAVAREA XI"}],"target":{"label":"Ingestion","icon":"ui:database"},"then":{"label":"Live map","icon":"ui:chart-column","meta":"live"}}'></div>
         </div>
       </div>
       <div data-moment="marquee-row" data-moment-opts='{"speed": 36}'>
@@ -543,7 +543,7 @@
   <section class="section" id="safety" aria-labelledby="safety-h">
     <div class="wrap grid">
       <div class="section-head span-5" data-moment="liquid-type">
-        <h2 id="safety-h" class="mo-lt__type">One chart, every warning.</h2>
+        <h2 id="safety-h" class="mo-lt__type">One chart, clearer context.</h2>
         <p>Helm.Warning is a convenience copy of the official broadcasts. NAVTEX, SafetyNET and the Master&rsquo;s judgment take priority, always.</p>
       </div>
       <div class="frame frame--photo span-6 start-7 safety-photo">
@@ -567,22 +567,22 @@
         <div class="faq__item">
           <svg class="faq__ico" viewBox="0 0 16 16" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 5.5 8 2.8l5.5 2.7L8 8.2z"/><path d="m2.5 8.6 5.5 2.7 5.5-2.7"/><path d="m2.5 11.4 5.5 2.7 5.5-2.7"/></g></svg>
           <h3>Where do the warnings come from?</h3>
-          <p>Straight from the coordinators: UKHO, NGA, AMSA, JCG and fifteen other hydrographic offices, polled around the clock.</p>
+          <p>Sources include UKHO, NGA, AMSA, JCG and other national hydrographic authorities. The registry has 19 source entries, 14 currently enabled; configured polling intervals vary from 6 to 24 hours.</p>
         </div>
         <div class="faq__item">
           <svg class="faq__ico" viewBox="0 0 16 16" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2.2v11.6"/><path d="M4 3.2h8.2l-2.2 3 2.2 3H4"/></g></svg>
           <h3>What the warning statuses mean</h3>
-          <p>In force: listed in the coordinator&rsquo;s current publication. Cancelled: withdrawn by the coordinator. Unverified: parsed automatically, awaiting a check.</p>
+          <p>In force: listed in the coordinator&rsquo;s latest complete in-force publication. Cancelled: withdrawn by the coordinator. Expired: its validity period has ended. Superseded: replaced by a later warning. Unverified: parsed automatically but awaiting review.</p>
         </div>
         <div class="faq__item">
           <svg class="faq__ico" viewBox="0 0 16 16" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.8 13 4v3.6c0 3-2.1 5.4-5 6.6-2.9-1.2-5-3.6-5-6.6V4z"/><path d="m5.8 8 1.6 1.6 3-3.2"/></g></svg>
           <h3>Does Helm.Warning replace NAVTEX on board?</h3>
-          <p>No. Helm.Warning is for planning and situational awareness. On passage, NAVTEX, SafetyNET and ECDIS remain primary.</p>
+          <p>No. Helm.Warning is supplementary situational awareness. Use official GMDSS broadcasts, including NAVTEX and SafetyNET, and follow the vessel&rsquo;s standing orders.</p>
         </div>
         <div class="faq__item">
           <svg class="faq__ico" viewBox="0 0 16 16" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M2 8h12"/><path d="M8 2c-3.8 3.6-3.8 8.4 0 12 3.8-3.6 3.8-8.4 0-12z"/></g></svg>
           <h3>Does the map cover every region?</h3>
-          <p>All 21 NAVAREAs, plus the Baltic. How much a region shows follows its coordinator&rsquo;s own publication schedule.</p>
+          <p>The map covers NAVAREA I–XXI plus the Baltic sub-area. Source availability varies; some entries are disabled or depend on manual or restricted publication access.</p>
         </div>
       </div>
     </div>
@@ -603,7 +603,7 @@
       <div class="grid">
         <div class="span-4 stack-5">
           <a class="nav__logo" href="#top">Helm.Warning</a>
-          <p class="footer__lede">Live NAVAREA warnings, one chart.</p>
+          <p class="footer__lede">Latest available NAVAREA warnings, one chart.</p>
         </div>
         <div class="span-4 start-6 footer__col"><h3>The map</h3><ul><li><a href="#live">Live map</a></li><li><a href="#coverage">Coverage</a></li></ul></div>
         <div class="span-3 footer__col"><h3>The data</h3><ul><li><a href="#sources">Sources</a></li><li><a href="#faq">Questions</a></li></ul></div>
