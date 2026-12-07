@@ -27,7 +27,7 @@ describe('Data Bank NAVAREA discovery', () => {
     const directoryHtml = indexHtml.slice(start, end);
     expect(directoryHtml).toContain('Browse NAVAREAs');
     const hrefs = Array.from(
-      directoryHtml.matchAll(/class="info-src-card" href="(\\/navarea\\/[IVX]+)"/g),
+      directoryHtml.matchAll(/class="info-src-card" href="(\/navarea\/[IVX]+)"/g),
       (match) => match[1]
     );
     expect(hrefs).toEqual(NAVAREA_REGIONS.map((region) => canonicalPath(region.id)));
