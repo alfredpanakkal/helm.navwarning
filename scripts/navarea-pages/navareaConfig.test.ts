@@ -3,6 +3,7 @@
 // pages, the source-registry hub and the warning detail pages
 // (Step 1 + Source Registry + Step 2).
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
 import {
   NAVAREA_REGIONS, VALID_IDS, SITE_URL,
   isValidNavareaId, navareaCode, canonicalPath, navareaMapHref,
@@ -13,6 +14,32 @@ import {
 } from './navareaConfig.mjs';
 
 const EXPECTED_IDS = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX','XXI'];
+
+
+describe('Data Bank NAVAREA discovery', () => {
+  it('reuses the canonical Sources registry for all 21 regional links', () => {
+    const indexHtml = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+    const directoryStart = indexHtml.indexOf('<details class="info-section data-bank-navareas"');
+    expect(directoryStart).toBeGreaterThanOrEqual(0);
+    expect(indexHtml.slice(directoryStart, directoryStart + 500)).toContain('Browse NAVAREAs');
+    expect(indexHtml).toContain('<div id="data-bank-navarea-list"></div>');
+    expect(indexHtml).toContain("registryCopy.setAttribute('aria-label', 'NAVAREA regional pages')");
+    expect(indexHtml).toContain('directory.appendChild(registryCopy)');
+
+    const sourcesStart = indexHtml.indexOf('<div class="tab-panel" id="tab-sources"');
+    const registryStart = indexHtml.indexOf('<ul class="info-src-grid">', sourcesStart);
+    const registryEnd = indexHtml.indexOf('</ul>', registryStart);
+    expect(registryStart).toBeGreaterThan(sourcesStart);
+    expect(registryEnd).toBeGreaterThan(registryStart);
+
+    const registryHtml = indexHtml.slice(registryStart, registryEnd);
+    const hrefs = Array.from(
+      registryHtml.matchAll(/class="info-src-card" href="(\/navarea\/[IVX]+)"/g),
+      (match) => match[1]
+    );
+    expect(hrefs).toEqual(NAVAREA_REGIONS.map((region) => canonicalPath(region.id)));
+  });
+});
 
 describe('NAVAREA regional routes and configuration', () => {
   it('defines exactly the 21 canonical NAVAREA identifiers', () => {

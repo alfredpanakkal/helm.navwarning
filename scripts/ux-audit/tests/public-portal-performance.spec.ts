@@ -211,6 +211,30 @@ test.describe('public workspace interaction regressions', () => {
     await expect(modal.locator('#navareaOnboardingTitle')).toHaveText('How do I find my area?');
   });
 
+  test('Data Bank exposes all 21 NAVAREA pages on mobile and desktop', async ({ page }) => {
+    await installPublicApiMock(page, emptyState());
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await openDataBank(page);
+
+    const directory = page.locator('#data-bank-navareas');
+    await expect(directory).toBeVisible();
+    const cards = directory.locator('#data-bank-navarea-list .info-src-card');
+    await expect(cards).toHaveCount(21);
+    await expect(cards.nth(0)).toHaveAttribute('href', '/navarea/I');
+    await expect(directory.locator('.info-src-card[href="/navarea/X"]')).toContainText('NAVAREA X');
+    await expect(directory.locator('.info-src-card[href="/navarea/XXI"]')).toContainText('NAVAREA XXI');
+
+    await directory.locator('summary').click();
+    await expect(cards.first()).toBeVisible();
+    for (const width of [375, 768, 1024]) {
+      await page.setViewportSize({ width, height: 844 });
+      const fits = await directory.locator('#data-bank-navarea-list .info-src-grid').evaluate((grid) =>
+        grid.scrollWidth <= grid.clientWidth
+      );
+      expect(fits, `NAVAREA directory fits at ${width}px`).toBe(true);
+    }
+  });
+
   test('warning markers have 44px hit areas without changing their visible size', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 844 });
     await installPublicApiMock(page, {
