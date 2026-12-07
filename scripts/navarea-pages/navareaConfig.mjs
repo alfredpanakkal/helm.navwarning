@@ -793,7 +793,8 @@ export function buildAboutPageHtml() {
 export function buildSitemapXml(todayIso, detailUrls) {
   const entries = [
     { loc: SITE_URL + '/', freq: 'daily', priority: '1.0' },
-    { loc: SITE_URL + '/about', freq: 'monthly', priority: '0.7' }
+    { loc: SITE_URL + '/about', freq: 'monthly', priority: '0.7' },
+    { loc: SITE_URL + '/landing/', freq: 'monthly', priority: '0.7' }
   ];
   for (const r of NAVAREA_REGIONS) {
     entries.push({ loc: SITE_URL + canonicalPath(r.id), freq: 'daily', priority: '0.8' });
