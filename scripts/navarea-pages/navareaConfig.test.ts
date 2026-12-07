@@ -22,8 +22,9 @@ describe('Data Bank NAVAREA discovery', () => {
     const directoryStart = indexHtml.indexOf('<details class="info-section data-bank-navareas"');
     expect(directoryStart).toBeGreaterThanOrEqual(0);
     expect(indexHtml.slice(directoryStart, directoryStart + 500)).toContain('Browse NAVAREAs');
-    expect(indexHtml).toContain('id="data-bank-navarea-list"');
-    expect(indexHtml).toContain('directory.appendChild(sourceRegistry.cloneNode(true))');
+    expect(indexHtml).toContain('<div id="data-bank-navarea-list"></div>');
+    expect(indexHtml).toContain("registryCopy.setAttribute('aria-label', 'NAVAREA regional pages')");
+    expect(indexHtml).toContain('directory.appendChild(registryCopy)');
 
     const sourcesStart = indexHtml.indexOf('<div class="tab-panel" id="tab-sources"');
     const registryStart = indexHtml.indexOf('<ul class="info-src-grid">', sourcesStart);
