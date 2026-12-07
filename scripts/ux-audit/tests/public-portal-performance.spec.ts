@@ -219,6 +219,7 @@ test.describe('public workspace interaction regressions', () => {
     const directory = page.locator('#data-bank-navareas');
     await expect(directory).toBeVisible();
     await expect(directory.getByRole('heading', { name: 'Browse by NAVAREA' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Global warning register' })).toBeVisible();
     const cards = directory.locator('#data-bank-navarea-list .info-src-card');
     await expect(cards).toHaveCount(21);
     await expect(cards.nth(0)).toHaveAttribute('href', '/navarea/I');
