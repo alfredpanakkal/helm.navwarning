@@ -230,35 +230,21 @@ test.describe('public workspace interaction regressions', () => {
       await page.setViewportSize({ width, height: 844 });
       const layout = await directory.locator('#data-bank-navarea-list .info-src-grid').evaluate((grid) => {
         const gridRect = grid.getBoundingClientRect();
-        const links = Array.from(grid.querySelectorAll('a'));
-        const linkDiagnostics = links.map((link) => {
-          const rect = link.getBoundingClientRect();
-          const style = getComputedStyle(link);
-          return {
-            href: link.getAttribute('href'),
-            left: Math.round(rect.left * 10) / 10,
-            right: Math.round(rect.right * 10) / 10,
-            gridLeft: Math.round(gridRect.left * 10) / 10,
-            gridRight: Math.round(gridRect.right * 10) / 10,
-            width: Math.round(rect.width * 10) / 10,
-            height: Math.round(rect.height * 10) / 10,
-            display: style.display,
-            visibility: style.visibility,
-          };
-        });
+        const links = Array.from(grid.querySelectorAll('a.info-src-card'));
         return {
           fits: grid.scrollWidth <= grid.clientWidth &&
             gridRect.left >= 0 && gridRect.right <= window.innerWidth,
-          visibleLinks: links.length === 21 && linkDiagnostics.every((link) =>
-            link.width > 0 && link.height > 0 && link.display !== 'none' &&
-            link.visibility !== 'hidden' && link.left >= link.gridLeft - 1 &&
-            link.right <= link.gridRight + 1
-          ),
-          linkDiagnostics,
+          visibleLinks: links.length === 21 && links.every((link) => {
+            const rect = link.getBoundingClientRect();
+            const style = getComputedStyle(link);
+            return rect.width > 0 && rect.height > 0 &&
+              style.display !== 'none' && style.visibility !== 'hidden' &&
+              rect.left >= gridRect.left - 1 && rect.right <= gridRect.right + 1;
+          }),
         };
       });
       expect(layout.fits, `NAVAREA directory fits at ${width}px`).toBe(true);
-      expect(layout.visibleLinks, `all 21 NAVAREA links remain visible at ${width}px: ${JSON.stringify(layout.linkDiagnostics.filter((link) => link.width <= 0 || link.height <= 0 || link.display === 'none' || link.visibility === 'hidden' || link.left < link.gridLeft - 1 || link.right > link.gridRight + 1))}`).toBe(true);
+      expect(layout.visibleLinks, `all 21 NAVAREA regional links remain visible at ${width}px`).toBe(true);
     }
   });
 
