@@ -67,6 +67,24 @@ describe('NAVAREA regional routes and configuration', () => {
     }
   });
 
+  it('keeps all 21 NAVAREAs visible in a static source row', () => {
+    const landing = readFileSync(
+      new URL('../../public/landing/index.html', import.meta.url),
+      'utf8'
+    );
+    const row = landing.match(
+      /<div class="mo-mq"[\\s\\S]*?<ul class="mo-mq__track"[\\s\\S]*?<\\/ul>/
+    )?.[0] ?? '';
+
+    expect((row.match(/<li>/g) ?? []).length).toBe(21);
+    expect(landing).not.toContain('data-moment="marquee-row"');
+    expect(landing).not.toContain('assets/moments/marquee-row/moment.js');
+    expect(landing).toContain('assets/moments/marquee-row/moment.css');
+    expect(landing).not.toContain('assets/backgrounds/backgrounds.js');
+    expect(landing).not.toContain('li:nth-of-type(n+12)');
+    expect(landing).not.toContain('data-ui-load');
+  });
+
   it('does not hard-code volatile production warning or source counts on the landing page', () => {
     const landing = readFileSync(
       new URL('../../public/landing/index.html', import.meta.url),
