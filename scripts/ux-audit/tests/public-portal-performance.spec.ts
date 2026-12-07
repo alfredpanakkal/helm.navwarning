@@ -228,15 +228,23 @@ test.describe('public workspace interaction regressions', () => {
 
     for (const width of [320, 375, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 844 });
-      const layout = await directory.locator('#data-bank-navarea-list .info-src-grid').evaluate((grid) => ({
-        fits: grid.scrollWidth <= grid.clientWidth,
-        visibleLinks: Array.from(grid.querySelectorAll('a')).every((link) => {
-          const rect = link.getBoundingClientRect();
-          return rect.width > 0 && rect.height > 0 && rect.left >= 0 && rect.right <= window.innerWidth;
-        }),
-      }));
+      const layout = await directory.locator('#data-bank-navarea-list .info-src-grid').evaluate((grid) => {
+        const gridRect = grid.getBoundingClientRect();
+        const links = Array.from(grid.querySelectorAll('a'));
+        return {
+          fits: grid.scrollWidth <= grid.clientWidth &&
+            gridRect.left >= 0 && gridRect.right <= window.innerWidth,
+          visibleLinks: links.length === 21 && links.every((link) => {
+            const rect = link.getBoundingClientRect();
+            const style = getComputedStyle(link);
+            return rect.width > 0 && rect.height > 0 &&
+              style.display !== 'none' && style.visibility !== 'hidden' &&
+              rect.left >= gridRect.left - 1 && rect.right <= gridRect.right + 1;
+          }),
+        };
+      });
       expect(layout.fits, `NAVAREA directory fits at ${width}px`).toBe(true);
-      expect(layout.visibleLinks, `all NAVAREA links remain visible at ${width}px`).toBe(true);
+      expect(layout.visibleLinks, `all 21 NAVAREA links remain visible at ${width}px`).toBe(true);
     }
   });
 
