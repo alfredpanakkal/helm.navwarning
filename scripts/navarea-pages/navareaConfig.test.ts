@@ -19,9 +19,9 @@ const EXPECTED_IDS = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','X
 describe('Data Bank NAVAREA discovery', () => {
   it('reuses the canonical Sources registry for all 21 regional links', () => {
     const indexHtml = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
-    const directoryStart = indexHtml.indexOf('<details class="info-section data-bank-navareas"');
+    const directoryStart = indexHtml.indexOf('<section class="data-bank-navareas"');
     expect(directoryStart).toBeGreaterThanOrEqual(0);
-    expect(indexHtml.slice(directoryStart, directoryStart + 500)).toContain('Browse NAVAREAs');
+    expect(indexHtml.slice(directoryStart, directoryStart + 500)).toContain('Browse by NAVAREA');
     expect(indexHtml).toContain('<div id="data-bank-navarea-list"></div>');
     expect(indexHtml).toContain("registryCopy.setAttribute('aria-label', 'NAVAREA regional pages')");
     expect(indexHtml).toContain('directory.appendChild(registryCopy)');
