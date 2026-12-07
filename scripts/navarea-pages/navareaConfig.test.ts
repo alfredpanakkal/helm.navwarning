@@ -2,7 +2,9 @@
 // Route matrix + page invariants for the 21 prerendered NAVAREA regional
 // pages, the source-registry hub and the warning detail pages
 // (Step 1 + Source Registry + Step 2).
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { INITIAL_WARNINGS } from '../../src/data/sourcesRegistry';
 import {
   NAVAREA_REGIONS, VALID_IDS, SITE_URL,
   isValidNavareaId, navareaCode, canonicalPath, navareaMapHref,
@@ -48,6 +50,19 @@ describe('NAVAREA regional routes and configuration', () => {
     expect(sourceRegistry).not.toContain(
       "publisher_name: 'Indian Naval Hydrographic Office (INHO)'"
     );
+  });
+
+  it('uses real in-force source records for the dated landing-page preview', () => {
+    const sampleIds = ['0142/26', '0140/26', '0095/26', '0311/26'];
+    const snapshotEnd = '2026-09-14T23:59:59Z';
+
+    for (const id of sampleIds) {
+      const warning = INITIAL_WARNINGS.find((item) => item.source_warning_id === id);
+      expect(warning, `Missing sample warning ${id}`).toBeDefined();
+      expect(warning?.status).toBe('active');
+      expect(warning?.valid_from <= snapshotEnd).toBe(true);
+      expect(warning?.last_seen_at?.slice(0, 10)).toBe('2026-09-14');
+    }
   });
 
   it('does not hard-code volatile production warning or source counts on the landing page', () => {
