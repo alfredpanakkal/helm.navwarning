@@ -33,7 +33,7 @@ describe('Data Bank NAVAREA discovery', () => {
 
     const registryHtml = indexHtml.slice(registryStart, registryEnd);
     const hrefs = Array.from(
-      registryHtml.matchAll(/class="info-src-card" href="(\\/navarea\\/[IVX]+)"/g),
+      registryHtml.matchAll(/class="info-src-card" href="(\/navarea\/[IVX]+)"/g),
       (match) => match[1]
     );
     expect(hrefs).toEqual(NAVAREA_REGIONS.map((region) => canonicalPath(region.id)));
