@@ -9,7 +9,7 @@ import {
   isValidNavareaId, navareaCode, canonicalPath, navareaMapHref,
   normalizeStoredNavarea, belongsToNavarea, buildPageHtml, buildAboutPageHtml,
   feedStatus, FEED_STATUS,
-  warningSlug, warningDetailPath, buildWarningPageHtml, buildWarningShellHtml,
+  warningSlug, warningDetailPath, isIndexableWarning, buildWarningPageHtml, buildWarningShellHtml,
   buildSitemapXml,
 } from './navareaConfig.mjs';
 
@@ -182,6 +182,8 @@ describe('NAVAREA regional routes and configuration', () => {
     expect(xml).toContain(SITE_URL + '/');
     expect(xml).toContain(SITE_URL + '/about');
     expect(xml).not.toContain(SITE_URL + '/sources');
+    expect(xml).not.toContain('<changefreq>');
+    expect(xml).not.toContain('<priority>');
     for (const r of NAVAREA_REGIONS) {
       expect(xml).toContain(SITE_URL + '/navarea/' + r.id);
     }
@@ -195,6 +197,23 @@ describe('Warning detail pages', () => {
     expect(warningSlug('navarea xix 0648/26')).toBe('0648-26'); // prefix case does not matter
     expect(warningSlug('garbage')).toBeNull();
     expect(warningSlug(null)).toBeNull();
+  });
+
+  it('admits only active, region-matched warnings with valid ids and useful content', () => {
+    const valid = {
+      canonical_id: 'NAVAREA IV 1157/21',
+      navarea: 'NA IV',
+      status: 'active',
+      title: 'Temporary exclusion zone',
+      raw_text: 'Original NAVAREA bulletin text'
+    };
+    expect(isIndexableWarning('IV', valid)).toBe(true);
+    expect(isIndexableWarning('IV', { ...valid, status: 'cancelled' })).toBe(false);
+    expect(isIndexableWarning('V', valid)).toBe(false);
+    expect(isIndexableWarning('IV', { ...valid, canonical_id: 'invalid' })).toBe(false);
+    expect(isIndexableWarning('IV', { ...valid, title: '', raw_text: '', area_text: '' })).toBe(false);
+    expect(isIndexableWarning('XXII', valid)).toBe(false);
+    expect(isIndexableWarning('IV', null)).toBe(false);
   });
 
   it('builds stable detail paths under the regional route', () => {
@@ -245,6 +264,22 @@ describe('Warning detail pages', () => {
     expect(html).toContain('id="errorState"');
     expect(html).toContain('warning-detail.js');
     expect(html).toContain('warning-prompt.js');
+  });
+
+  it('deduplicates detail URLs, rejects invalid paths and uses per-record lastmod', () => {
+    const xml = buildSitemapXml('2026-12-07', [
+      { path: '/navarea/IV/warning/0012-26', lastmod: '2026-12-06T12:00:00Z' },
+      { path: '/navarea/IV/warning/0012-26', lastmod: '2026-12-06T12:00:00Z' },
+      { path: '/warning-shell' },
+      { path: '/navarea/XXII/warning/1-26' },
+      { path: '/navarea/IV/warning/0013-26', lastmod: 'not-a-date' }
+    ]);
+    expect((xml.match(/<loc>/g) || []).length).toBe(25);
+    expect(xml).toContain('<lastmod>2026-12-06</lastmod>');
+    expect(xml).toContain(SITE_URL + '/navarea/IV/warning/0012-26');
+    expect(xml).not.toContain('/warning-shell');
+    expect(xml).not.toContain('/navarea/XXII/');
+    expect(xml).toContain(SITE_URL + '/navarea/IV/warning/0013-26');
   });
 
   it('includes detail URLs in the sitemap when provided', () => {

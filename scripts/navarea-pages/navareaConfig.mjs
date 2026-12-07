@@ -298,6 +298,20 @@ export function warningDetailPath(regionId, canonicalId) {
   return slug ? canonicalPath(regionId) + '/warning/' + slug : null;
 }
 
+// Sitemap eligibility is deliberately stricter than route availability.
+// The client-hydrated warning shell is noindex; only complete, active,
+// statically renderable warning records may enter the indexable URL inventory.
+export function isIndexableWarning(regionId, warning) {
+  if (!isValidNavareaId(regionId) || !warning || typeof warning !== 'object') return false;
+  if (warning.status !== 'active') return false;
+  if (normalizeStoredNavarea(warning.navarea) !== regionId &&
+      normalizeStoredNavarea(warning.canonical_id) !== regionId) return false;
+  if (!warningDetailPath(regionId, warning.canonical_id)) return false;
+  const hasUsefulContent = [warning.title, warning.area_text, warning.raw_text]
+    .some(function (value) { return typeof value === 'string' && value.trim().length > 0; });
+  return hasUsefulContent;
+}
+
 function escapeHtml(v) {
   return String(v === null || v === undefined ? '' : v)
     .split('&').join('&amp;')
@@ -790,20 +804,42 @@ export function buildAboutPageHtml() {
 }
 
 
-export function buildSitemapXml(todayIso, detailUrls) {
+function sitemapXmlEscape(value) {
+  return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+}
+
+function sitemapDate(value, fallback) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}(?:T.*)?$/.test(value)) return fallback;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? fallback : date.toISOString().slice(0, 10);
+}
+
+export function buildSitemapXml(todayIso, detailEntries) {
+  const fallbackDate = sitemapDate(todayIso, new Date().toISOString().slice(0, 10));
   const entries = [
-    { loc: SITE_URL + '/', freq: 'daily', priority: '1.0' },
-    { loc: SITE_URL + '/about', freq: 'monthly', priority: '0.7' }
+    { loc: SITE_URL + '/', lastmod: fallbackDate },
+    { loc: SITE_URL + '/about', lastmod: fallbackDate }
   ];
-  for (const r of NAVAREA_REGIONS) {
-    entries.push({ loc: SITE_URL + canonicalPath(r.id), freq: 'daily', priority: '0.8' });
+  for (const region of NAVAREA_REGIONS) {
+    entries.push({ loc: SITE_URL + canonicalPath(region.id), lastmod: fallbackDate });
   }
-  for (const d of (detailUrls || [])) {
-    entries.push({ loc: SITE_URL + d, freq: 'daily', priority: '0.6' });
+  for (const item of (detailEntries || [])) {
+    const entry = typeof item === 'string' ? { path: item } : item;
+    if (!entry || typeof entry.path !== 'string' ||
+        !/^\/navarea\/(?:I|II|III|IV|V|VI|VII|VIII|IX|X|XI|XII|XIII|XIV|XV|XVI|XVII|XVIII|XIX|XX|XXI)\/warning\/\d+-\d+$/.test(entry.path)) continue;
+    entries.push({
+      loc: SITE_URL + entry.path,
+      lastmod: sitemapDate(entry.lastmod, fallbackDate)
+    });
   }
-  const urls = entries.map(function (e) {
-    return '  <url>\n    <loc>' + e.loc + '</loc>\n    <lastmod>' + todayIso + '</lastmod>\n    <changefreq>' + e.freq + '</changefreq>\n    <priority>' + e.priority + '</priority>\n  </url>';
+  const unique = new Map();
+  for (const entry of entries) {
+    if (!unique.has(entry.loc)) unique.set(entry.loc, entry);
+  }
+  const urls = Array.from(unique.values()).map(function (entry) {
+    return '  <url>\n    <loc>' + sitemapXmlEscape(entry.loc) + '</loc>\n    <lastmod>' +
+      entry.lastmod + '</lastmod>\n  </url>';
   }).join('\n');
   return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + '\n</urlset>\n';
 }
-

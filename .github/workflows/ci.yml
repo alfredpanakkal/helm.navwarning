@@ -32,6 +32,9 @@ jobs:
       - name: Build complete production application
         run: npm run build
 
+      - name: Validate generated sitemap against prerendered pages
+        run: node scripts/navarea-pages/validate-sitemap.mjs
+
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
 
