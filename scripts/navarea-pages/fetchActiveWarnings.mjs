@@ -31,6 +31,7 @@ export async function fetchActiveWarnings() {
       if (data.length === 0) break;
       rows.push(...data);
       if (data.length < PAGE_SIZE) break;
+      if (page === MAX_PAGES - 1) throw new Error('Supabase warning pagination exceeded the ' + (MAX_PAGES * PAGE_SIZE) + ' row safety limit; refusing to publish an incomplete sitemap');
     }
     return rows;
   } catch (e) {
