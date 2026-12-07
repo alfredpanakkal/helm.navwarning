@@ -67,6 +67,22 @@ describe('NAVAREA regional routes and configuration', () => {
     }
   });
 
+  it('defers the source diagram until near the viewport and keeps a fallback', () => {
+    const landing = readFileSync(
+      new URL('../../public/landing/index.html', import.meta.url),
+      'utf8'
+    );
+    const mount = readFileSync(
+      new URL('../../public/landing/assets/diagrams/mount.js', import.meta.url),
+      'utf8'
+    );
+
+    expect(mount).toContain("import('./diagram.js')");
+    expect(mount).toContain('IntersectionObserver');
+    expect(landing).toContain('class="dg__fallback"');
+    expect(landing).not.toContain('assets/diagrams/diagram.js');
+  });
+
   it('keeps all 21 NAVAREAs visible in a static source row', () => {
     const landing = readFileSync(
       new URL('../../public/landing/index.html', import.meta.url),

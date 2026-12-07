@@ -226,6 +226,7 @@
     .closing__links .grid { gap: var(--s-4); }
     .footer__legal { gap: var(--s-3) var(--s-4); padding-top: var(--s-4); }
   }
+  .dg__fallback { margin: 0; padding: var(--s-5); color: var(--muted); font-size: 0.875rem; line-height: 1.5; }
 </style>
 </head>
 <body>
@@ -527,7 +528,9 @@
       </div>
       <div class="frame" data-visual data-fx="silk-folds" data-fx-seed="21" data-fx-params='{"drift":0}'>
         <div class="panel panel--flush">
-          <div class="dg" data-diagram='{"layout":"fanin","alt":"Six example source entries flowing through ingestion into the live map","sources":[{"label":"UKHO","icon":"text:UK","sub":"NAVAREA I"},{"label":"IHM Spain","icon":"text:IH","sub":"NAVAREA III"},{"label":"NGA","icon":"text:NG","sub":"NAVAREA IV, XII"},{"label":"INHD","icon":"text:IN","sub":"NAVAREA VIII"},{"label":"AMSA","icon":"text:AM","sub":"NAVAREA X"},{"label":"JCG","icon":"text:JC","sub":"NAVAREA XI"}],"target":{"label":"Ingestion","icon":"ui:database"},"then":{"label":"Live map","icon":"ui:chart-column","meta":"live"}}'></div>
+          <div class="dg" role="img" aria-label="Six example source entries flowing through ingestion into the live map" data-diagram='{"layout":"fanin","alt":"Six example source entries flowing through ingestion into the live map","sources":[{"label":"UKHO","icon":"text:UK","sub":"NAVAREA I"},{"label":"IHM Spain","icon":"text:IH","sub":"NAVAREA III"},{"label":"NGA","icon":"text:NG","sub":"NAVAREA IV, XII"},{"label":"INHD","icon":"text:IN","sub":"NAVAREA VIII"},{"label":"AMSA","icon":"text:AM","sub":"NAVAREA X"},{"label":"JCG","icon":"text:JC","sub":"NAVAREA XI"}],"target":{"label":"Ingestion","icon":"ui:database"},"then":{"label":"Live map","icon":"ui:chart-column","meta":"live"}}'>
+            <p class="dg__fallback">Coordinator feeds from UKHO, IHM Spain, NGA, INHD, AMSA and JCG flow through ingestion into the live map.</p>
+          </div>
         </div>
       </div>
       <div class="mo-mq" role="group" aria-label="NAVAREA regions covered">
