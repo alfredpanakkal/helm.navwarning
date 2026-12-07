@@ -1180,7 +1180,7 @@ body.is-mobile-map-device.mobile-map-expanded .mobile-map-restore { display: inl
     </summary>
     <div class="info-section-body">
       <p>Select a region to open its dedicated page with the current in-force warning list, regional coverage and coordinating authority. If the list is unavailable, <a href="/?tab=sources" onclick="event.preventDefault();switchTab('sources')">open the full Sources registry</a>.</p>
-      <ul class="info-src-grid" id="data-bank-navarea-list" aria-label="NAVAREA regional pages"></ul>
+      <div id="data-bank-navarea-list"></div>
     </div>
   </details>
   <div class="filter-bar">
@@ -1429,7 +1429,11 @@ body.is-mobile-map-device.mobile-map-expanded .mobile-map-restore { display: inl
 (function () {
   var sourceRegistry = document.querySelector('#tab-sources .info-src-grid');
   var directory = document.getElementById('data-bank-navarea-list');
-  if (sourceRegistry && directory) directory.appendChild(sourceRegistry.cloneNode(true));
+  if (sourceRegistry && directory) {
+    var registryCopy = sourceRegistry.cloneNode(true);
+    registryCopy.setAttribute('aria-label', 'NAVAREA regional pages');
+    directory.appendChild(registryCopy);
+  }
 })();
 </script>
 
