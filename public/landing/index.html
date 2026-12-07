@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="soft" data-ground="sand" data-buttons="pill" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Helm.Warning: latest NAVAREA warnings for watchkeepers</title>
+<meta name="description" content="Latest available NAVAREA warnings on one chart. Coverage spans 21 NAVAREAs plus the Baltic; source availability varies.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Helm.Warning: latest NAVAREA warnings for watchkeepers">
+<meta property="og:description" content="Warnings from NAVAREA coordinators, brought together on one chart. Coverage spans NAVAREA I–XXI plus the Baltic sub-area.">
+<meta property="og:image" content="https://navarea.helmology.com/landing/assets/img/photo-f113875616-960.jpg">
+<meta property="og:url" content="https://navarea.helmology.com/landing">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Helm.Warning: latest NAVAREA warnings for watchkeepers">
+<meta name="twitter:description" content="Latest available NAVAREA warnings on one chart. Coverage spans 21 NAVAREAs plus the Baltic.">
+<meta name="twitter:image" content="https://navarea.helmology.com/landing/assets/img/photo-f113875616-960.jpg">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#fafaf7">
+<link rel="canonical" href="https://navarea.helmology.com/landing">
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/ui/cards.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="assets/layout/layout.css">
+<link rel="stylesheet" href="assets/icons/icon.css">
+<style>
+:root {
+  --p-bg: #fafaf7; --p-surface: #f0f2ee; --p-ink: #1d211e; --p-muted: #5d665f;
+  --p-accent: #2f6b4f; --p-accent-ink: #fafaf7; --p-action: #2f6b4f; --p-action-ink: #fafaf7;
+  --p-inv-bg: #1d211e; --p-inv-surface: #2a2e2a; --p-inv-ink: #fafaf7; --p-inv-muted: #9ea09d;
+  --p-inv-accent: #fafaf7; --p-inv-accent-ink: #1d211e; --p-inv-action: #fafaf7; --p-inv-action-ink: #1d211e;
+  --font-display: "Host Grotesk", system-ui, sans-serif;
+  --font-text: "Host Grotesk", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 500;
+  --display-tracking: -0.035em;
+  --display-tracking-xl: -0.04em;
+}
+</style>
+<link rel="stylesheet" href="assets/ui/base.css">
+<link rel="stylesheet" href="assets/ui/window/fragment.css">
+<link rel="stylesheet" href="assets/ui/toggles/fragment.css">
+<link rel="stylesheet" href="assets/ui/search/fragment.css">
+<link rel="stylesheet" href="assets/ui/stat/fragment.css">
+<link rel="stylesheet" href="assets/ui/notify/fragment.css">
+<link rel="stylesheet" href="assets/diagrams/diagram.css">
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="assets/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="assets/moments/moments.js">
+<link rel="modulepreload" href="assets/moments/lib.js">
+<link rel="modulepreload" href="assets/moments/liquid-type/moment.js">
+<link rel="modulepreload" href="assets/moments/marquee-row/moment.js">
+<style>
+  /* the triptych collage: pieces sized in %, their text in container units with a 13px floor */
+  .ly-collage { container-type: inline-size; }
+  .ly-collage .ly-piece { box-shadow: 0 1px 2px rgb(0 0 0 / .1), 0 22px 48px -22px rgb(0 0 0 / .4); }
+  .ly-collage img { width: 100%; height: 100%; object-fit: cover; }
+  /* when the collage takes the full width (tablet, phone) no piece runs over half the container */
+  @media (max-width: 1023px) { .ly-collage .ly-piece { max-width: 48%; } }
+
+  .pc-list { background: var(--p-inv-bg); color: var(--p-inv-ink); padding: 3cqw 3.2cqw; display: grid; gap: 1.2cqw; font: 400 max(13px, 1.9cqw)/1.3 var(--font-text); }
+  .pc-list .hd { display: flex; justify-content: space-between; color: var(--p-inv-muted); font-size: max(13px, 1.7cqw); padding-bottom: 1.4cqw; }
+  .pc-list .rw { display: grid; grid-template-columns: 5.4cqw minmax(0, 1fr) auto; align-items: center; gap: 2cqw; padding-top: 1.6cqw; border-top: 1px solid rgb(250 250 247 / .14); }
+  .pc-list .rg { width: 5.4cqw; height: 5.4cqw; border-radius: 50%; background: rgb(250 250 247 / .1); display: grid; place-items: center; font-size: max(13px, 1.9cqw); font-weight: 500; }
+  .pc-list .rw b { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pc-list .rw small { display: block; color: var(--p-inv-muted); font-size: max(13px, 1.7cqw); }
+  .pc-list .st { font-size: max(13px, 1.7cqw); color: var(--p-inv-muted); }
+  .pc-list .st.on { color: #9fd3b6; }
+
+  .pc-regions { background: #fff; color: var(--p-ink); padding: 3cqw 3.2cqw; display: grid; gap: 1.2cqw; font: 400 max(13px, 1.9cqw)/1.3 var(--font-text); }
+  .pc-regions b { font-weight: 500; font-size: max(13px, 2.1cqw); }
+  .pc-regions .ln { display: flex; justify-content: space-between; gap: 2cqw; padding-top: 1.4cqw; border-top: 1px solid var(--p-surface); }
+  .pc-regions .ln em { font-style: normal; color: var(--p-accent); font-weight: 500; }
+  .pc-regions .ln.off em { color: var(--p-muted); }
+
+  .pc-bulletin { background: #fff; color: var(--p-ink); padding: 3cqw 3.4cqw; display: grid; gap: 1.6cqw; font: 400 max(13px, 1.8cqw)/1.55 var(--font-mono); }
+  .pc-bulletin .lbl { font: 500 max(13px, 1.7cqw)/1.2 var(--font-text); color: var(--p-muted); }
+  .pc-bulletin mark { background: color-mix(in oklab, var(--p-accent) 16%, transparent); color: inherit; padding: 0 .4cqw; }
+
+  .pc-layers { background: #fff; color: var(--p-ink); padding: 2.8cqw; display: grid; gap: 1.6cqw; font: 400 max(13px, 1.9cqw)/1.3 var(--font-text); border-radius: 3cqw; }
+  .pc-layers .row { display: flex; align-items: center; justify-content: space-between; gap: 2cqw; }
+  .pc-layers .tg { width: 6.4cqw; height: 3.6cqw; border-radius: 99px; background: var(--p-ink); position: relative; flex: none; }
+  .pc-layers .tg::after { content: ""; position: absolute; right: .5cqw; top: .5cqw; width: 2.6cqw; height: 2.6cqw; border-radius: 50%; background: #fff; }
+  .pc-layers .tg.off { background: color-mix(in oklab, var(--p-ink) 16%, #fff); }
+  .pc-layers .tg.off::after { right: auto; left: .5cqw; }
+  .pc-layers .cap { color: var(--p-muted); font-size: max(13px, 1.7cqw); }
+
+  .pc-count { background: #fff; color: var(--p-ink); padding: 3cqw 3.2cqw; display: grid; gap: 1.2cqw; align-content: center; font: 400 max(13px, 2cqw)/1.3 var(--font-text); }
+  .pc-count small { color: var(--p-muted); font-size: max(13px, 1.7cqw); letter-spacing: .02em; }
+  .pc-count strong { font: var(--display-weight) max(13px, 6cqw)/1 var(--font-display); letter-spacing: var(--display-tracking); }
+  .pc-count .ln { display: flex; justify-content: space-between; padding-top: 1.4cqw; border-top: 1px solid var(--p-surface); font-size: max(13px, 1.8cqw); }
+  .pc-count .ln em { font-style: normal; font-weight: 500; }
+
+  .app .ui-win__ph { white-space: nowrap; }
+  .app .ui-win__search { width: auto; }
+
+  /* the product window (app-frame recipe) */
+  .app.ui { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: var(--s-7); background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); }
+  .app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+  .app > .app__pane + .app__pane { border-left: 1px solid var(--u-line); }
+  .app > .app__pane > .ui-panel { width: 100%; border: 0; border-radius: 0; box-shadow: none; }
+  .app > .app__pane::after { content: ""; position: absolute; inset: auto 0 0 0; height: 64px; background: linear-gradient(transparent, var(--u-bg)); pointer-events: none; }
+  @media (min-width: 1024px) and (max-width: 1279px) { .app.ui { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+  @media (max-width: 1023px) {
+    .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+    .app > .app__pane--list { max-height: 252px; }
+    .app > .app__pane--list::after { display: none; }
+    .app .ui-win__side { display: none; }
+    .app .ui-win__body { grid-template-columns: minmax(0, 1fr); }
+    .app > .app__pane + .app__pane { border-left: 0; border-top: 1px solid var(--u-line); }
+  }
+  @media (max-width: 639px) {
+    .app.ui { grid-template-rows: minmax(0, 1fr); }
+    .app > .app__pane--list { display: none; }
+    .app > .app__pane + .app__pane { border-top: 0; }
+  }
+
+  /* the open warning, drawn from the product's detail view */
+  .wd { display: grid; align-content: start; }
+  .wd__head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--u-line); }
+  .wd__rg { height: 22px; padding: 0 8px; border-radius: 6px; background: var(--u-ink); color: var(--u-bg); font-size: 13px; font-weight: 500; display: inline-flex; align-items: center; }
+  .wd__id { font: 500 13px/16px var(--font-mono); color: var(--u-ink); }
+  .wd__head .ui-spacer { flex: 1; }
+  .wd__area { padding: 14px 16px 0; font-size: 15px; font-weight: 500; color: var(--u-ink); }
+  .wd__meta { padding: 4px 16px 0; font-size: 13px; color: var(--u-muted); }
+  .wd__bulletin { margin: 12px 16px 0; padding: 12px 14px; border-radius: var(--u-r2); background: var(--u-fill); font: 400 13px/1.65 var(--font-mono); color: var(--u-text-2); white-space: pre-wrap; }
+  .wd__sec { margin: 16px 16px 0; font-size: 13px; line-height: 16px; color: var(--u-soft); text-transform: uppercase; letter-spacing: .04em; }
+  .wd table { margin: 8px 16px 0; border-collapse: collapse; width: calc(100% - 32px); font-size: 13px; }
+  .wd th { text-align: left; font-weight: 500; color: var(--u-soft); padding: 6px 10px 6px 0; border-bottom: 1px solid var(--u-line); }
+  .wd td { padding: 8px 10px 8px 0; border-bottom: 1px solid var(--u-line); color: var(--u-ink); font-variant-numeric: tabular-nums; }
+  .wd td.mono { font-family: var(--font-mono); }
+  .wd__kv { margin: 8px 16px 0; display: grid; grid-template-columns: 130px minmax(0, 1fr); row-gap: 6px; column-gap: 12px; font-size: 13px; }
+  .wd__kv dt { color: var(--u-muted); }
+  .wd__kv dd { margin: 0; color: var(--u-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .wd__src { display: flex; align-items: center; gap: 8px; margin: 16px 16px 0; padding-top: 12px; border-top: 1px solid var(--u-line); font-size: 13px; color: var(--u-muted); }
+
+  /* the 2x2 feature panels */
+  #coverage .panel { --p-h: 336px; }
+  @media (max-width: 1279px) { #coverage .panel { --p-h: 264px; } }
+  /* on a small tablet the four cards stack one under another and their panels grow to the row's
+     foot, so the two screens hold no hole between and under them */
+  @media (min-width: 748px) and (max-width: 1023px) {
+    #coverage .panel { --p-h: 192px; }
+    #coverage .card--open { grid-column: 1 / -1; }
+    #coverage .group > .grid { align-self: stretch; flex: 1 1 auto; min-height: 0; }
+  }
+  @media (max-width: 639px) {
+    #coverage .panel { --p-h: 144px; }
+    #coverage .section-head { margin-bottom: var(--s-4); }
+    #coverage .grid:has(> .card--open) { row-gap: var(--s-5); }
+    #coverage .wrap > .group { flex: 1 1 auto; }
+    #coverage .wrap > .group:last-child { margin-block: 0; }
+    #coverage .group > .grid { flex: 1 1 auto; }
+    .pc-list .rw:nth-of-type(n+3), .pc-list .rw small { display: none; }
+  }
+
+
+  /* the statement's photograph fills the screen beside the words */
+  .safety-photo { align-self: stretch; height: auto; min-height: 420px; }
+  .safety-photo img { height: 100%; }
+  @media (max-width: 639px) { #safety .safety-photo { aspect-ratio: auto; height: 368px; min-height: 0; } }
+
+  /* faq: one small icon by each question, hung in the gutter so the words keep the column line */
+  .faq__item { position: relative; }
+  .faq__item .faq__ico { position: absolute; left: -36px; top: 0; width: 24px; height: 24px; color: var(--accent); }
+  @media (max-width: 639px) {
+    .faq__item .faq__ico { left: auto; right: 0; }
+    .faq__item h3, .faq__item p { padding-right: 36px; }
+    #faq .faq__item:nth-of-type(n+4) { display: none; }
+    #faq .wrap { align-content: space-between; }
+  }
+
+  /* the diagram band: a definite column, or the auto track collapses over the absolute diagram */
+  #sources .frame { display: grid; grid-template-columns: minmax(0, 1fr); align-items: stretch; height: 500px; padding: var(--s-7); }
+  #sources .dg { width: 100%; }
+  @media (max-width: 1023px) { #sources .frame { height: 408px; } }
+  @media (max-width: 639px) {
+    #sources .frame { height: auto; padding: var(--s-5); margin-top: var(--s-6); }
+    #sources .panel { --p-h: 150px; --dg-min: 150px; }
+    /* the held marquee stands in a wrapped row; set it tight so the section stays one screen */
+    #sources .mo-mq { padding-block: var(--s-2); }
+    #sources .mo-mq .mo-mq__track { font-size: 14px; row-gap: 6px; column-gap: 16px; justify-content: flex-start; }
+    #sources .mo-mq .mo-mq__track li:nth-of-type(n+12) { display: none; }
+  }
+
+  /* bands: nothing in a section but a section may carry a full-width ground */
+  /* the sources row holds still at every width: every office named in full, no carousel to clip a
+     word or slide one under the pause (the kit's own reduced-motion still, dealt at every width) */
+  #sources .mo-mq.is-live .mo-mq__rail { display: block; overflow: visible; padding-right: 0; -webkit-mask-image: none; mask-image: none; }
+  #sources .mo-mq.is-live .mo-mq__track { flex-wrap: wrap; white-space: normal; row-gap: var(--s-3); animation: none; }
+  #sources .mo-mq.is-live .mo-mq__clone, #sources .mo-mq.is-live .mo-mq__pause { display: none; }
+
+  @media (max-width: 1023px) {
+    .hero__cta { display: flex; justify-content: flex-start; }
+    .close--word .section-head .btn { width: 100%; }
+    .wd__bulletin { background: transparent; padding-inline: 0; border-left: 2px solid var(--u-line-strong, var(--u-line)); }
+    /* the closing screen holds its rows tight, so the dark ground shows no holes */
+    .closing__cta { gap: var(--s-5); }
+    .closing__cta h2 { max-width: none; }
+    .closing__links { gap: var(--s-5); }
+    footer.closing > .wrap { row-gap: var(--s-6); }
+    #faq .wrap { align-content: space-between; }
+  }
+  /* on a small tablet the three footer columns hold one row, so the dark screen keeps no half-empty rows */
+  @media (min-width: 640px) and (max-width: 1023px) {
+    .hero--triptych .hero__cta .btn { flex: none; width: auto; }
+    .closing__links .grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .closing__links .grid > :nth-child(1) { grid-column: 1 / span 4; }
+    .closing__links .grid > :nth-child(2) { grid-column: 6 / span 4; }
+    .closing__links .grid > :nth-child(3) { grid-column: 10 / span 3; }
+  }
+  /* a very narrow phone: the bar keeps its name and its menu button; the action waits in the sheet */
+  @media (max-width: 359px) {
+    .nav:not(.is-open) .nav__actions { display: none; }
+    .nav:not(.is-open) .nav__toggle { margin-left: auto; }
+  }
+  #coverage .ui-stat__range { color: var(--ink); }
+
+  /* the close: the name set across the wrap, hand-set per breakpoint */
+  .close-word .close-word__name { font: var(--display-weight) 118px/0.98 var(--font-display); letter-spacing: var(--display-tracking-xl); margin: var(--s-6) 0 0; }
+  @media (max-width: 1023px) { .close-word .close-word__name { font-size: 72px; margin-top: var(--s-5); } }
+  @media (max-width: 639px) {
+    .close-word .close-word__name { font-size: 34px; margin-top: var(--s-4); }
+    .closing__cta { gap: var(--s-4); }
+    .closing__links { gap: var(--s-4); }
+    .closing__links .grid { gap: var(--s-4); }
+    .footer__legal { gap: var(--s-3) var(--s-4); padding-top: var(--s-4); }
+  }
+</style>
+</head>
+<body>
+<!-- type: software
+     deal: hero triptych, nav nav-mega, close close-word, footer footer-dark, rhythm space, buttons pill, mark wordmark
+     palette: the client's own moss tokens (start.mjs brand); type: host = Host Grotesk + JetBrains Mono
+     effect: silk-folds in the one [data-visual] band (#sources), drift 0
+     moments: liquid-type #safety (statement), marquee-row #sources (last row)
+     grounds: paper/topglow per the deal, data-ground sand -->
+
+<header class="nav">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="#top">Helm.Warning</a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item">
+        <a class="nav__link" href="/">Live map <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <div class="nav__menu">
+          <div class="wrap grid">
+            <div class="menu-col span-3">
+              <p class="t-label">The map</p>
+              <a href="#live">Warnings in force<span>NAVAREA I–XXI, plus the Baltic</span></a>
+              <a href="#coverage">Map layers<span>What is drawn, and why</span></a>
+            </div>
+            <div class="menu-col span-3">
+              <p class="t-label">The data</p>
+              <a href="#sources">Source coverage<span>Availability and cadence vary by coordinator</span></a>
+              <a href="#faq">Questions<span>Statuses and use on board</span></a>
+            </div>
+            <a class="menu-card span-3 start-10" href="#sources">
+              <div class="panel"><img class="frame__img" src="assets/img/photo-f95787635-500.jpg" alt="Inside a lighthouse Fresnel lens, the sea visible through its prisms" loading="lazy"></div>
+              <span class="t-card">21 NAVAREAs, one chart</span>
+              <span class="t-small muted">From NAVAREA I to XXI, plus the Baltic</span>
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="nav__item"><a class="nav__link" href="#coverage">Coverage</a></div>
+      <div class="nav__item"><a class="nav__link" href="#sources">Sources</a></div>
+      <div class="nav__item"><a class="nav__link" href="#faq">Questions</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--primary" href="/">See the live map</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="hero hero--triptych" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text grid hero__grid">
+      <div class="span-3">
+        <h1 id="hero-h">Latest NAVAREA warnings, one live map</h1>
+        <p class="hero__lead">For watchkeepers: the latest available warnings from NAVAREA coordinators, brought together on one chart. See what is in force, cancelled or awaiting verification.</p>
+      </div>
+      <div class="ly-collage span-6 start-4" role="img" aria-label="Illustrative Helm.Warning interface preview with example warning records, a bulletin card and map-layer controls">
+        <div class="ly-collage__set is-on">
+          <div class="ly-piece" style="left: 40%; top: 38%; width: 56%; height: 58%"><img src="assets/img/photo-f95787635-960.jpg" alt="" style="object-position: 50% 45%"></div>
+          <div class="ly-piece pc-list" style="left: 4%; top: 6%; width: 52%">
+            <div class="hd"><span>Example queue</span><span>14 Sep 2026</span></div>
+            <div class="rw"><span class="rg">I</span><span><b>0142/26</b><small>North Sea, Dogger Bank</small></span><span class="st on">In force</span></div>
+            <div class="rw"><span class="rg">I</span><span><b>0140/26</b><small>Dover Strait</small></span><span class="st on">In force</span></div>
+            <div class="rw"><span class="rg">X</span><span><b>0311/26</b><small>Coral Sea</small></span><span class="st on">In force</span></div>
+            <div class="rw"><span class="rg">III</span><span><b>0095/26</b><small>Strait of Gibraltar</small></span><span class="st on">In force</span></div>
+          </div>
+          <div class="ly-piece pc-regions" style="left: 59%; top: 8%; width: 37%">
+            <b>Region select</b>
+            <div class="ln"><span>NAVAREA I</span><em>UKHO</em></div>
+            <div class="ln"><span>NAVAREA III</span><em>IHM</em></div>
+            <div class="ln"><span>NAVAREA XI</span><em>JCG</em></div>
+          </div>
+        </div>
+        <div class="ly-collage__set" aria-hidden="true">
+          <div class="ly-piece" style="left: 4%; top: 6%; width: 50%; height: 56%"><img src="assets/img/photo-f83062518-960.jpg" alt="" style="object-position: 50% 55%"></div>
+          <div class="ly-piece pc-bulletin" style="left: 26%; top: 34%; width: 50%">
+            <span class="lbl">Bulletin · as broadcast</span>
+            NAVAREA I 0142/26 NORTH SEA, DOGGER BANK. <mark>UNEXPLODED ORDNANCE</mark> DISCOVERED IN POSITION 55-14.2N 003-45.1E. RADIUS 2NM. KEEP CLEAR.
+          </div>
+          <div class="ly-piece pc-layers" style="left: 64%; top: 34%; width: 32%; height: 62%">
+            <span class="cap">Map layers</span>
+            <div class="row"><span>Hazard points</span><span class="tg"></span></div>
+            <div class="row"><span>Danger areas</span><span class="tg"></span></div>
+            <div class="row"><span>Seamarks</span><span class="tg"></span></div>
+            <div class="row"><span>Soundings</span><span class="tg off"></span></div>
+          </div>
+        </div>
+        <div class="ly-collage__set" aria-hidden="true">
+          <div class="ly-piece" style="left: 4%; top: 6%; width: 62%; height: 44%"><img src="assets/img/photo-f113875616-960.jpg" alt="" style="object-position: 50% 45%"></div>
+          <div class="ly-piece pc-count" style="left: 8%; top: 56%; width: 34%">
+            <small>NAVAREA COVERAGE</small>
+            <strong>21</strong>
+            <div class="ln"><span>NAVAREAs</span><em>I–XXI + Baltic</em></div>
+          </div>
+          <div class="ly-piece" style="left: 46%; top: 56%; width: 50%; height: 40%"><img src="assets/img/photo-f95787635-500.jpg" alt="" style="object-position: 50% 60%"></div>
+        </div>
+      </div>
+      <div class="span-3 start-10 hero__cta"><a class="btn btn--primary" href="/">See the live map</a></div>
+    </div></div>
+  </section>
+
+  <section class="section" id="live" aria-labelledby="live-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="section-head span-5"><h2 id="live-h">In-force warnings, one window.</h2></div>
+        <div class="span-6 start-7">
+          <p>The queue reads region first, then the warning and its subject, then its state. Choose one to read the bulletin as the coordinator wrote it, positions included. <a class="link" href="/">Open the live map</a></p>
+          <p class="t-small muted">Interface preview · example source records from 14 September 2026; statuses shown are not live.</p>
+        </div>
+      </div>
+      <div class="ui app fill" role="img" aria-label="Illustrative warning queue and bulletin for NAVAREA I 0142/26, using example source data from 14 September 2026; not live status" data-ui-pause-host>
+        <div class="app__pane app__pane--list">
+          <div class="ui ui-panel ui-win" data-ui="window">
+            <div class="ui-win__bar">
+              <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="ui-win__crumb">Helm.Warning <i>/</i> <b>In force</b></span>
+              <span class="ui-spacer"></span>
+              <span class="ui-win__search" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span class="ui-win__ph">Region or number</span></span>
+            </div>
+            <div class="ui-win__body">
+              <nav class="ui-win__side" aria-hidden="true">
+                <span class="ui-win__nav is-on"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M2.5 9h3l1 1.5h3l1-1.5h3"/><path d="M2.5 9 4 3.5h8L13.5 9v3.5h-11z"/></svg>In force<em>4</em></span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg>Unverified<em>0</em></span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg>Cancelled<em>0</em></span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M4 12 12 4M6 4h6v6"/></svg>Superseded</span>
+                <span class="ui-win__label">Regions</span>
+                <span class="ui-win__nav"><span class="ui-win__hash">#</span>NAVAREA I</span>
+                <span class="ui-win__nav"><span class="ui-win__hash">#</span>NAVAREA III</span>
+                <span class="ui-win__nav"><span class="ui-win__hash">#</span>NAVAREA X</span>
+              </nav>
+              <div class="ui-win__main">
+                <div class="ui-win__cols" aria-hidden="true"><span>Warning</span><span>Subject</span><span>Status</span><span>As of</span></div>
+                <ul class="ui-win__rows">
+                  <li class="ui-win__row is-sel" data-row><span class="ui-avatar" data-tone="1">I</span><span class="ui-win__who">0142/26</span><span class="ui-win__sub">North Sea, Dogger Bank · UXO</span><span class="ui-win__st" data-st>In force</span><span class="ui-win__age">14 Sep</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">I</span><span class="ui-win__who">0140/26</span><span class="ui-win__sub">Dover Strait · drifting container</span><span class="ui-win__st" data-st>In force</span><span class="ui-win__age">14 Sep</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">III</span><span class="ui-win__who">0095/26</span><span class="ui-win__sub">Strait of Gibraltar · artillery firing</span><span class="ui-win__st" data-st>In force</span><span class="ui-win__age">14 Sep</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">X</span><span class="ui-win__who">0311/26</span><span class="ui-win__sub">Coral Sea · unlit drifting buoy</span><span class="ui-win__st" data-st>In force</span><span class="ui-win__age">14 Sep</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="app__pane app__pane--open" data-ui-loop>
+          <div class="ui ui-panel wd">
+            <div class="wd__head">
+              <span class="wd__rg">NAVAREA I</span>
+              <span class="wd__id">0142/26</span>
+              <span class="ui-spacer"></span>
+              <span class="ui-win__st is-you" data-st>In force</span>
+            </div>
+            <p class="wd__area">North Sea, Dogger Bank</p>
+            <p class="wd__meta">Issued 121000 UTC SEP 26 · 1 position · circle, 2 NM</p>
+            <p class="wd__bulletin">NAVAREA I 0142/26 NORTH SEA, DOGGER BANK. UNEXPLODED ORDNANCE (UXO) DISCOVERED IN POSITION 55-14.2N 003-45.1E. RADIUS 2NM CENTRED ON POSITION. VESSELS ADVISED TO KEEP CLEAR AND AVOID ANCHORING OR FISHING.</p>
+            <p class="wd__sec">Positions</p>
+            <table>
+              <thead><tr><th>#</th><th>Latitude</th><th>Longitude</th><th>Shape</th></tr></thead>
+              <tbody>
+                <tr><td>1</td><td class="mono">55°14.2′ N</td><td class="mono">003°45.1′ E</td><td>Circle, 2 NM</td></tr>
+                <tr><td>2</td><td class="mono">55-14.2N</td><td class="mono">003-45.1E</td><td>As broadcast</td></tr>
+              </tbody>
+            </table>
+            <p class="wd__sec">Record</p>
+            <dl class="wd__kv">
+              <dt>Status basis</dt><dd>Listed in the complete in-force publication</dd>
+              <dt>Source</dt><dd>United Kingdom Hydrographic Office</dd>
+              <dt>Parser</dt><dd>ukho-v1.2 · deterministic</dd>
+              <dt>Geometry</dt><dd>Passed · 1 circle on the chart</dd>
+            </dl>
+            <p class="wd__src"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h5l3 3v8H4z"/><path d="M9 2.5v3h3"/></svg>Source document · admiralty.co.uk/msi/navarea1/0142-26</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section g2 g2m" id="coverage" aria-labelledby="coverage-h">
+    <div class="wrap">
+      <div class="group">
+      <div class="section-head">
+        <h2 id="coverage-h">Coverage. <span class="muted">Map layers, regions, counts and the warnings in force.</span></h2>
+      </div>
+      <div class="grid">
+        <article class="card card--row card--open span-6">
+          <h3>Independent chart layers</h3>
+          <p>Hazard points, danger areas, seamarks and soundings stay on separate layers. Turn off what you do not need to keep the chart readable.</p>
+          <div class="panel">
+            <div class="stage stage--fade-b"><div class="at-right to-edge" style="--ax: 32px; --ay: 56px; --ay-sm: 24px" data-ui-loop>
+              <div class="ui ui-panel ui-toggles" data-ui="toggles">
+                <div class="ui-head">
+                  <svg class="ui-icon ui-toggles__ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 13 4v3.6c0 3-2.1 5.4-5 6.6-2.9-1.2-5-3.6-5-6.6V4z"/><path d="m5.8 8 1.6 1.6 3-3.2"/></svg>
+                  <div class="ui-title">Chart layers</div>
+                  <span class="ui-spacer"></span>
+                  <div class="ui-meta" data-tg-count>3 of 4 on</div>
+                </div>
+                <ul class="ui-toggles__list">
+                  <li class="ui-tg">
+                    <span class="ui-tg__text"><span class="ui-tg__label">Hazard points</span><span class="ui-tg__sub">Warnings with positions</span></span>
+                    <button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Hazard points"><i></i></button>
+                  </li>
+                  <li class="ui-tg">
+                    <span class="ui-tg__text"><span class="ui-tg__label">Danger areas</span><span class="ui-tg__sub">Polygons and circles</span></span>
+                    <button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Danger areas"><i></i></button>
+                  </li>
+                  <li class="ui-tg">
+                    <span class="ui-tg__text"><span class="ui-tg__label">Seamarks</span><span class="ui-tg__sub">Buoys and lights</span></span>
+                    <button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Seamarks"><i></i></button>
+                  </li>
+                  <li class="ui-tg">
+                    <span class="ui-tg__text"><span class="ui-tg__label">Soundings</span><span class="ui-tg__sub">Chart depth points</span></span>
+                    <button class="ui-switch" type="button" role="switch" aria-checked="false" aria-label="Soundings"><i></i></button>
+                  </li>
+                </ul>
+              </div>
+            </div></div>
+          </div>
+        </article>
+        <article class="card card--row card--open span-6">
+          <h3>Region search across the live map</h3>
+          <p>Type a region name or a warning number. The queue narrows as you type, from NAVAREA I to XXI.</p>
+          <div class="panel">
+            <div class="stage stage--fade-b"><div class="at-rise fit to-edge" style="--fit-max: 400px; --ax: max(24px, 50% - 200px); --ay: 56px; --ay-sm: 24px">
+              <div class="ui ui-panel ui-search" data-ui="search">
+                <div class="ui-search__field">
+                  <svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>
+                  <span class="ui-search__q"><span data-search-q>navarea i</span><i class="ui-search__caret"></i></span>
+                  
+                </div>
+                <div class="ui-search__group">Warnings</div>
+                <ul class="ui-search__list" data-search-list>
+                  <li class="ui-search__row is-sel"><span class="ui-search__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M2.5 9 4 3.5h8L13.5 9v3.5h-11z"/></svg></span><span class="ui-search__t"><b>0142/26</b> North Sea, Dogger Bank</span><span class="ui-search__m">In force</span></li>
+                  <li class="ui-search__row"><span class="ui-search__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M2.5 9 4 3.5h8L13.5 9v3.5h-11z"/></svg></span><span class="ui-search__t"><b>0140/26</b> Dover Strait, container</span><span class="ui-search__m">In force</span></li>
+                  <li class="ui-search__row"><span class="ui-search__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg></span><span class="ui-search__t"><b>0095/26</b> Strait of Gibraltar, artillery</span><span class="ui-search__m">In force</span></li>
+                </ul>
+                <div class="ui-search__foot"><span><kbd>&uarr;</kbd><kbd>&darr;</kbd> to move</span><span><kbd>Enter</kbd> to open</span></div>
+              </div>
+            </div></div>
+          </div>
+        </article>
+      </div>
+      </div>
+      <div class="group">
+      <div class="grid">
+        <article class="card card--row card--open span-6">
+          <h3>Coverage across 21 NAVAREAs</h3>
+          <p>The map spans NAVAREA I–XXI plus the Baltic sub-area. Source availability varies by coordinator; not every source entry is currently enabled.</p>
+          <div class="panel">
+            <div class="stage stage--fade-b"><div class="at-rise to-edge" style="--ax: max(24px, 50% - 200px); --ay: 56px; --ay-sm: 24px">
+              <div class="ui ui-panel ui-stat" data-ui="stat" data-from="0" data-to="21" data-suffix="" data-ui-opts='{"fill":true}'>
+                <div class="ui-stat__head">
+                  <div class="ui-stat__top">
+                    <span class="ui-stat__label">NAVAREAs covered</span>
+                    <span class="ui-stat__range">I–XXI + Baltic</span>
+                  </div>
+                  <div class="ui-stat__line">
+                    <span class="ui-stat__num" data-stat-num>21</span>
+                    <span class="ui-stat__sub">21 NAVAREAs plus the Baltic sub-area</span>
+                  </div>
+                </div>
+                <div class="ui-stat__chart">
+                  <svg class="ui-stat__svg" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
+                    <path class="ui-stat__grid" d="M0 30.5H400M0 60.5H400M0 90.5H400"/>
+                    <path class="ui-stat__cover" fill-rule="evenodd" d=""/>
+                    <g class="ui-stat__bars"><rect rx="3" x="0.00" y="30.00" width="21.14" height="90.00"/><rect rx="3" x="29.14" y="42.86" width="21.14" height="77.14"/><rect rx="3" x="58.29" y="55.71" width="21.14" height="64.29"/><rect rx="3" x="87.43" y="68.57" width="21.14" height="51.43"/><rect rx="3" x="116.57" y="81.43" width="21.14" height="38.57"/><rect rx="3" x="145.71" y="55.71" width="21.14" height="64.29"/><rect rx="3" x="174.86" y="68.57" width="21.14" height="51.43"/><rect rx="3" x="204.00" y="81.43" width="21.14" height="38.57"/><rect rx="3" x="233.14" y="42.86" width="21.14" height="77.14"/><rect rx="3" x="262.29" y="55.71" width="21.14" height="64.29"/><rect rx="3" x="291.43" y="68.57" width="21.14" height="51.43"/><rect rx="3" x="320.57" y="42.86" width="21.14" height="77.14"/><rect rx="3" x="349.71" y="30.00" width="21.14" height="90.00"/><rect rx="3" x="378.86" y="17.14" width="21.14" height="102.86"/></g>
+                  </svg>
+                  <div class="ui-stat__axis" aria-hidden="true"><span>NAVAREA I</span><span>NAVAREA XI</span><span>NAVAREA XXI</span></div>
+                </div>
+              </div>
+            </div></div>
+          </div>
+        </article>
+        <article class="card card--row card--open span-6">
+          <h3>Warning activity at a glance</h3>
+          <p>The activity view makes new publications and coordinator cancellations easier to scan.</p>
+          <div class="panel">
+            <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max: 400px; --ax: max(24px, 50% - 200px); --ay: calc(100% - 180px); --ay-sm: calc(100% - 150px)">
+              <div class="ui ui-notify" data-ui="notify">
+                <ul class="ui-notify__list" data-notify-list>
+                  <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M2.5 9 4 3.5h8L13.5 9v3.5h-11z"/></svg></span><span class="ui-note__text"><span class="ui-note__title">0311/26 in force<time datetime="2026-09-14">14 Sep</time></span><span class="ui-note__body">Coral Sea · NAVAREA X</span></span><span class="ui-btn ui-btn--sm ui-note__btn">Open</span></li>
+                  <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg></span><span class="ui-note__text"><span class="ui-note__title">0095/26 in force<time datetime="2026-09-14">14 Sep</time></span><span class="ui-note__body">Strait of Gibraltar · NAVAREA III</span></span></li>
+                  <li class="ui-note"><span class="ui-avatar ui-note__av" data-tone="1">UK</span><span class="ui-note__text"><span class="ui-note__title">Example source snapshot<time datetime="2026-09-14">14 Sep 2026</time></span><span class="ui-note__body">Historical records · not live status</span></span></li>
+                </ul>
+              </div>
+            </div></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="sources" aria-labelledby="sources-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="section-head span-5"><h2 id="sources-h">Sources. From the coordinator to the live map.</h2></div>
+        <div class="span-6 start-7">
+          <p>Each NAVAREA coordinator publishes its region&rsquo;s warnings in its own format. Source availability and update cadence vary by coordinator. Available bulletins are parsed and classified before they appear on the map; records awaiting review remain marked unverified. <a class="link" href="/">Open the live map</a></p>
+        </div>
+      </div>
+      <div class="frame" data-visual data-fx="silk-folds" data-fx-seed="21" data-fx-params='{"drift":0}'>
+        <div class="panel panel--flush">
+          <div class="dg" data-diagram='{"layout":"fanin","alt":"Six example source entries flowing through ingestion into the live map","sources":[{"label":"UKHO","icon":"text:UK","sub":"NAVAREA I"},{"label":"IHM Spain","icon":"text:IH","sub":"NAVAREA III"},{"label":"NGA","icon":"text:NG","sub":"NAVAREA IV, XII"},{"label":"INHD","icon":"text:IN","sub":"NAVAREA VIII"},{"label":"AMSA","icon":"text:AM","sub":"NAVAREA X"},{"label":"JCG","icon":"text:JC","sub":"NAVAREA XI"}],"target":{"label":"Ingestion","icon":"ui:database"},"then":{"label":"Live map","icon":"ui:chart-column","meta":"live"}}'></div>
+        </div>
+      </div>
+      <div data-moment="marquee-row" data-moment-opts='{"speed": 36}'>
+        <ul class="mo-mq__track" data-edge-free><li>NAVAREA I</li><li>NAVAREA II</li><li>NAVAREA III</li><li>NAVAREA IV</li><li>NAVAREA V</li><li>NAVAREA VI</li><li>NAVAREA VII</li><li>NAVAREA VIII</li><li>NAVAREA IX</li><li>NAVAREA X</li><li>NAVAREA XI</li><li>NAVAREA XII</li><li>NAVAREA XIII</li><li>NAVAREA XIV</li><li>NAVAREA XV</li><li>NAVAREA XVI</li><li>NAVAREA XVII</li><li>NAVAREA XVIII</li><li>NAVAREA XIX</li><li>NAVAREA XX</li><li>NAVAREA XXI</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="safety" aria-labelledby="safety-h">
+    <div class="wrap grid">
+      <div class="section-head span-5" data-moment="liquid-type">
+        <h2 id="safety-h" class="mo-lt__type">One chart, clearer context.</h2>
+        <p>Helm.Warning is a convenience copy of the official broadcasts. NAVTEX, SafetyNET and the Master&rsquo;s judgment take priority, always.</p>
+      </div>
+      <div class="frame frame--photo span-6 start-7 safety-photo">
+        <img class="frame__img" src="assets/img/photo-f113875616-960.jpg" alt="A cruise ship barely visible in fog over a wide bay" loading="lazy">
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq" aria-labelledby="faq-h">
+    <div class="wrap grid">
+      <div class="section-head span-5">
+        <h2 id="faq-h">Questions</h2>
+        <p class="muted">The short answers on sources, statuses and use on board. Anything else, ask the bridge team&rsquo;s own standing orders first.</p>
+      </div>
+      <div class="faq span-6 start-7">
+        <div class="faq__item">
+          <svg class="faq__ico" viewBox="0 0 16 16" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9.2v4.6"/><circle cx="8" cy="8" r="1.3"/><path d="M5.4 6.2a3.6 3.6 0 0 1 5.2 0"/><path d="M3.2 4a6.8 6.8 0 0 1 9.6 0"/></g></svg>
+          <h3>Is Helm.Warning the official broadcast?</h3>
+          <p>No. It republishes the NAVAREA coordinators&rsquo; warnings in one place. NAVTEX and SafetyNET remain the official means of reception.</p>
+        </div>
+        <div class="faq__item">
+          <svg class="faq__ico" viewBox="0 0 16 16" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 5.5 8 2.8l5.5 2.7L8 8.2z"/><path d="m2.5 8.6 5.5 2.7 5.5-2.7"/><path d="m2.5 11.4 5.5 2.7 5.5-2.7"/></g></svg>
+          <h3>Where do the warnings come from?</h3>
+          <p>Sources include UKHO, NGA, AMSA, JCG and other national maritime and hydrographic authorities. Availability and update cadence vary by source; some publication paths require manual or restricted handling.</p>
+        </div>
+        <div class="faq__item">
+          <svg class="faq__ico" viewBox="0 0 16 16" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2.2v11.6"/><path d="M4 3.2h8.2l-2.2 3 2.2 3H4"/></g></svg>
+          <h3>What the warning statuses mean</h3>
+          <p>In force: listed in the coordinator&rsquo;s latest complete in-force publication. Cancelled: withdrawn by the coordinator. Expired: its validity period has ended. Superseded: replaced by a later warning. Unverified: parsed automatically but awaiting review.</p>
+        </div>
+        <div class="faq__item">
+          <svg class="faq__ico" viewBox="0 0 16 16" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.8 13 4v3.6c0 3-2.1 5.4-5 6.6-2.9-1.2-5-3.6-5-6.6V4z"/><path d="m5.8 8 1.6 1.6 3-3.2"/></g></svg>
+          <h3>Does Helm.Warning replace NAVTEX on board?</h3>
+          <p>No. Helm.Warning is supplementary situational awareness. Use official GMDSS broadcasts, including NAVTEX and SafetyNET, and follow the vessel&rsquo;s standing orders.</p>
+        </div>
+        <div class="faq__item">
+          <svg class="faq__ico" viewBox="0 0 16 16" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M2 8h12"/><path d="M8 2c-3.8 3.6-3.8 8.4 0 12 3.8-3.6 3.8-8.4 0-12z"/></g></svg>
+          <h3>Does the map cover every region?</h3>
+          <p>The map covers NAVAREA I–XXI plus the Baltic sub-area. Source availability varies; some publication paths require manual or restricted handling.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer closing footer--dark ground-inverse" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--word close-word">
+      <div class="section-head">
+        <h2 id="close-h">See the live map</h2>
+        <a class="btn btn--primary btn--xl" href="/">See the live map<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+      </div>
+      <p class="close-word__name" aria-hidden="true">HELM.WARNING</p>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-5">
+          <a class="nav__logo" href="#top">Helm.Warning</a>
+          <p class="footer__lede">Latest available NAVAREA warnings, one chart.</p>
+        </div>
+        <div class="span-4 start-6 footer__col"><h3>The map</h3><ul><li><a href="/">Live map</a></li><li><a href="#coverage">Coverage</a></li></ul></div>
+        <div class="span-3 footer__col"><h3>The data</h3><ul><li><a href="#sources">Sources</a></li><li><a href="#faq">Questions</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 Helm.Warning</span>
+        <details class="credits"><summary>Photographs via Wikimedia Commons.</summary><p>Oregon Coast storm from Yaquina Head Lighthouse by BLM Oregon &amp; Washington (public domain); Inside the Fresnel Lens of the Tybee Island Lighthouse by Tom Driggers (CC BY 2.0); FogObscuresCruiseshipandBay, unknown author (public domain); Halite in storm wave splash pool by James St. John (CC BY 2.0); all via Wikimedia Commons.</p></details>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
+<script type="module" src="assets/layout/layout.js"></script>
+<script type="module" src="assets/diagrams/mount.js"></script>
+</body>
+</html>

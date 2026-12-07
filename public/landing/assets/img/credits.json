@@ -1,0 +1,107 @@
+{
+ "note": "Credits for the photographs in this folder: photos.mjs credits prints the footer block for the ones the pages use.",
+ "photos": [
+  {
+   "file": "photo-f6416283-960.jpg",
+   "files": [
+    "photo-f6416283-500.jpg",
+    "photo-f6416283-960.jpg"
+   ],
+   "id": "f6416283",
+   "alt": "Sjökarteverket",
+   "by": "Holger.Ellgaard",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Sj%C3%B6karteverket.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f165931281.jpg",
+   "files": [
+    "photo-f165931281-500.jpg",
+    "photo-f165931281-960.jpg",
+    "photo-f165931281.jpg"
+   ],
+   "id": "f165931281",
+   "alt": "Oregon Coast storm from Yaquina Head Lighthouse (30484174104)",
+   "by": "BLM Oregon & Washington",
+   "licence": "Public domain",
+   "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+   "page": "https://commons.wikimedia.org/wiki/File:Oregon_Coast_storm_from_Yaquina_Head_Lighthouse_(30484174104).jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f56455798.jpg",
+   "files": [
+    "photo-f56455798-500.jpg",
+    "photo-f56455798-960.jpg",
+    "photo-f56455798.jpg"
+   ],
+   "id": "f56455798",
+   "alt": "Army travels by sea to move cargo during RIMPAC 160713-F-AD344-002",
+   "by": "Staff Sgt. Chris Hubenthal",
+   "licence": "Public domain",
+   "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+   "page": "https://commons.wikimedia.org/wiki/File:Army_travels_by_sea_to_move_cargo_during_RIMPAC_160713-F-AD344-002.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f29142517.jpg",
+   "files": [
+    "photo-f29142517-500.jpg",
+    "photo-f29142517-960.jpg",
+    "photo-f29142517.jpg"
+   ],
+   "id": "f29142517",
+   "alt": "Kota Wisata (IMO 9071208) and Sea Ocelot (IMO 9387023), Singapore harbour - 20120825",
+   "by": "Andrew Thomas .",
+   "licence": "CC BY-SA 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Kota_Wisata_(IMO_9071208)_and_Sea_Ocelot_(IMO_9387023),_Singapore_harbour_-_20120825.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f95787635-960.jpg",
+   "files": [
+    "photo-f95787635-500.jpg",
+    "photo-f95787635-960.jpg"
+   ],
+   "id": "f95787635",
+   "alt": "Inside the Fresnel Lens of the Tybee Island Lighthouse (33766615286)",
+   "by": "Tom Driggers from Powder Springs, GA (greater Atlanta area), USA",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Inside_the_Fresnel_Lens_of_the_Tybee_Island_Lighthouse_(33766615286).jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f113875616.jpg",
+   "files": [
+    "photo-f113875616-500.jpg",
+    "photo-f113875616-960.jpg",
+    "photo-f113875616.jpg"
+   ],
+   "id": "f113875616",
+   "alt": "FogObscuresCruiseshipandBay",
+   "by": "Unknown author",
+   "licence": "Public domain",
+   "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+   "page": "https://commons.wikimedia.org/wiki/File:FogObscuresCruiseshipandBay.JPG",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f83062518-960.jpg",
+   "files": [
+    "photo-f83062518-500.jpg",
+    "photo-f83062518-960.jpg"
+   ],
+   "id": "f83062518",
+   "alt": "Halite in storm wave splash pool (Green Cay, offshore San Salvador Island, Bahamas) 5 (15844222380)",
+   "by": "James St. John",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Halite_in_storm_wave_splash_pool_(Green_Cay,_offshore_San_Salvador_Island,_Bahamas)_5_(15844222380).jpg",
+   "source": "Wikimedia Commons"
+  }
+ ]
+}

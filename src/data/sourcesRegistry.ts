@@ -236,7 +236,7 @@ export const INITIAL_SOURCES_REGISTRY: SourceRegistryItem[] = [
   {
     source_id: 'inho-navarea-8',
     publisher_id: 'inho-india',
-    publisher_name: 'Indian Naval Hydrographic Office (INHO)',
+    publisher_name: 'Indian Naval Hydrographic Department (INHD)',
     navareas: ['VIII'],
     scope: 'navarea',
     discovery_url: 'https://hydrobharat.gov.in/en/navarea-warnings',
