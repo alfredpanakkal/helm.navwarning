@@ -59,9 +59,11 @@ describe('NAVAREA regional routes and configuration', () => {
     for (const id of sampleIds) {
       const warning = INITIAL_WARNINGS.find((item) => item.source_warning_id === id);
       expect(warning, `Missing sample warning ${id}`).toBeDefined();
-      expect(warning?.status).toBe('active');
-      expect(warning?.valid_from <= snapshotEnd).toBe(true);
-      expect(warning?.last_seen_at?.slice(0, 10)).toBe('2026-09-14');
+      if (!warning) continue;
+      expect(warning.status).toBe('active');
+      expect(warning.valid_from).toBeTruthy();
+      expect(warning.valid_from! <= snapshotEnd).toBe(true);
+      expect(warning.last_seen_at?.slice(0, 10)).toBe('2026-09-14');
     }
   });
 
