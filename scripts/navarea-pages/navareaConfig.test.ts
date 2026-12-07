@@ -72,15 +72,16 @@ describe('NAVAREA regional routes and configuration', () => {
       new URL('../../public/landing/index.html', import.meta.url),
       'utf8'
     );
-    const row = landing.match(
-      /<div class="mo-mq"[\\s\\S]*?<ul class="mo-mq__track"[\\s\\S]*?<\\/ul>/
-    )?.[0] ?? '';
+    const start = landing.indexOf('<div class="mo-mq"');
+    const end = landing.indexOf('</ul>', start);
+    const row = start >= 0 && end >= 0 ? landing.slice(start, end) : '';
 
     expect((row.match(/<li>/g) ?? []).length).toBe(21);
     expect(landing).not.toContain('data-moment="marquee-row"');
     expect(landing).not.toContain('assets/moments/marquee-row/moment.js');
     expect(landing).toContain('assets/moments/marquee-row/moment.css');
     expect(landing).not.toContain('assets/backgrounds/backgrounds.js');
+    expect(landing).toContain('assets/motion/motion.js');
     expect(landing).not.toContain('li:nth-of-type(n+12)');
     expect(landing).not.toContain('data-ui-load');
   });
