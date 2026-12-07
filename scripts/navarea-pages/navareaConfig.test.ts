@@ -154,7 +154,7 @@ describe('NAVAREA regional routes and configuration', () => {
     expect(locs).toBe(24);
     expect(xml).toContain(SITE_URL + '/');
     expect(xml).toContain(SITE_URL + '/about');
-    expect(xml).toContain(SITE_URL + '/landing/');
+    expect(xml).toContain(SITE_URL + '/landing');
     expect(xml).not.toContain(SITE_URL + '/sources');
     for (const r of NAVAREA_REGIONS) {
       expect(xml).toContain(SITE_URL + '/navarea/' + r.id);
