@@ -211,27 +211,31 @@ test.describe('public workspace interaction regressions', () => {
     await expect(modal.locator('#navareaOnboardingTitle')).toHaveText('How do I find my area?');
   });
 
-  test('Data Bank exposes all 21 NAVAREA pages on mobile and desktop', async ({ page }) => {
+  test('Data Bank keeps all 21 NAVAREA pages visible and responsive', async ({ page }) => {
     await installPublicApiMock(page, emptyState());
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await openDataBank(page);
 
     const directory = page.locator('#data-bank-navareas');
     await expect(directory).toBeVisible();
+    await expect(directory.getByRole('heading', { name: 'Browse by NAVAREA' })).toBeVisible();
     const cards = directory.locator('#data-bank-navarea-list .info-src-card');
     await expect(cards).toHaveCount(21);
     await expect(cards.nth(0)).toHaveAttribute('href', '/navarea/I');
     await expect(directory.locator('.info-src-card[href="/navarea/X"]')).toContainText('NAVAREA X');
     await expect(directory.locator('.info-src-card[href="/navarea/XXI"]')).toContainText('NAVAREA XXI');
 
-    await directory.locator('summary').click();
-    await expect(cards.first()).toBeVisible();
-    for (const width of [375, 768, 1024]) {
+    for (const width of [320, 375, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 844 });
-      const fits = await directory.locator('#data-bank-navarea-list .info-src-grid').evaluate((grid) =>
-        grid.scrollWidth <= grid.clientWidth
-      );
-      expect(fits, `NAVAREA directory fits at ${width}px`).toBe(true);
+      const layout = await directory.locator('#data-bank-navarea-list .info-src-grid').evaluate((grid) => ({
+        fits: grid.scrollWidth <= grid.clientWidth,
+        visibleLinks: Array.from(grid.querySelectorAll('a')).every((link) => {
+          const rect = link.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0 && rect.left >= 0 && rect.right <= window.innerWidth;
+        }),
+      }));
+      expect(layout.fits, `NAVAREA directory fits at ${width}px`).toBe(true);
+      expect(layout.visibleLinks, `all NAVAREA links remain visible at ${width}px`).toBe(true);
     }
   });
 
