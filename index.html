@@ -236,12 +236,37 @@ body.is-mobile .data-bank-header .actions{width:auto}
 
 .data-bank-disclaimer{margin-top:16px;font-size:12px;color:var(--ink-secondary);text-align:center}
 
-/* Data Bank regional discovery — reuses the canonical source-registry cards. */
-.data-bank-navareas{margin:0 0 14px}
-.data-bank-navareas summary{font:500 14px var(--font-family-base);gap:12px}
+/* Data Bank: compact regional index, clear hierarchy and restrained warning cards. */
+.data-bank-intro{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:-2px 0 16px;color:var(--ink-secondary);font-size:13px;line-height:1.5}
+.data-bank-navareas{margin:0 0 18px;padding:0 0 16px;border:0;border-bottom:1px solid var(--hairline);border-radius:0;background:transparent}
+.data-bank-navarea-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 9px}
+.data-bank-navarea-heading h3{margin:0;color:var(--ink-primary);font:500 14px var(--font-family-base);letter-spacing:-.01em}
 .data-bank-directory-count{font:400 12px var(--font-family-base);color:var(--ink-secondary);white-space:nowrap}
-.data-bank-navareas .info-section-body{padding-top:0}
-.data-bank-navareas .info-src-grid{margin-bottom:0}
+.data-bank-navarea-help{margin:0 0 10px;color:var(--ink-tertiary);font-size:12px;line-height:1.45}
+.data-bank-list-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 8px}
+.data-bank-list-heading h3{margin:0;color:var(--ink-primary);font:500 14px var(--font-family-base);letter-spacing:-.01em}
+.data-bank-list-heading p{margin:0;color:var(--ink-tertiary);font-size:12px;line-height:1.4}
+#data-bank-navarea-list .info-src-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:0;margin:0;list-style:none}
+.data-bank-navareas .info-src-grid li{min-width:0}
+.data-bank-navareas .info-src-card{display:flex;flex-direction:column;justify-content:center;gap:3px;min-width:0;min-height:56px;padding:8px 9px;border-radius:7px;background:var(--surface);border-color:var(--hairline);transition:border-color .15s ease,background .15s ease}
+.data-bank-navareas .info-src-card:hover{border-color:var(--accent);background:var(--surface-subtle)}
+.data-bank-navareas .info-src-id{font-size:11px;line-height:1.25;letter-spacing:.01em}
+.data-bank-navareas .info-src-label{font-size:10.5px;line-height:1.3;font-weight:400;color:var(--ink-secondary);overflow-wrap:anywhere}
+.data-bank-navareas .info-src-waters,.data-bank-navareas .info-src-authority,.data-bank-navareas .feed-badge,#data-bank-navarea-list .info-src-grid li>p{display:none}
+.data-bank-navareas .info-src-card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(min-width:560px){#data-bank-navarea-list .info-src-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}}
+@media(min-width:900px){#data-bank-navarea-list .info-src-grid{grid-template-columns:repeat(7,minmax(0,1fr))}}
+.warning-card{padding:15px 16px;border-radius:9px;gap:8px;box-shadow:none!important}
+.warning-card:hover{border-color:var(--border-chip-on);background:var(--surface-subtle)}
+.warning-card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.warning-card.expanded{border-left:2px solid var(--accent);padding-left:15px}
+.warning-card-id{font-size:13px;font-weight:600;letter-spacing:0}
+.warning-card-title{font-size:14px;line-height:1.5;font-weight:450}
+.warning-card-meta{gap:8px 14px;font-size:11.5px;line-height:1.4}
+.warning-card-expanded-body{gap:12px;padding-top:14px;border-top:1px solid var(--hairline)}
+.warning-expanded-text{max-height:280px;border-radius:7px;font-size:12px;line-height:1.65}
+.warning-expanded-actions .btn{min-height:42px}
+@media(max-width:420px){.data-bank-navareas .info-src-card{min-height:52px;padding:7px}.data-bank-navareas .info-src-id{font-size:10.5px}.data-bank-navareas .info-src-label{font-size:10px}.warning-card{padding:14px}.warning-card-meta{gap:6px 10px}}
 
 
 .map-top-section{overflow:hidden;max-height:260px;opacity:1;transition:max-height .25s ease,opacity .18s ease;margin-bottom:12px}
@@ -1168,21 +1193,25 @@ body.is-mobile-map-device.mobile-map-expanded .mobile-map-restore { display: inl
       <span class="data-bank-count-pill" id="dataSubtitle">0 published warnings</span>
     </div>
     <div class="actions data-bank-actions">
-      <button type="button" class="btn btn-primary" id="btnRefreshSupabase" onclick="refreshSupabaseConnection()" title="Refresh" aria-label="Refresh data">
+      <button type="button" class="btn btn-secondary" id="btnRefreshSupabase" onclick="refreshSupabaseConnection()" title="Refresh warning data" aria-label="Refresh warning data">
         <svg style="width:14px;height:14px;display:inline-block;vertical-align:-2px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 21h5v-5"/></svg>
       </button>
     </div>
   </div>
-  <details class="info-section data-bank-navareas" id="data-bank-navareas">
-    <summary>
-      <span>Browse NAVAREAs</span>
-      <span class="data-bank-directory-count">21 regions</span>
-    </summary>
-    <div class="info-section-body">
-      <p>Select a region to open its dedicated page with the current in-force warning list, regional coverage and coordinating authority. If the list is unavailable, <a href="/?tab=sources" onclick="event.preventDefault();switchTab('sources')">open the full Sources registry</a>.</p>
-      <div id="data-bank-navarea-list"></div>
+  <p class="data-bank-intro">Search the global warning register or open a regional collection directly.</p>
+  <section class="data-bank-navareas" id="data-bank-navareas" aria-labelledby="data-bank-navarea-title">
+    <div class="data-bank-navarea-heading">
+      <h3 id="data-bank-navarea-title">Browse by NAVAREA</h3>
+      <span class="data-bank-directory-count">21 regional pages</span>
     </div>
-  </details>
+    <p class="data-bank-navarea-help">Choose a region to see its in-force warnings, coverage and coordinating authority.</p>
+    <div id="data-bank-navarea-list"></div>
+    <p class="data-bank-navarea-help" style="margin:9px 0 0">Need source details? <a href="/?tab=sources" onclick="event.preventDefault();switchTab('sources')">Open Sources &amp; Coverage</a>.</p>
+  </section>
+  <div class="data-bank-list-heading">
+    <h3>Global warning register</h3>
+    <p>Search and filter published notices across all regions.</p>
+  </div>
   <div class="filter-bar">
     <div class="search">
       <label for="searchInput" class="sr-only">Search warnings</label>
