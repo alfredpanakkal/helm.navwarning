@@ -182,6 +182,8 @@ describe('NAVAREA regional routes and configuration', () => {
     expect(xml).toContain(SITE_URL + '/');
     expect(xml).toContain(SITE_URL + '/about');
     expect(xml).not.toContain(SITE_URL + '/sources');
+    expect(xml).not.toContain('<changefreq>');
+    expect(xml).not.toContain('<priority>');
     for (const r of NAVAREA_REGIONS) {
       expect(xml).toContain(SITE_URL + '/navarea/' + r.id);
     }
@@ -262,6 +264,22 @@ describe('Warning detail pages', () => {
     expect(html).toContain('id="errorState"');
     expect(html).toContain('warning-detail.js');
     expect(html).toContain('warning-prompt.js');
+  });
+
+  it('deduplicates detail URLs, rejects invalid paths and uses per-record lastmod', () => {
+    const xml = buildSitemapXml('2026-12-07', [
+      { path: '/navarea/IV/warning/0012-26', lastmod: '2026-12-06T12:00:00Z' },
+      { path: '/navarea/IV/warning/0012-26', lastmod: '2026-12-06T12:00:00Z' },
+      { path: '/warning-shell' },
+      { path: '/navarea/XXII/warning/1-26' },
+      { path: '/navarea/IV/warning/0013-26', lastmod: 'not-a-date' }
+    ]);
+    expect((xml.match(/<loc>/g) || []).length).toBe(25);
+    expect(xml).toContain('<lastmod>2026-12-06</lastmod>');
+    expect(xml).toContain(SITE_URL + '/navarea/IV/warning/0012-26');
+    expect(xml).not.toContain('/warning-shell');
+    expect(xml).not.toContain('/navarea/XXII/');
+    expect(xml).toContain(SITE_URL + '/navarea/IV/warning/0013-26');
   });
 
   it('includes detail URLs in the sitemap when provided', () => {
