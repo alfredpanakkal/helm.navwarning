@@ -24,7 +24,6 @@ html.map-embed body.tab-map-active .site-header,
 html.map-embed body.tab-map-active #dataCacheStatus,
 html.map-embed body.tab-map-active #navareaOnboarding,
 html.map-embed body.tab-map-active .site-footer,
-html.map-embed body.tab-map-active .solas-banner,
 html.map-embed body.tab-map-active .workspace-resizer,
 html.map-embed body.tab-map-active .map-warning-list,
 html.map-embed body.tab-map-active .warning-details-drawer,
@@ -134,6 +133,29 @@ html.map-embed body.tab-map-active .map-top-section .navarea-select {
 html.map-embed body.tab-map-active .map-controls-chip,
 html.map-embed body.tab-map-active .map-ctrl-topright {
   z-index: 1200 !important;
+}
+
+/*
+ * Keep the operational safety notice visible as a compact map overlay.
+ * It is safety information, not portal navigation chrome.
+ */
+html.map-embed body.tab-map-active .solas-banner {
+  position: fixed !important;
+  z-index: 1250 !important;
+  right: 12px !important;
+  bottom: 12px !important;
+  left: 50% !important;
+  width: max-content !important;
+  max-width: calc(100vw - 24px) !important;
+  margin: 0 !important;
+  padding: 6px 10px !important;
+  transform: translateX(-50%);
+  border: 1px solid var(--border) !important;
+  border-left: 2px solid var(--sev-high) !important;
+  border-radius: 999px !important;
+  background: var(--surface) !important;
+  font-size: 11px !important;
+  line-height: 1.35 !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
