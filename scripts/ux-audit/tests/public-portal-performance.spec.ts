@@ -174,6 +174,15 @@ async function openDataBank(page: Page) {
 
 
 test.describe('public workspace interaction regressions', () => {
+  test('map embed honours an explicit NAVAREA deep link', async ({ page }) => {
+    await installPublicApiMock(page, emptyState());
+    await page.goto('/?embed=map&navarea=NA+VIII', { waitUntil: 'domcontentloaded' });
+
+    await expect(page.locator('#mapNavAreaSelect')).toHaveValue('NA VIII');
+    await expect(page.locator('#tab-map')).toHaveClass(/active/);
+    await expect(page.locator('#map')).toHaveClass(/leaflet-container/, { timeout: 30_000 });
+  });
+
   test('map embed fills the viewport, hides portal chrome, and retains the region picker', async ({ page }) => {
     const errors = watchPageErrors(page);
     await page.setViewportSize({ width: 320, height: 844 });
