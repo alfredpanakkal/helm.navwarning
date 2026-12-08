@@ -233,7 +233,7 @@ describe('First-visit onboarding', () => {
 describe('Maritime guides', () => {
   it('publishes six distinct articles with canonical URLs and official references', () => {
     const guideIndex = readFileSync(new URL('../../public/guides/index.html', import.meta.url), 'utf8');
-    expect((guideIndex.match(/data-guide-card/g) || []).length).toBe(6);
+    expect((guideIndex.match(/class="guide-card" data-guide-card/g) || []).length).toBe(6);
     const slugs = ['how-to-use-helm-warning', 'reading-warning-symbols', 'navigational-warnings-passage-planning', 'warning-coordinates-and-geometry', 'navarea-navtex-coastal-warnings', 'verifying-navigational-warnings'];
     for (const slug of slugs) {
       const article = readFileSync(new URL('../../public/guides/' + slug + '/index.html', import.meta.url), 'utf8');
