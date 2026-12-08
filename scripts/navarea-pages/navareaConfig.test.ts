@@ -128,6 +128,10 @@ describe('NAVAREA regional routes and configuration', () => {
       expect(html).toContain('{"id":"' + r.id + '","code":"NA ' + r.id + '"}');
       expect(html).toContain('Source status: <strong>' + feedStatus(r.id).label + '</strong>');
       expect(html).toContain('id="dataStatus"');
+      expect(html).toContain('Source status: <strong>' + feedStatus(r.id).label + '</strong>');
+      expect(html).not.toContain('aggregates these broadcasts daily');
+      expect(html).not.toContain('daily ingestion pipeline may not have run');
+      expect(html).toContain('An empty list does not mean the waters are clear');
       if (r.sourceUrl) {
         expect(html).toContain('Official coordinator source: <a href="' + r.sourceUrl + '" target="_blank" rel="noopener noreferrer">' + r.sourceLabel + '</a>');
       }
@@ -153,6 +157,9 @@ describe('NAVAREA regional routes and configuration', () => {
     // And the safety disclaimer.
     expect(html).toContain('Safety notice');
     expect(html).toContain('not an official Maritime Safety Information (MSI) service');
+    expect(html).toContain('Feed labels describe how HELM.WARNING receives data');
+    expect(html).not.toContain('Data is refreshed daily');
+    expect(html).not.toContain('over 2 years of experience as Third Officer');
     for (const r of NAVAREA_REGIONS) {
       expect(html).toContain('class="source-card" href="/navarea/' + r.id + '"');
       expect(html).toContain('<span class="source-id">NAVAREA ' + r.id + '</span>');
