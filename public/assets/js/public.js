@@ -779,13 +779,16 @@ window.openNavAreaPicker = function () {
   const section = document.getElementById('mapTopSection');
   if (!s || !section) return;
 
+  const isMapEmbed = document.documentElement.classList.contains('map-embed');
   const wasCollapsed = section.classList.contains('collapsed');
   toggleMapTopControls(true);                 // expand so the select is rendered
+  if (isMapEmbed) section.classList.add('embed-picker-open');
 
-  // If it started collapsed, collapse it again once the user picks or leaves
+  // If it started collapsed, collapse it again once the user picks or leaves.
   const restore = () => {
     s.removeEventListener('change', restore);
     s.removeEventListener('blur', restore);
+    if (isMapEmbed) section.classList.remove('embed-picker-open');
     if (wasCollapsed) toggleMapTopControls(false);
   };
   s.addEventListener('change', restore);
@@ -2155,7 +2158,7 @@ window.filterMapByNavArea = function(navArea, opts) {
 
   const chipNavText = document.getElementById('chipNavAreaText');
   if (chipNavText) {
-    if (!currentSelectedNavArea) {
+    if (!isMapEmbed && !currentSelectedNavArea) {
       chipNavText.textContent = 'Global View';
     } else {
       const opt = mapSelect?.options[mapSelect.selectedIndex]?.text;
@@ -3629,6 +3632,8 @@ async function loadWarnings() {
 }
 document.addEventListener('DOMContentLoaded', async ()=>{
   detectDevice();
+  const isMapEmbed = document.documentElement.classList.contains('map-embed');
+  if (isMapEmbed) window.toggleMapTopControls(false);
   smallAreaGeometry = await smallAreaGeometryPromise;
   // Regional page deep link: /?navarea=NA+IV preselects the map region
   // (linked from the prerendered /navarea/<RN> regional pages).
@@ -3647,7 +3652,13 @@ document.addEventListener('DOMContentLoaded', async ()=>{
   // visit; restore the last choice afterwards. Deep links (?navarea=) above
   // still take precedence. Stored 'ALL' = Global View; a missing or unknown
   // value falls back to NA VIII.
-  if (!currentSelectedNavArea) {
+  if (isMapEmbed) {
+    // A bare embed is a global overview; an explicit NAVAREA deep link above wins.
+    if (!currentSelectedNavArea) {
+      const mapSelect = document.getElementById('mapNavAreaSelect');
+      if (mapSelect) mapSelect.value = '';
+    }
+  } else if (!currentSelectedNavArea) {
     try {
       const saved = localStorage.getItem('hw-navarea');
       const mapSelect = document.getElementById('mapNavAreaSelect');
@@ -3664,21 +3675,31 @@ document.addEventListener('DOMContentLoaded', async ()=>{
   const headerNavAreaSelect = document.getElementById('headerNavAreaSelect');
   if (headerNavAreaSelect) headerNavAreaSelect.value = currentSelectedNavArea;
 
-  // Static-page top-nav deep link: /?tab=data or /?tab=info opens that tab
-  // (linked from the prerendered /about, /navarea and warning pages).
-  try {
-    const wantedTab = new URLSearchParams(window.location.search).get('tab');
-    if (wantedTab === 'data' || wantedTab === 'info' || wantedTab === 'sources' || wantedTab === 'appearance') switchTab(wantedTab);
-  } catch (tabLinkErr) { /* ignore malformed query strings */ }
+  // The map embed is intentionally locked to the map tab. Normal public
+  // deep links keep their existing tab behaviour.
+  if (!isMapEmbed) {
+    try {
+      const wantedTab = new URLSearchParams(window.location.search).get('tab');
+      if (wantedTab === 'data' || wantedTab === 'info' || wantedTab === 'sources' || wantedTab === 'appearance') switchTab(wantedTab);
+    } catch (tabLinkErr) { /* ignore malformed query strings */ }
+  }
   const isMap = document.getElementById('tab-map')?.classList.contains('active') ?? true;
   document.body.classList.toggle('tab-map-active', isMap);
   document.documentElement.classList.toggle('tab-map-active', isMap);
 
   initMap();
+  if (isMapEmbed) {
+    // Leaflet can initialise before the first paint completes; remeasure once
+    // the full-viewport embed layout has been applied.
+    requestAnimationFrame(() => {
+      const map = getLeafletMap();
+      if (map) map.invalidateSize({ pan: false });
+    });
+  }
   populateSources();
   attachGearLongPress();
   await loadWarnings();
-  maybeShowNavAreaHint();
+  if (!isMapEmbed) maybeShowNavAreaHint();
 });
 
 // Click outside to dismiss desktop settings popover

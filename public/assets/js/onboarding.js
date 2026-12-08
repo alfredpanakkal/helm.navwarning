@@ -31,6 +31,8 @@
   ];
 
   function init() {
+    if (document.documentElement.classList.contains('map-embed')) return;
+
     var modal = document.getElementById('navareaOnboarding');
     if (!modal) return;
 

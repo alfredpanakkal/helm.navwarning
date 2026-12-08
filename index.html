@@ -6,9 +6,12 @@
 <meta name="theme-color" content="#FAFAF7">
 
 <script>
-/* Pre-paint: apply the saved watch theme (hw-theme) before first paint. */
+/* Pre-paint: apply the embed layout and saved watch theme before first paint. */
 (function () {
   try {
+    if (new URLSearchParams(window.location.search).get('embed') === 'map') {
+      document.documentElement.classList.add('map-embed');
+    }
     var t = localStorage.getItem('hw-theme') || 'system';
     if (t === 'system') t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
     if (t === 'dark' || t === 'night') {
@@ -815,6 +818,7 @@ body.is-mobile-map-device.mobile-map-expanded .mobile-map-restore { display: inl
   body.is-mobile-map-device.tab-map-active .map-container { transition: none !important; }
 }
 </style>
+<link rel="stylesheet" href="/assets/css/map-embed.css">
 
 </head>
 <body class="tab-map-active">

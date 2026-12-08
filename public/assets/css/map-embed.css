@@ -1,0 +1,169 @@
+/*
+ * Minimal public map embed layout.
+ * Activated only by /?embed=map; the normal public portal is unchanged.
+ */
+html.map-embed,
+html.map-embed body {
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  min-height: 0;
+  margin: 0;
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+
+html.map-embed body.tab-map-active {
+  position: fixed !important;
+  inset: 0 !important;
+  display: block !important;
+  flex-direction: initial !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+}
+
+html.map-embed body.tab-map-active .skip-link,
+html.map-embed body.tab-map-active .site-header,
+html.map-embed body.tab-map-active #dataCacheStatus,
+html.map-embed body.tab-map-active #navareaOnboarding,
+html.map-embed body.tab-map-active .site-footer,
+html.map-embed body.tab-map-active .workspace-resizer,
+html.map-embed body.tab-map-active .map-warning-list,
+html.map-embed body.tab-map-active .warning-details-drawer,
+html.map-embed body.tab-map-active .selected-warning-reopen,
+html.map-embed body.tab-map-active #btnMapFocus,
+html.map-embed body.tab-map-active #btnMapFocusRestore,
+html.map-embed body.tab-map-active #btnMobileMapRestore {
+  display: none !important;
+}
+
+html.map-embed body.tab-map-active .main {
+  position: fixed !important;
+  inset: 0 !important;
+  display: block !important;
+  width: 100vw !important;
+  max-width: none !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+
+html.map-embed body.tab-map-active #tab-map {
+  position: absolute !important;
+  inset: 0 !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+
+html.map-embed body.tab-map-active .public-warning-workspace {
+  position: relative !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+
+html.map-embed body.tab-map-active .map-container {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  transition: none !important;
+}
+
+html.map-embed body.tab-map-active #map {
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+}
+
+/* Keep the region picker available from the map's floating REGION control. */
+html.map-embed body.tab-map-active .map-top-section {
+  position: fixed !important;
+  z-index: 1100 !important;
+  top: 12px !important;
+  left: 12px !important;
+  width: min(560px, calc(100vw - 24px)) !important;
+  max-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: max-height 180ms ease, opacity 180ms ease !important;
+}
+
+html.map-embed body.tab-map-active .map-top-section.embed-picker-open {
+  max-height: 100px !important;
+  padding: 8px !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 12px !important;
+  background: var(--surface) !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+html.map-embed body.tab-map-active .map-top-section .page-header > div:first-child,
+html.map-embed body.tab-map-active .map-top-section .actions > .btn {
+  display: none !important;
+}
+
+html.map-embed body.tab-map-active .map-top-section .actions,
+html.map-embed body.tab-map-active .map-top-section .navarea-select-wrapper {
+  display: flex !important;
+  width: 100% !important;
+}
+
+html.map-embed body.tab-map-active .map-top-section .navarea-select {
+  width: 100% !important;
+  min-height: 44px !important;
+}
+
+html.map-embed body.tab-map-active .map-controls-chip,
+html.map-embed body.tab-map-active .map-ctrl-topright {
+  z-index: 1200 !important;
+}
+
+/*
+ * Keep the operational safety notice visible as a compact map overlay.
+ * It is safety information, not portal navigation chrome.
+ */
+html.map-embed body.tab-map-active .solas-banner {
+  position: fixed !important;
+  z-index: 1250 !important;
+  right: 12px !important;
+  bottom: 12px !important;
+  left: 50% !important;
+  width: max-content !important;
+  max-width: calc(100vw - 24px) !important;
+  margin: 0 !important;
+  padding: 6px 10px !important;
+  transform: translateX(-50%);
+  border: 1px solid var(--border) !important;
+  border-left: 2px solid var(--sev-high) !important;
+  border-radius: 999px !important;
+  background: var(--surface) !important;
+  font-size: 11px !important;
+  line-height: 1.35 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.map-embed body.tab-map-active .map-top-section {
+    transition: none !important;
+  }
+}
