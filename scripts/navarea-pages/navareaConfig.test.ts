@@ -241,8 +241,9 @@ describe('Maritime guides', () => {
       expect(article).toContain('id="references"');
       expect(article).toContain('MSC.1/Circ.1310/Rev.2');
       expect(article).toContain('User Manual');
+      expect(article).not.toMatch(/in today.s|delve|tapestry|landscape|cutting-edge|game-changing|seamless|unlock the power|in conclusion/i);
     }
-    expect(guideIndex).toContain('Search maritime guides');
+    expect(guideIndex).toContain('Filter guide titles and summaries');
     expect(guideIndex).toContain('NAVAREA warnings');
     expect(guideIndex).toContain('/guides/how-to-use-helm-warning/');
     expect(guideIndex).toContain('/guides/verifying-navigational-warnings/');
