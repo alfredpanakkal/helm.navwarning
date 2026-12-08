@@ -196,6 +196,25 @@ describe('NAVAREA regional routes and configuration', () => {
   });
 });
 
+describe('Public user manual', () => {
+  it('publishes the current app instructions and safety limits', () => {
+    const manual = readFileSync(new URL('../../public/manual/index.html', import.meta.url), 'utf8');
+    const appHtml = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+    expect(manual).toContain('<link rel="canonical" href="https://navarea.helmology.com/manual/">');
+    for (const section of ['quick-start', 'map-workspace', 'regions', 'layers', 'symbols', 'warning-details', 'data-bank', 'voyage-planner', 'appearance', 'troubleshooting', 'safety']) {
+      expect(manual).toContain('id="' + section + '"');
+    }
+    expect(manual).toContain('local storage');
+    expect(manual).toContain('rhumb-line');
+    expect(manual).toContain('NAVTEX or SafetyNET');
+    expect(manual).toContain('not an official MSI service');
+    expect(manual).toContain('map-layers-alt-base-voyager.png');
+    expect(manual).toContain('modal-warning-details.png');
+    expect(appHtml).toContain('User Manual');
+    expect(appHtml).toContain('href="/manual/#quick-start"');
+  });
+});
+
 describe('Warning detail pages', () => {
   it('derives warning slugs from canonical_id regardless of prefix', () => {
     expect(warningSlug('NAVAREA XI 0451/26')).toBe('0451-26');
