@@ -820,6 +820,22 @@ body.is-mobile-map-device.mobile-map-expanded .mobile-map-restore { display: inl
 
 </head>
 <body class="tab-map-active">
+<script>
+/* Set responsive layout classes before the browser's first body paint. */
+(function () {
+  var width = window.innerWidth;
+  var ua = navigator.userAgent;
+  var isMobileUA = /Android|iPhone|iPad|iPod|Mobile/i.test(ua);
+  var isTabletUA = /iPad|Tablet|Android(?!.*Mobile)/i.test(ua);
+  var isTouchTablet = navigator.maxTouchPoints > 1 && window.matchMedia('(pointer: coarse)').matches;
+  var isMobile = width <= 768 || (isMobileUA && width <= 1024);
+  var isMobileMapDevice = width <= 768 || ((isMobileUA || isTabletUA || isTouchTablet) && width <= 1366);
+  document.body.classList.add(isMobile ? 'is-mobile' : width <= 1024 ? 'is-tablet' : 'is-desktop');
+  document.body.classList.toggle('is-mobile-map-device', isMobileMapDevice);
+  document.documentElement.classList.toggle('is-mobile', isMobile);
+  document.documentElement.classList.toggle('is-mobile-map-device', isMobileMapDevice);
+})();
+</script>
 <a href="#main" class="skip-link">Skip to main content</a>
 
 <header class="site-header">
