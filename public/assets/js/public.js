@@ -1,4 +1,6 @@
 // ═══════════ STATE ═══════════
+// Shared by map filtering and the DOM-ready embed initialisation.
+const isMapEmbed = document.documentElement.classList.contains('map-embed');
 let warnings = [];
 const smallAreaGeometryPromise = import('./small-area-geometry.js').catch(error => {
   console.warn('Small-area geometry helpers unavailable:', error);

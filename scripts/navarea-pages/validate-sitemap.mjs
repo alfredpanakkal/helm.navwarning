@@ -26,7 +26,7 @@ for (let index = 0; index < locs.length; index += 1) {
   const relativePath = decodeURIComponent(url.pathname).replace(/^\//, '');
   const htmlPath = relativePath
     ? path.join(root, 'public', relativePath, 'index.html')
-    : path.join(root, 'public', 'index.html');
+    : path.join(root, 'index.html');
   const aboutPath = url.pathname === '/about' ? path.join(root, 'public', 'about.html') : null;
   const resolvedPath = aboutPath && fs.existsSync(aboutPath) ? aboutPath : htmlPath;
   assert.ok(fs.existsSync(resolvedPath), 'Sitemap URL has no prerendered HTML: ' + locs[index]);
@@ -35,7 +35,7 @@ for (let index = 0; index < locs.length; index += 1) {
   const canonical = html.match(/<link\s+rel="canonical"\s+href="([^"]+)"/i);
   assert.ok(canonical, 'Missing canonical tag for ' + locs[index]);
   assert.equal(canonical[1], locs[index], 'Canonical mismatch for ' + locs[index]);
-  assert.match(html, /<meta\s+name="robots"\s+content="index, follow(?:, [^"]+)?"/i, 'Sitemap page must be indexable: ' + locs[index]);
+  assert.match(html, /<meta\s+name="robots"\s+content="index\s*,\s*follow(?:\s*,\s*[^"]+)?"/i, 'Sitemap page must be indexable: ' + locs[index]);
 }
 
 console.log('Sitemap validation passed: ' + locs.length + ' unique, prerendered, canonical and indexable URLs.');

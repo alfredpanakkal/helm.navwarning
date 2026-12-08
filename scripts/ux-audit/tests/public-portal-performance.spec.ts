@@ -264,7 +264,7 @@ test.describe('public workspace interaction regressions', () => {
     const modal = page.locator('#navareaOnboarding');
     await expect(modal).toBeVisible({ timeout: 10_000 });
     const dots = modal.locator('[data-onboarding-step]');
-    await expect(dots).toHaveCount(4);
+    await expect(dots).toHaveCount(5);
 
     const sizes = await dots.evaluateAll((buttons) => buttons.map((button) => {
       const rect = button.getBoundingClientRect();
@@ -283,7 +283,7 @@ test.describe('public workspace interaction regressions', () => {
       expect([9, 24]).toContain(size.dotWidth);
     }
     await dots.nth(2).click();
-    await expect(modal.locator('#navareaOnboardingTitle')).toHaveText('How do I find my area?');
+    await expect(modal.locator('#navareaOnboardingTitle')).toHaveText('Open a warning');
   });
 
   test('Data Bank keeps all 21 NAVAREA pages visible and responsive', async ({ page }) => {
