@@ -230,6 +230,23 @@ describe('First-visit onboarding', () => {
   });
 });
 
+describe('Maritime guides', () => {
+  it('publishes six distinct articles with canonical URLs and official references', () => {
+    const guideIndex = readFileSync(new URL('../../public/guides/index.html', import.meta.url), 'utf8');
+    expect((guideIndex.match(/data-guide-card/g) || []).length).toBe(6);
+    const slugs = ['how-to-use-helm-warning', 'reading-warning-symbols', 'navigational-warnings-passage-planning', 'warning-coordinates-and-geometry', 'navarea-navtex-coastal-warnings', 'verifying-navigational-warnings'];
+    for (const slug of slugs) {
+      const article = readFileSync(new URL('../../public/guides/' + slug + '/index.html', import.meta.url), 'utf8');
+      expect(article).toContain('rel="canonical"');
+      expect(article).toContain('id="references"');
+      expect(article).toContain('MSC.1/Circ.1310/Rev.2');
+      expect(article).toContain('User Manual');
+    }
+    expect(guideIndex).toContain('Search maritime guides');
+    expect(guideIndex).toContain('NAVAREA warnings');
+  });
+});
+
 describe('Warning detail pages', () => {
   it('derives warning slugs from canonical_id regardless of prefix', () => {
     expect(warningSlug('NAVAREA XI 0451/26')).toBe('0451-26');
