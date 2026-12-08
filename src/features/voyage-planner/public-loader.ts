@@ -9,13 +9,35 @@ const toggleButton = document.getElementById('btnVoyagePlanner');
 
 if (toggleButton) {
   let loadPromise: Promise<void> | null = null;
+  let stylesheetPromise: Promise<void> | null = null;
   let loaded = false;
+
+  function loadStylesheet(): Promise<void> {
+    if (stylesheetPromise) return stylesheetPromise;
+
+    stylesheetPromise = new Promise((resolve, reject) => {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = '/assets/css/voyage-planner.css';
+      link.dataset.voyagePlannerStyles = 'true';
+      link.onload = () => resolve();
+      link.onerror = () => {
+        link.remove();
+        stylesheetPromise = null;
+        reject(new Error('Voyage Planner styles could not be loaded.'));
+      };
+      document.head.appendChild(link);
+    });
+
+    return stylesheetPromise;
+  }
 
   toggleButton.addEventListener('click', () => {
     if (loaded || loadPromise) return;
 
     toggleButton.setAttribute('aria-busy', 'true');
-    loadPromise = import('./public-entry')
+    loadPromise = loadStylesheet()
+      .then(() => import('./public-entry'))
       .then(() => {
         loaded = true;
         toggleButton.removeAttribute('aria-busy');

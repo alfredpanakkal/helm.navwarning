@@ -174,6 +174,33 @@ async function openDataBank(page: Page) {
 
 
 test.describe('public workspace interaction regressions', () => {
+  test('optional stylesheets are requested only by the features that need them', async ({ page }) => {
+    await installPublicApiMock(page, emptyState());
+    const requestedStylesheets: string[] = [];
+    page.on('request', (request) => {
+      if (request.url().includes('/assets/css/voyage-planner.css')
+        || request.url().includes('/assets/css/map-embed.css')) {
+        requestedStylesheets.push(new URL(request.url()).pathname);
+      }
+    });
+
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('link[href="/assets/css/voyage-planner.css"]')).toHaveCount(0);
+    await expect(page.locator('link[href="/assets/css/map-embed.css"]')).toHaveCount(0);
+    expect(requestedStylesheets).toEqual([]);
+
+    await page.locator('#btnVoyagePlanner').click();
+    await expect(page.locator('#voyagePlannerPanel')).toBeVisible();
+    await expect(page.locator('link[data-voyage-planner-styles]')).toHaveCount(1);
+    expect(requestedStylesheets).toEqual(['/assets/css/voyage-planner.css']);
+
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(page.locator('link[href="/assets/css/map-embed.css"]')).toHaveCount(0);
+    await page.goto('/?embed=map', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('link[href="/assets/css/map-embed.css"]')).toHaveCount(1);
+    await expect(page.locator('html')).toHaveClass(/map-embed/);
+  });
+
   test('map embed honours an explicit NAVAREA deep link', async ({ page }) => {
     await installPublicApiMock(page, emptyState());
     await page.goto('/?embed=map&navarea=NA+VIII', { waitUntil: 'domcontentloaded' });
