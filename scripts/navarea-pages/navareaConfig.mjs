@@ -410,7 +410,7 @@ export function buildWarningPageHtml(r, w) {
   const path = canonicalPath(r.id) + '/warning/' + slug;
   const url = SITE_URL + path;
   const idText = String(w.canonical_id);
-  const title = idText + ' | Helm.Warning';
+  const title = idText + ' | HELM.WARNING';
   const descTitle = String(w.title || idText);
   const description = descTitle + ' — NAVAREA ' + r.id + ' navigational warning (' + r.shortLabel + '). Original bulletin text when available, status and validity as held by HELM.WARNING.';
   const jsonLd = '{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[' +
@@ -577,7 +577,7 @@ export function buildWarningShellHtml() {
 // hydration. /sources permanently redirects here (vercel.json).
 export function buildAboutPageHtml() {
   const url = SITE_URL + '/about';
-  const title = 'About Helm.Warning | NAVAREA Source Registry &amp; Maritime Safety Information';
+  const title = 'About HELM.WARNING | NAVAREA Source Registry &amp; Maritime Safety Information';
   const description = 'About HELM.WARNING, how it collects NAVAREA warnings, the source status for all 21 regions, and the limits of this situational-awareness tool.';
   const jsonLd = '{"@context":"schema.org","@type":"BreadcrumbList","itemListElement":[' +
     '{"@type":"ListItem","position":1,"name":"Home","item":"' + SITE_URL + '/"},' +
