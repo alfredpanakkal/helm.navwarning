@@ -781,11 +781,14 @@ window.openNavAreaPicker = function () {
 
   const wasCollapsed = section.classList.contains('collapsed');
   toggleMapTopControls(true);                 // expand so the select is rendered
+  const isMapEmbed = document.documentElement.classList.contains('map-embed');
+  if (isMapEmbed) section.classList.add('embed-picker-open');
 
-  // If it started collapsed, collapse it again once the user picks or leaves
+  // If it started collapsed, collapse it again once the user picks or leaves.
   const restore = () => {
     s.removeEventListener('change', restore);
     s.removeEventListener('blur', restore);
+    if (isMapEmbed) section.classList.remove('embed-picker-open');
     if (wasCollapsed) toggleMapTopControls(false);
   };
   s.addEventListener('change', restore);
