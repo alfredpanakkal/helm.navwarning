@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import {
-  NAVAREA_REGIONS, VALID_IDS, SITE_URL,
+  NAVAREA_REGIONS, VALID_IDS, SITE_URL, PUBLIC_CONTENT_PATHS,
   isValidNavareaId, navareaCode, canonicalPath, navareaMapHref,
   normalizeStoredNavarea, belongsToNavarea, buildPageHtml, buildAboutPageHtml,
   feedStatus, FEED_STATUS,
@@ -351,10 +351,22 @@ describe('Warning detail pages', () => {
     expect(xml).toContain(SITE_URL + '/navarea/IV/warning/0013-26');
   });
 
+  it('includes the manual and all six maritime guides in the sitemap', () => {
+    const xml = buildSitemapXml('2026-12-08', []);
+    expect(PUBLIC_CONTENT_PATHS).toHaveLength(8);
+    for (const path of PUBLIC_CONTENT_PATHS) {
+      expect(xml).toContain('<loc>' + SITE_URL + path + '</loc>');
+    }
+    expect(xml.match(/<loc>/g) || []).toHaveLength(31);
+    const robots = readFileSync(new URL('../../public/robots.txt', import.meta.url), 'utf8');
+    expect(robots).toContain('Sitemap: ' + SITE_URL + '/sitemap.xml');
+    expect(robots).toContain('Allow: /');
+  });
+
   it('includes detail URLs in the sitemap when provided', () => {
     const xml = buildSitemapXml('2026-10-25', ['/navarea/XI/warning/0451-26', '/navarea/IV/warning/1157-21']);
     const locs = (xml.match(/<loc>/g) || []).length;
-    expect(locs).toBe(25); // 23 base routes (home, about, 21 regions) + 2 detail URLs
+    expect(locs).toBe(33); // 31 base routes (home, about, docs and 21 regions) + 2 detail URLs
     expect(xml).toContain(SITE_URL + '/navarea/XI/warning/0451-26');
     expect(xml).toContain(SITE_URL + '/navarea/IV/warning/1157-21');
   });
