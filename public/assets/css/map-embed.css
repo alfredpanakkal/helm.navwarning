@@ -13,10 +13,14 @@ html.map-embed body {
   overscroll-behavior: none;
 }
 
-html.map-embed body {
+html.map-embed body.tab-map-active {
   position: fixed !important;
   inset: 0 !important;
   display: block !important;
+  flex-direction: initial !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
 }
 
 html.map-embed body.tab-map-active .skip-link,
