@@ -142,7 +142,8 @@ const PAGE_CSS = [
   'footer.site{background:var(--surface);border-top:1px solid var(--border);padding:20px;text-align:center;font-size:12.5px;color:var(--text-light);padding-bottom:calc(20px + var(--safe-bottom))}',
   'footer.site p{margin:0 0 6px;color:var(--text-light)}',
   'footer.site p:last-child{margin:0}',
-  'footer.site a{color:var(--text-muted)}'
+  'footer.site a{color:var(--text-muted)}',
+  '@media(max-width:600px){.header-inner{gap:8px;padding:8px 12px}.logo{font-size:14px;gap:6px}.logo-mark{height:18px}.main-nav{gap:2px}.nav-tab{padding:6px 8px;font-size:12px}.nav-tab.stacked{min-width:48px;padding:3px 6px}.page{padding:20px 14px 40px}.source-grid{grid-template-columns:minmax(0,1fr)}.source-card,.source-portal a,.overview{overflow-wrap:anywhere;word-break:normal}}'
 ].join('');
 
 // ── Public top bar (matches the homepage single-nav IA) ─────────────
