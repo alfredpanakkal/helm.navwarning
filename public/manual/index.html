@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10231d">
+  <title>HELM.WARNING User Manual | Map, Data Bank & Voyage Planner</title>
+  <meta name="description" content="How to use HELM.WARNING: choose NAVAREA regions, read map symbols, inspect warning bulletins, use the Data Bank and Voyage Planner, and verify official warnings.">
+  <link rel="canonical" href="https://navarea.helmology.com/manual/">
+  <meta name="robots" content="index, follow">
+  <link rel="stylesheet" href="/assets/css/tokens.css">
+  <style>
+    :root{color-scheme:light dark}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth;scroll-padding-top:84px}
+    body{margin:0;background:var(--bg,#f7f8f5);color:var(--text,#18231d);font:400 15px/1.7 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    a{color:var(--accent,#28724f);text-underline-offset:3px}
+    a:hover{text-decoration-thickness:2px}
+    .manual-header{position:sticky;top:0;z-index:10;background:var(--canvas,#fff);border-bottom:1px solid var(--hairline,#dce3dd)}
+    .manual-header-inner{max-width:1180px;margin:auto;padding:12px 22px;display:flex;align-items:center;justify-content:space-between;gap:18px}
+    .brand{color:var(--text,#18231d);text-decoration:none;font-weight:650;letter-spacing:-.03em}
+    .brand span{color:var(--accent,#28724f)}
+    .header-links{display:flex;align-items:center;gap:18px;font-size:13px}
+    .header-links a{color:var(--ink-secondary,var(--text-muted,#59665e));text-decoration:none}
+    .header-links a:hover{color:var(--text,#18231d)}
+    .hero{background:var(--surface,#edf2ed);border-bottom:1px solid var(--hairline,#dce3dd)}
+    .hero-inner{max-width:1180px;margin:auto;padding:48px 22px 40px}
+    .eyebrow{margin:0 0 8px;color:var(--accent,#28724f);font-size:11px;font-weight:700;letter-spacing:.13em;text-transform:uppercase}
+    h1{max-width:780px;margin:0;font-size:clamp(32px,5vw,48px);line-height:1.08;letter-spacing:-.045em;font-weight:650}
+    .hero p:last-child{max-width:720px;margin:16px 0 0;color:var(--ink-secondary,#536157);font-size:16px}
+    .layout{max-width:1180px;margin:auto;padding:28px 22px 64px;display:grid;grid-template-columns:250px minmax(0,1fr);gap:38px;align-items:start}
+    .sidebar{position:sticky;top:82px;max-height:calc(100dvh - 100px);overflow:auto;padding:16px 14px;border:1px solid var(--hairline,#dce3dd);border-radius:12px;background:var(--canvas,#fff)}
+    .sidebar h2{margin:0 0 12px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-secondary,#536157)}
+    .search{width:100%;padding:9px 10px;border:1px solid var(--border-input,#cbd5ce);border-radius:7px;background:var(--bg,#f7f8f5);color:var(--text,#18231d);font:inherit;font-size:13px}
+    .toc{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:3px}
+    .toc a{display:block;padding:7px 9px;border-radius:6px;color:var(--ink-secondary,#536157);font-size:13px;text-decoration:none}
+    .toc a:hover,.toc a:focus-visible{background:var(--surface,#edf2ed);color:var(--text,#18231d);outline:none}
+    .search-status{min-height:18px;margin:8px 0 0;color:var(--ink-secondary,#536157);font-size:11px}
+    main{min-width:0}
+    .intro-note{margin:0 0 22px;padding:14px 16px;border-left:3px solid var(--accent,#28724f);background:var(--surface,#edf2ed);border-radius:0 8px 8px 0;color:var(--ink-secondary,#536157);font-size:13px}
+    .manual-section{padding:24px 0;border-bottom:1px solid var(--hairline,#dce3dd);scroll-margin-top:84px}
+    .manual-section:first-of-type{padding-top:4px}
+    .manual-section h2{margin:0 0 12px;font-size:24px;line-height:1.2;letter-spacing:-.025em;font-weight:620}
+    .manual-section h3{margin:22px 0 8px;font-size:16px;line-height:1.35;font-weight:620}
+    .manual-section p{margin:8px 0;color:var(--ink-secondary,#536157)}
+    .manual-section ul,.manual-section ol{padding-left:22px;color:var(--ink-secondary,#536157)}
+    .manual-section li{margin:6px 0}
+    .steps{counter-reset:step;list-style:none;padding:0!important;display:grid;gap:10px}
+    .steps li{counter-increment:step;display:grid;grid-template-columns:28px 1fr;gap:10px;margin:0}
+    .steps li:before{content:counter(step);display:grid;place-items:center;width:26px;height:26px;border:1px solid var(--border-input,#cbd5ce);border-radius:50%;font-size:12px;font-weight:650;color:var(--accent,#28724f)}
+    .manual-image{margin:18px 0;padding:10px;border:1px solid var(--hairline,#dce3dd);border-radius:10px;background:var(--canvas,#fff)}
+    .manual-image img{display:block;width:100%;height:auto;border-radius:6px}
+    .manual-image figcaption{padding:8px 3px 1px;color:var(--ink-secondary,#536157);font-size:12px}
+    .table-wrap{overflow-x:auto;margin:14px 0}
+    table{width:100%;border-collapse:collapse;font-size:13px}
+    th,td{padding:9px 10px;border-bottom:1px solid var(--hairline,#dce3dd);text-align:left;vertical-align:top}
+    th{font-weight:650;color:var(--text,#18231d);background:var(--surface,#edf2ed)}
+    td{color:var(--ink-secondary,#536157)}
+    .tag{display:inline-block;padding:2px 7px;border:1px solid var(--border-input,#cbd5ce);border-radius:5px;font-size:11px;font-weight:650;color:var(--text,#18231d);white-space:nowrap}
+    .caution{margin:14px 0;padding:13px 15px;border:1px solid var(--border-input,#cbd5ce);border-left:3px solid #a66b22;border-radius:7px;background:var(--surface,#edf2ed);color:var(--ink-secondary,#536157);font-size:13px}
+    .related{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:14px;font-size:13px}
+    .manual-footer{max-width:1180px;margin:auto;padding:22px;border-top:1px solid var(--hairline,#dce3dd);color:var(--ink-secondary,#536157);font-size:12px}
+    [hidden]{display:none!important}
+    @media(max-width:850px){.layout{grid-template-columns:1fr;gap:20px}.sidebar{position:static;max-height:none}.toc{grid-template-columns:repeat(2,minmax(0,1fr))}.hero-inner{padding-top:34px}.manual-section{padding:20px 0}}
+    @media(max-width:520px){.manual-header-inner{padding:10px 15px}.header-links{gap:12px}.header-links a:first-child{display:none}.hero-inner{padding:30px 16px}.layout{padding:20px 16px 44px}.toc{grid-template-columns:1fr 1fr}.manual-section h2{font-size:21px}}
+  </style>
+  <script src="/assets/js/theme-boot.js"></script>
+</head>
+<body>
+<header class="manual-header">
+  <div class="manual-header-inner">
+    <a class="brand" href="/" aria-label="HELM.WARNING home">HELM<span>.</span>WARNING</a>
+    <nav class="header-links" aria-label="Main navigation">
+      <a href="/">Open map</a>
+      <a href="/about#source-registry">Sources</a>
+      <a href="/manual/" aria-current="page">User Manual</a>
+    </nav>
+  </div>
+</header>
+<section class="hero">
+  <div class="hero-inner">
+    <p class="eyebrow">HELM.WARNING · User Manual</p>
+    <h1>How to use the warning map and register</h1>
+    <p>Instructions for reviewing NAVAREA warnings, reading map information and using the Voyage Planner. This manual describes the current public app.</p>
+  </div>
+</section>
+<div class="layout">
+  <aside class="sidebar" aria-label="Manual contents">
+    <h2>On this page</h2>
+    <label class="sr-only" for="manualSearch">Search manual sections</label>
+    <input class="search" id="manualSearch" type="search" placeholder="Find a topic…" autocomplete="off">
+    <p class="search-status" id="manualSearchStatus" role="status" aria-live="polite"></p>
+    <nav aria-label="Manual sections">
+      <ul class="toc" id="manualToc">
+        <li><a href="#quick-start">Quick start</a></li>
+        <li><a href="#map-workspace">Map workspace</a></li>
+        <li><a href="#regions">Select a NAVAREA</a></li>
+        <li><a href="#layers">Map layers</a></li>
+        <li><a href="#symbols">Symbols and geometry</a></li>
+        <li><a href="#warning-details">Warning details</a></li>
+        <li><a href="#data-bank">Data Bank</a></li>
+        <li><a href="#voyage-planner">Voyage Planner</a></li>
+        <li><a href="#appearance">Appearance</a></li>
+        <li><a href="#troubleshooting">Troubleshooting</a></li>
+        <li><a href="#safety">Safety and verification</a></li>
+      </ul>
+    </nav>
+  </aside>
+  <main id="manualContent">
+    <p class="intro-note">HELM.WARNING is a supplementary review tool. It is not an official Maritime Safety Information service, an ECDIS or a GMDSS receiver. Verify warnings through the official channels and procedures used on your vessel.</p>
+
+    <section class="manual-section" id="quick-start" data-manual-section>
+      <h2>Quick start</h2>
+      <ol class="steps">
+        <li><div><strong>Open the map.</strong> The global view shows warnings held in the public dataset. The region chip at the top left of the map opens the NAVAREA selector.</div></li>
+        <li><div><strong>Choose a region or stay global.</strong> Select a NAVAREA to focus the map on that region. Use the Data Bank if you want to search or filter warning records.</div></li>
+        <li><div><strong>Open a warning.</strong> Select a map marker or a warning in the list to inspect its ID, area, coordinates and bulletin text.</div></li>
+        <li><div><strong>Check the source.</strong> Compare the warning with the original bulletin and the latest official broadcast from the responsible coordinator.</div></li>
+      </ol>
+      <div class="related"><a href="/">Open HELM.WARNING</a><a href="/about#source-registry">View source registry</a></div>
+    </section>
+
+    <section class="manual-section" id="map-workspace" data-manual-section>
+      <h2>Map workspace</h2>
+      <p>The map plots warning locations and available warning areas. Use the mouse, trackpad or touch gestures to pan and zoom. Select a marker or plotted area to inspect its warning.</p>
+      <h3>Map controls</h3>
+      <ul>
+        <li><strong>Region selector:</strong> choose one of the 21 NAVAREA regions or return to Global View.</li>
+        <li><strong>Fit all warnings:</strong> returns the map to a view that includes the warnings currently loaded.</li>
+        <li><strong>Focus mode:</strong> expands the map workspace. Press <span class="tag">F</span> while the map is active to toggle it; press <span class="tag">Esc</span> to leave.</li>
+        <li><strong>Layers and chart settings:</strong> opens the basemap and overlay controls.</li>
+        <li><strong>Coordinate picker:</strong> turn it on, select a point on the map and copy the displayed coordinates.</li>
+        <li><strong>Area interrogation:</strong> turn it on and select a point on the chart to inspect nearby warnings.</li>
+      </ul>
+      <figure class="manual-image">
+        <img src="https://raw.githubusercontent.com/alfredpanakkal/helm.navwarning/main/docs/ux-audit/screenshots/map-layers-alt-base-voyager.png" alt="HELM.WARNING map with the map layers and basemap settings open" loading="lazy">
+        <figcaption>Map settings in the public app. The available controls can vary with screen size.</figcaption>
+      </figure>
+    </section>
+
+    <section class="manual-section" id="regions" data-manual-section>
+      <h2>Select a NAVAREA</h2>
+      <p>Use the region chip on the map to select a NAVAREA. The map moves to that region and filters the displayed warnings. Select Global View to return to the worldwide view.</p>
+      <p>The Data Bank also has a 21-region directory. Open a region there to view its regional warning list, coverage and coordinating authority. The <a href="/about#source-registry">Sources &amp; Coverage registry</a> explains how HELM.WARNING receives data from each region.</p>
+      <div class="caution">A region's feed status describes the collection method, not the safety of its waters. A region with no warnings listed may have no current entries, delayed data or incomplete coverage. Check the coordinator's current broadcasts.</div>
+    </section>
+
+    <section class="manual-section" id="layers" data-manual-section>
+      <h2>Map layers</h2>
+      <h3>Basemaps</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Basemap</th><th>Use</th></tr></thead>
+        <tbody>
+          <tr><td>OpenStreetMap</td><td>General reference map.</td></tr>
+          <tr><td>CARTO Voyager</td><td>Light basemap with a different visual hierarchy.</td></tr>
+          <tr><td>CARTO Dark Matter</td><td>Dark basemap for low-light viewing.</td></tr>
+        </tbody>
+      </table></div>
+      <p>With the basemap set to <strong>Auto</strong>, the app chooses a map style based on the active appearance theme. Selecting a basemap manually overrides that automatic choice.</p>
+      <h3>Maritime overlays</h3>
+      <ul>
+        <li><strong>Hazard Points:</strong> warning locations shown as point markers.</li>
+        <li><strong>Danger Areas &amp; Polygons:</strong> warning areas drawn as filled or outlined shapes.</li>
+        <li><strong>Safety Zones &amp; Circles:</strong> circular areas around a stated position.</li>
+        <li><strong>Corridors &amp; Cables:</strong> linear routes and corridor-like warning geometry.</li>
+        <li><strong>OpenSeaMap Seamarks:</strong> a seamark overlay.</li>
+        <li><strong>Ocean Soundings:</strong> ocean reference labels and depth information from the Esri ocean layer.</li>
+        <li><strong>NAVAREA Boundaries:</strong> regional boundary lines.</li>
+      </ul>
+      <p>Use the master overlay switch to turn maritime overlays on or off together. Individual switches let you show only the information needed for the current review. Your map preferences are saved in this browser.</p>
+    </section>
+
+    <section class="manual-section" id="symbols" data-manual-section>
+      <h2>Warning symbols and geometry</h2>
+      <p>The marker symbol indicates the warning's main hazard category. The marker's severity colour is a separate cue. The symbol set is a compact app-specific display, not a reproduction of official IHO S-52 or ENC symbology.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Marker category</th><th>Typical warning content</th></tr></thead>
+        <tbody>
+          <tr><td>General hazard</td><td>General navigational hazards, weather, ice and marine operations.</td></tr>
+          <tr><td>Military operations</td><td>Firing exercises, military activity and unexploded ordnance.</td></tr>
+          <tr><td>Drifting hazard</td><td>Derelict vessels, adrift containers and other floating hazards.</td></tr>
+          <tr><td>Aid to Navigation</td><td>Lights, buoys and other aids reported damaged, unlit or off station.</td></tr>
+          <tr><td>Offshore / subsea</td><td>Offshore structures, drilling and subsea survey work.</td></tr>
+          <tr><td>Submarine cable</td><td>Cable routes, installation, repair and maintenance.</td></tr>
+          <tr><td>Wreck / obstruction</td><td>Wrecks and submerged obstructions.</td></tr>
+        </tbody>
+      </table></div>
+      <h3>Severity colour</h3>
+      <ul>
+        <li><strong>Critical:</strong> red.</li>
+        <li><strong>High:</strong> amber / brown.</li>
+        <li><strong>Moderate:</strong> green.</li>
+      </ul>
+      <p>Geometry shows the position or area described by the warning. Depending on the source text and available coordinates, a warning may be shown as a point, circle, polygon, line, corridor or sector shape. Small areas may use a locator at lower zoom levels so they remain visible.</p>
+      <div class="caution">A plotted shape is an interpretation of the warning data. It may not capture every restriction, dimension or condition in the original bulletin. Read the complete warning before using the geometry.</div>
+    </section>
+
+    <section class="manual-section" id="warning-details" data-manual-section>
+      <h2>Warning details</h2>
+      <p>Select a map marker or warning entry to open its details. Review the warning number, NAVAREA, title, issue information, coordinates, status and original bulletin text when available.</p>
+      <figure class="manual-image">
+        <img src="https://raw.githubusercontent.com/alfredpanakkal/helm.navwarning/main/docs/ux-audit/screenshots/modal-warning-details.png" alt="HELM.WARNING warning details panel showing the warning record and bulletin information" loading="lazy">
+        <figcaption>Warning details view from the public app.</figcaption>
+      </figure>
+      <p>If the bulletin area says that the text has not yet been retrieved, the record is incomplete. Full-text search may not include that warning until its text is available. Use the regional page or official coordinator source to locate the original notice.</p>
+      <p>Some warnings have text and coordinates but no plotted geometry. They can still be useful in the regional list or Data Bank. Do not treat the absence of a marker as proof that a warning does not apply.</p>
+    </section>
+
+    <section class="manual-section" id="data-bank" data-manual-section>
+      <h2>Data Bank</h2>
+      <p>The Data Bank is the searchable register of warning records held by HELM.WARNING. It includes a regional directory and a global warning list.</p>
+      <h3>Search and filter</h3>
+      <ol>
+        <li>Open <strong>Data</strong> in the main navigation.</li>
+        <li>Enter a warning number, place name or word from the bulletin in the search field.</li>
+        <li>Open <strong>Filters</strong> to filter by NAVAREA, severity or category.</li>
+        <li>Use <strong>Reset</strong> to clear the selected filters.</li>
+        <li>Select a record to inspect its details and bulletin text.</li>
+      </ol>
+      <p>The table shows the warning ID, area, title, severity, issue date, coordinates and status. On smaller screens, records may use a card layout instead of the table.</p>
+      <p>Use the regional directory when you want to review one NAVAREA at a time. Use Sources &amp; Coverage when you need to understand the collection method or open the official source portal.</p>
+    </section>
+
+    <section class="manual-section" id="voyage-planner" data-manual-section>
+      <h2>Voyage Planner</h2>
+      <p>Open the Voyage Planner from the map toolbar. It is a local route workspace for plotting waypoints, calculating route legs and comparing the route with the public warning dataset.</p>
+      <h3>Create and edit a route</h3>
+      <ol>
+        <li>Open Voyage Planner and choose <strong>Create route</strong>.</li>
+        <li>Choose <strong>Add more waypoints</strong>, then click or tap the chart to place each waypoint. You can also add a waypoint by entering its name, latitude and longitude.</li>
+        <li>Select a waypoint to edit its name or coordinates. Use the coordinate-format selector to switch between degrees and decimal minutes and decimal degrees.</li>
+        <li>Set the route name, default speed and warning search distance. The warning search distance can be set from 1 to 100 NM; the default is 10 NM.</li>
+        <li>Choose <strong>Finish</strong>, review the route, then select <strong>Save completed route</strong>.</li>
+      </ol>
+      <p>Saved routes can be edited, duplicated, renamed or deleted. The planner supports up to 200 waypoints in a route. It calculates rhumb-line leg distance, true course and estimated time when a departure time and valid speed are available.</p>
+      <h3>Warning assessment</h3>
+      <p>For a saved route, the planner can compare route geometry with the public Tier A warning snapshot. Results are grouped as Intersects, Within range or Not assessed. Select a result to highlight its available geometry on the map.</p>
+      <div class="caution">The assessment is not a route clearance. It depends on the warnings and geometry in the loaded snapshot. A cached snapshot may be out of date. Validity dates are compared with the current date, not the estimated time of arrival at each warning. The planner does not replace official warning checks, approved charts, ECDIS or the Master's assessment.</div>
+      <h3>Import, export and print</h3>
+      <ul>
+        <li><strong>Import:</strong> GPX, GeoJSON or JSON route files. Imported files are limited to 1 MB and 200 waypoints.</li>
+        <li><strong>Export:</strong> GPX, GeoJSON or CSV.</li>
+        <li><strong>Print / PDF:</strong> opens a route report in a new browser tab. Use the browser's print dialog to print or save it as PDF.</li>
+      </ul>
+      <p>Route files are processed locally in the browser. Saved routes are stored in this browser's local storage; they are not uploaded to a HELM.WARNING account or synced to another device. Export a copy if you need to move a route or keep a separate backup.</p>
+    </section>
+
+    <section class="manual-section" id="appearance" data-manual-section>
+      <h2>Appearance</h2>
+      <p>Open <strong>More → Appearance</strong> to choose a theme:</p>
+      <ul>
+        <li><strong>System:</strong> follows the device's light or dark preference.</li>
+        <li><strong>Chart Paper:</strong> light display.</li>
+        <li><strong>Bridge:</strong> dark display.</li>
+        <li><strong>Red Watch:</strong> dim red-toned display for reduced-light viewing.</li>
+      </ul>
+      <p>The theme choice is saved on the device. Severity colours keep the same meaning across themes. Red Watch has not been tested or certified for bridge displays; adjust screen brightness and follow your vessel's night-vision procedures.</p>
+      <p>The map basemap can follow the theme automatically, or you can choose a different basemap from the map settings.</p>
+    </section>
+
+    <section class="manual-section" id="troubleshooting" data-manual-section>
+      <h2>Troubleshooting</h2>
+      <h3>The map is blank or tiles do not load</h3>
+      <ul>
+        <li>Check the internet connection. Map tiles are loaded from external map services.</li>
+        <li>Try another basemap in Layers &amp; Chart Type.</li>
+        <li>Turn optional overlays off and reload the map.</li>
+        <li>If one tile provider is unavailable, its tiles may remain blank while other app data still loads.</li>
+      </ul>
+      <h3>A warning is missing from the map</h3>
+      <ul>
+        <li>Search for its warning number or subject in the Data Bank.</li>
+        <li>Open the regional page and check the warning list.</li>
+        <li>Some warnings do not have usable coordinates or supported geometry, so they may appear in the list without a map shape.</li>
+        <li>Compare the result with the original bulletin and the current official broadcast.</li>
+      </ul>
+      <h3>The data appears old</h3>
+      <p>Check the update time and the source status for the region. Automated feed schedules vary. Restricted sources may be stale, and manually reviewed regions may be updated later than automated regions. A cached warning snapshot is marked as cached; its current status has not been confirmed.</p>
+      <h3>Voyage Planner cannot save a route</h3>
+      <p>The planner needs browser local storage. Check browser privacy settings or storage restrictions. If saved data is corrupt or uses an unsupported version, the planner preserves the original data and disables editing rather than overwriting it.</p>
+      <h3>I lose connectivity at sea</h3>
+      <p>The app may have a saved warning snapshot, but map tiles and current data need connectivity. Do not rely on a cached copy for current warning status. Obtain the official warnings and publications required for the voyage before entering an area with limited connectivity.</p>
+    </section>
+
+    <section class="manual-section" id="safety" data-manual-section>
+      <h2>Safety and warning verification</h2>
+      <p>For each warning relevant to the vessel:</p>
+      <ol>
+        <li>Check the warning number, NAVAREA and issuing coordinator.</li>
+        <li>Read the complete original bulletin, including all positions, times, limits and instructions.</li>
+        <li>Check issue, validity and cancellation or replacement information against the latest official publication.</li>
+        <li>Confirm the warning using the official GMDSS broadcasts and procedures applicable to the vessel, including NAVTEX or SafetyNET where applicable.</li>
+        <li>Plot and assess the warning using approved charts, publications and onboard systems. Apply the Master's standing orders and judgment.</li>
+      </ol>
+      <div class="caution"><strong>Important:</strong> HELM.WARNING is a supplementary situational-awareness tool. It is not an official MSI service, GMDSS receiver, ECDIS or navigational publication. Data may be delayed, incomplete or incorrectly plotted. Official information and the Master's judgment take priority. Responsibility for safe navigation remains with the Master.</div>
+      <div class="related"><a href="/about">About and safety notice</a><a href="/about#source-registry">NAVAREA source registry</a><a href="/">Open the live map</a></div>
+    </section>
+  </main>
+</div>
+<footer class="manual-footer">
+  HELM.WARNING User Manual · For situational awareness only · <a href="/">Open the map</a> · <a href="/about#source-registry">Sources &amp; Coverage</a>
+</footer>
+<script>
+(function () {
+  var input = document.getElementById('manualSearch');
+  var status = document.getElementById('manualSearchStatus');
+  var sections = Array.prototype.slice.call(document.querySelectorAll('[data-manual-section]'));
+  var links = Array.prototype.slice.call(document.querySelectorAll('#manualToc a'));
+  if (!input || !status) return;
+  input.addEventListener('input', function () {
+    var query = input.value.trim().toLowerCase();
+    var visible = 0;
+    sections.forEach(function (section) {
+      var match = !query || section.textContent.toLowerCase().includes(query);
+      section.hidden = !match;
+      if (match) visible += 1;
+    });
+    links.forEach(function (link) {
+      var section = document.getElementById(link.getAttribute('href').slice(1));
+      link.parentElement.hidden = !section || section.hidden;
+    });
+    status.textContent = query ? visible + ' section' + (visible === 1 ? '' : 's') + ' found' : '';
+  });
+})();
+</script>
+</body>
+</html>
