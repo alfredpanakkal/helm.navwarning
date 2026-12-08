@@ -809,11 +809,23 @@ function sitemapDate(value, fallback) {
   return Number.isNaN(date.getTime()) ? fallback : date.toISOString().slice(0, 10);
 }
 
+export const PUBLIC_CONTENT_PATHS = [
+  '/manual/',
+  '/guides/',
+  '/guides/how-to-use-helm-warning/',
+  '/guides/reading-warning-symbols/',
+  '/guides/navigational-warnings-passage-planning/',
+  '/guides/warning-coordinates-and-geometry/',
+  '/guides/navarea-navtex-coastal-warnings/',
+  '/guides/verifying-navigational-warnings/'
+];
+
 export function buildSitemapXml(todayIso, detailEntries) {
   const fallbackDate = sitemapDate(todayIso, new Date().toISOString().slice(0, 10));
   const entries = [
     { loc: SITE_URL + '/', lastmod: fallbackDate },
-    { loc: SITE_URL + '/about', lastmod: fallbackDate }
+    { loc: SITE_URL + '/about', lastmod: fallbackDate },
+    ...PUBLIC_CONTENT_PATHS.map(function (path) { return { loc: SITE_URL + path, lastmod: fallbackDate }; })
   ];
   for (const region of NAVAREA_REGIONS) {
     entries.push({ loc: SITE_URL + canonicalPath(region.id), lastmod: fallbackDate });
