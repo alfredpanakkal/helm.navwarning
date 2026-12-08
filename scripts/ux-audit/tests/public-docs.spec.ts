@@ -13,6 +13,7 @@ test.describe('public documentation', () => {
     await page.goto('/manual/', { waitUntil: 'domcontentloaded' });
     await expect(page).toHaveTitle(documentationPages[0].title);
     await expect(page.locator('#voyage-planner')).toBeAttached();
+    await expect(page.locator('#voyage-planner')).toContainText('does not use warning validity dates');
     await expect(page.locator('#safety')).toBeAttached();
     await expect(page.locator('.manual-image img')).toHaveCount(3);
 
