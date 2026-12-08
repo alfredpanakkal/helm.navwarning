@@ -51,14 +51,22 @@ describe('NAVAREA regional routes and configuration', () => {
       expect(r.waters.length).toBeGreaterThan(0);
       expect(r.authority.length).toBeGreaterThan(0);
       expect(['automated', 'restricted', 'manual']).toContain(r.ingest);
-      if (r.ingest === 'automated') {
-        expect(typeof r.sourceUrl).toBe('string');
-        expect(r.sourceUrl.indexOf('https://')).toBe(0);
-        expect(r.sourceLabel.length).toBeGreaterThan(0);
-      } else if (r.ingest === 'manual') {
-        expect(r.sourceUrl).toBeUndefined();
-      }
+      expect(typeof r.sourceUrl).toBe('string');
+      expect(r.sourceUrl.indexOf('https://')).toBe(0);
+      expect(r.sourceLabel.length).toBeGreaterThan(0);
     }
+  });
+
+  it('publishes an official coordinator link for every NAVAREA region', () => {
+    expect(NAVAREA_REGIONS.filter((r) => r.sourceUrl).length).toBe(21);
+    const sourceHtml = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+    for (const region of NAVAREA_REGIONS) {
+      expect(sourceHtml).toContain('href="/navarea/' + region.id + '"');
+      expect(sourceHtml).toContain('href="' + region.sourceUrl + '"');
+      expect(sourceHtml).toContain(region.sourceLabel);
+    }
+    expect(sourceHtml).toContain('https://iho.int/en/navigation-warnings-on-the-web');
+    expect(sourceHtml).toContain('original bulletin text when available');
   });
 
   it('classifies ingestion reliability per region', () => {
