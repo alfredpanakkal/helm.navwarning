@@ -181,6 +181,28 @@ test.describe('public workspace interaction regressions', () => {
     delayMs: 0,
   });
 
+  test('Voyage Planner code loads only after the first open and opens on that click', async ({ page }) => {
+    const plannerRequests: string[] = [];
+    page.on('request', (request) => {
+      if (request.url().includes('/src/features/voyage-planner/public-entry.ts')) {
+        plannerRequests.push(request.url());
+      }
+    });
+
+    await installPublicApiMock(page, emptyState());
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+
+    await expect(page.locator('#btnVoyagePlanner')).toBeVisible();
+    expect(plannerRequests).toHaveLength(0);
+
+    await page.locator('#btnVoyagePlanner').click();
+    await expect(page.locator('#voyagePlannerPanel')).toBeVisible();
+    expect(plannerRequests).toHaveLength(1);
+
+    await page.locator('#btnVoyagePlanner').click();
+    expect(plannerRequests).toHaveLength(1);
+  });
+
   test('onboarding step controls have 44px hit targets while visible dots stay compact', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 844 });
     await installPublicApiMock(page, emptyState(), { showOnboarding: true });
