@@ -240,7 +240,7 @@ export function buildPageHtml(r) {
     '    <h2>In-force warnings</h2>',
     '    <p id="dataStatus" class="lead-note" role="status">Loading saved warning snapshot&hellip;</p>',
     '    <div id="warningList" aria-live="polite"></div>',
-    '    <p id="emptyState" class="empty" hidden>No in-force warnings for NAVAREA ' + r.id + ' are currently held in the Helm.Warning database. The region may genuinely have no active broadcasts, or the daily ingestion pipeline may not have run recently &mdash; always verify with the official coordinator broadcasts described below.</p>',
+    '    <p id="emptyState" class="empty" hidden>No in-force warnings for NAVAREA ' + r.id + ' are currently held in the HELM.WARNING database. The source may have no current warnings, or the latest data may not have reached this site. An empty list does not mean the waters are clear; check the official coordinator broadcasts.</p>',
     '    <p id="errorState" class="error" hidden role="alert">The live warning list for NAVAREA ' + r.id + ' could not be loaded right now. The regional information on this page is still valid &mdash; retry later, use the live map, or check the official coordinator broadcasts.</p>',
     '    <button id="loadMore" type="button" hidden>Load more warnings</button>',
     '    <noscript><p class="muted">Enable JavaScript to load the live warning list for this region.</p></noscript>',
@@ -578,7 +578,7 @@ export function buildWarningShellHtml() {
 export function buildAboutPageHtml() {
   const url = SITE_URL + '/about';
   const title = 'About Helm.Warning | NAVAREA Source Registry &amp; Maritime Safety Information';
-  const description = 'What Helm.Warning is, where its NAVAREA warning data comes from, the 21-region source registry with official WWNWS area coordinators, and the safety disclaimer: for situational awareness only - not a substitute for official Maritime Safety Information (MSI).';
+  const description = 'About HELM.WARNING, how it collects NAVAREA warnings, the source status for all 21 regions, and the limits of this situational-awareness tool.';
   const jsonLd = '{"@context":"schema.org","@type":"BreadcrumbList","itemListElement":[' +
     '{"@type":"ListItem","position":1,"name":"Home","item":"' + SITE_URL + '/"},' +
     '{"@type":"ListItem","position":2,"name":"About","item":"' + url + '"}]}';
@@ -718,7 +718,7 @@ export function buildAboutPageHtml() {
     '',
     '  <section>',
     '    <h2>What is Helm.Warning?</h2>',
-    '    <p>Helm.Warning is a free interactive map that displays live NAVAREA navigational warnings to support maritime situational awareness and passage planning. Active warnings are plotted on nautical charts with danger areas, safety zones, and hazard points &mdash; no login or account required.</p>',
+    '    <p>HELM.WARNING brings navigational warnings from public maritime sources into one map and searchable register. It helps bridge teams review warnings across the 21 NAVAREA regions. No account is required.</p>',
     '    <a class="cta-btn" href="#source-registry" aria-label="Explore all 21 NAVAREA areas and their live warnings">',
     '      Explore the 21 NAVAREA areas &amp; warnings',
     '      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M12 5l7 7-7 7"/></svg>',
@@ -769,7 +769,7 @@ export function buildAboutPageHtml() {
     '',
     '  <section aria-labelledby="theme-heading">',
     '    <h2 id="theme-heading">Display &amp; Watch Themes</h2>',
-    '    <p>Helm.Warning follows the watch. Pick the theme that suits your station and time of day &mdash; your choice is saved on this device and applies across the site, including the live map.</p>',
+    '    <p>Choose a display theme for this device. Your choice is saved and used across the site, including the live map.</p>',
     '    <div class="theme-picker" role="group" aria-label="Choose theme">',
     '      <button type="button" class="theme-option" data-theme-set="light" aria-pressed="true">',
     '        <span class="theme-option-name">Chart paper</span>',
