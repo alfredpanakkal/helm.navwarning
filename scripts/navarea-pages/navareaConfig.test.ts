@@ -246,6 +246,7 @@ describe('First-visit onboarding', () => {
 describe('Maritime guides', () => {
   it('publishes six distinct articles with canonical URLs and official references', () => {
     const guideIndex = readFileSync(new URL('../../public/guides/index.html', import.meta.url), 'utf8');
+    const appHtml = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
     expect((guideIndex.match(/class="guide-card" data-guide-card/g) || []).length).toBe(6);
     const slugs = ['how-to-use-helm-warning', 'reading-warning-symbols', 'navigational-warnings-passage-planning', 'warning-coordinates-and-geometry', 'navarea-navtex-coastal-warnings', 'verifying-navigational-warnings'];
     for (const slug of slugs) {
@@ -254,6 +255,9 @@ describe('Maritime guides', () => {
       expect(article).toContain('id="references"');
       expect(article).toContain('MSC.1/Circ.1310/Rev.2');
       expect(article).toContain('User Manual');
+      expect(article).toContain('"@type":"Article"');
+      expect(article).toContain('og:type" content="article');
+      expect(article).toContain('datePublished');
       expect(article).not.toMatch(/in today.s|delve|tapestry|landscape|cutting-edge|game-changing|seamless|unlock the power|in conclusion/i);
     }
     expect(guideIndex).toContain('Filter guide titles and summaries');
