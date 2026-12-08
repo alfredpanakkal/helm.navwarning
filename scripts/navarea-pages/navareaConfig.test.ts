@@ -256,6 +256,9 @@ describe('Maritime guides', () => {
     for (const slug of slugs) {
       const article = readFileSync(new URL('../../public/guides/' + slug + '/index.html', import.meta.url), 'utf8');
       expect(article).toContain('rel="canonical"');
+      const canonical = article.match(/<link rel="canonical" href="([^"]+)">/);
+      expect(canonical?.[1]).toBeDefined();
+      expect(canonical?.[1].endsWith('/')).toBe(false);
       expect(article).toContain('id="references"');
       expect(article).toContain('MSC.1/Circ.1310/Rev.2');
       expect(article).toContain('User Manual');
@@ -374,9 +377,13 @@ describe('Warning detail pages', () => {
   it('includes the manual and all six maritime guides in the sitemap', () => {
     const xml = buildSitemapXml('2026-12-08', []);
     expect(PUBLIC_CONTENT_PATHS).toHaveLength(8);
+    expect(PUBLIC_CONTENT_PATHS.every((path) => !path.endsWith('/'))).toBe(true);
     for (const path of PUBLIC_CONTENT_PATHS) {
       expect(xml).toContain('<loc>' + SITE_URL + path + '</loc>');
     }
+    const vercel = JSON.parse(readFileSync(new URL('../../vercel.json', import.meta.url), 'utf8'));
+    expect(vercel.cleanUrls).toBe(true);
+    expect(vercel.trailingSlash).toBe(false);
     expect(xml.match(/<loc>/g) || []).toHaveLength(31);
     const robots = readFileSync(new URL('../../public/robots.txt', import.meta.url), 'utf8');
     expect(robots).toContain('Sitemap: ' + SITE_URL + '/sitemap.xml');
