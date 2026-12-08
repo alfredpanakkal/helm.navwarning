@@ -266,6 +266,12 @@ describe('Maritime guides', () => {
     expect(guideIndex).toContain('"@type":"CollectionPage"');
     expect(guideIndex).toContain('/guides/how-to-use-helm-warning/');
     expect(guideIndex).toContain('/guides/verifying-navigational-warnings/');
+    for (const slug of ['reading-warning-symbols', 'warning-coordinates-and-geometry', 'navarea-navtex-coastal-warnings']) {
+      const article = readFileSync(new URL('../../public/guides/' + slug + '/index.html', import.meta.url), 'utf8');
+      expect(article).toContain('class="table-scroll" role="region"');
+    }
+    const guideCss = readFileSync(new URL('../../public/guides/guides.css', import.meta.url), 'utf8');
+    expect(guideCss).toContain('overflow-x:auto');
     expect(appHtml).toContain("window.location.href='/guides/'");
   });
 });
