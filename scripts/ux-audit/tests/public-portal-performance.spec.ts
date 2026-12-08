@@ -189,6 +189,7 @@ test.describe('public workspace interaction regressions', () => {
     await expect(page.locator('.map-warning-list')).toBeHidden();
     await expect(page.locator('.warning-details-drawer')).toBeHidden();
     await expect(page.locator('#mapTopSection')).toBeHidden();
+    await expect(page.locator('#mapControlsChip')).toHaveAttribute('aria-expanded', 'false');
     await expect(page.locator('#map')).toHaveClass(/leaflet-container/, { timeout: 30_000 });
 
     await expect.poll(async () => page.locator('#mapNavAreaSelect').inputValue()).toBe('');
