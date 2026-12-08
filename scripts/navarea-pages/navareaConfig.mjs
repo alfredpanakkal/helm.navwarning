@@ -191,7 +191,12 @@ export function buildPageHtml(r) {
   const mapHref = navareaMapHref(r.id);
   const title = 'NAVAREA ' + r.id + ' Navigational Warnings | HELM.WARNING';
   const description = 'Warning records held by HELM.WARNING for NAVAREA ' + r.id + ' (' + r.shortLabel + '). View available bulletin text, regional coverage and the official coordinator source.';
-  const lead = 'NAVAREA ' + r.id + ' covers ' + r.waters + '. This page lists warning records currently held by HELM.WARNING for the region. The collection method and update timing vary; check the coordinator source and official broadcasts for the latest information.';
+  const collectionNote = r.ingest === 'automated'
+    ? 'HELM.WARNING retrieves available records from the coordinator’s public source on a schedule; publication and retrieval times can differ.'
+    : r.ingest === 'manual'
+      ? 'Warnings are added after a manual check of the coordinator’s public source, so this page may lag the latest bulletin.'
+      : 'The coordinator’s source cannot be retrieved reliably by the automated pipeline; local records may be stale or incomplete.';
+  const lead = 'NAVAREA ' + r.id + ' covers ' + r.waters + '. ' + r.authority + ' is the designated coordinator. ' + collectionNote + ' Check the official source and broadcasts for current warnings.';
   const jsonLd = '{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[' +
     '{"@type":"ListItem","position":1,"name":"Home","item":"' + SITE_URL + '/"},' +
     '{"@type":"ListItem","position":2,"name":"NAVAREA ' + r.id + '","item":"' + url + '"}]}';
@@ -262,6 +267,16 @@ export function buildPageHtml(r) {
     '    <h2>All NAVAREA regions</h2>',
     '    <ul class="region-grid">',
     regionLinks,
+    '    </ul>',
+    '  </section>',
+    '',
+    '  <section>',
+    '    <h2>Related maritime guides</h2>',
+    '    <ul>',
+    '      <li><a href="/guides/navigational-warnings-passage-planning">Using navigational warnings during passage planning</a></li>',
+    '      <li><a href="/guides/verifying-navigational-warnings">How to verify a navigational warning</a></li>',
+    '      <li><a href="/guides/navarea-navtex-coastal-warnings">NAVAREA, coastal warnings and NAVTEX</a></li>',
+    '      <li><a href="/guides/warning-coordinates-and-geometry">Warning coordinates and geometry</a></li>',
     '    </ul>',
     '  </section>',
     '',

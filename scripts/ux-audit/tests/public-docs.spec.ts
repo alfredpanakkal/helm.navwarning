@@ -46,6 +46,14 @@ test.describe('public documentation', () => {
     await expect(page.locator('.source-card[href="/navarea/XXI"]')).toBeVisible();
   });
 
+  test('regional pages explain collection limits and link to maritime guidance', async ({ page }) => {
+    await page.goto('/navarea/XXI/', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByRole('heading', { name: 'Related maritime guides' })).toBeVisible();
+    await expect(page.locator('a[href="/guides/verifying-navigational-warnings"]')).toHaveCount(1);
+    await expect(page.locator('main')).toContainText('cannot be retrieved reliably by the automated pipeline');
+    await expect(page.locator('main')).toContainText('designated coordinator');
+  });
+
   test('manual, guides, article, About and regional pages fit mobile and desktop viewports', async ({ page }) => {
     for (const entry of documentationPages) {
       const response = await page.goto(entry.path, { waitUntil: 'domcontentloaded' });
