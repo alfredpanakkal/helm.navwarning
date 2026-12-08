@@ -174,6 +174,37 @@ async function openDataBank(page: Page) {
 
 
 test.describe('public workspace interaction regressions', () => {
+  test('map embed fills the viewport, hides portal chrome, and retains the region picker', async ({ page }) => {
+    const errors = watchPageErrors(page);
+    await page.setViewportSize({ width: 320, height: 844 });
+    await installPublicApiMock(page, emptyState());
+    await page.addInitScript(() => localStorage.setItem('hw-navarea', 'NA VIII'));
+    await page.goto('/?embed=map', { waitUntil: 'domcontentloaded' });
+
+    await expect(page.locator('html')).toHaveClass(/map-embed/);
+    await expect(page.locator('.site-header')).toBeHidden();
+    await expect(page.locator('#navareaOnboarding')).toBeHidden();
+    await expect(page.locator('.site-footer')).toBeHidden();
+    await expect(page.locator('.map-warning-list')).toBeHidden();
+    await expect(page.locator('.warning-details-drawer')).toBeHidden();
+    await expect(page.locator('#map')).toHaveClass(/leaflet-container/, { timeout: 30_000 });
+
+    await expect.poll(async () => page.locator('#mapNavAreaSelect').inputValue()).toBe('');
+    for (const width of [320, 768, 1440]) {
+      await page.setViewportSize({ width, height: 844 });
+      const bounds = await page.locator('.map-container').boundingBox();
+      expect(bounds?.x).toBe(0);
+      expect(bounds?.y).toBe(0);
+      expect(bounds?.width).toBe(width);
+      expect(bounds?.height).toBe(844);
+    }
+
+    await page.locator('#mapControlsChip').click();
+    await expect(page.locator('#mapTopSection')).toBeVisible();
+    await expect(page.locator('#mapNavAreaSelect')).toBeVisible();
+    expect(errors, 'no uncaught page errors').toEqual([]);
+  });
+
   const emptyState = (): PublicApiState => ({
     spatialRows: [],
     textRows: [],
