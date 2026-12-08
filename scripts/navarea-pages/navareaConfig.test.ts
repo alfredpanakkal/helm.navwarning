@@ -244,6 +244,9 @@ describe('Maritime guides', () => {
     }
     expect(guideIndex).toContain('Search maritime guides');
     expect(guideIndex).toContain('NAVAREA warnings');
+    expect(guideIndex).toContain('/guides/how-to-use-helm-warning/');
+    expect(guideIndex).toContain('/guides/verifying-navigational-warnings/');
+    expect(appHtml).toContain("window.location.href='/guides/'");
   });
 });
 
