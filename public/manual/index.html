@@ -86,7 +86,6 @@
       <a href="/about#source-registry">Sources</a>
       <a href="/manual" aria-current="page">User Manual</a>
       <a href="/guides">Maritime Guides</a>
-      <a href="/guides">Maritime Guides</a>
     </nav>
   </div>
 </header>
@@ -222,6 +221,10 @@
     <section class="manual-section" id="data-bank" data-manual-section>
       <h2>Data Bank</h2>
       <p>The Data Bank is the searchable register of warning records held by HELM.WARNING. It includes a regional directory and a global warning list.</p>
+      <figure class="manual-image">
+        <img src="https://raw.githubusercontent.com/alfredpanakkal/helm.navwarning/main/docs/ux-audit/screenshots/databank-default.png" alt="HELM.WARNING Data Bank showing the warning register and search controls" loading="lazy">
+        <figcaption>Data Bank register in the public application.</figcaption>
+      </figure>
       <h3>Search and filter</h3>
       <ol>
         <li>Open <strong>Data</strong> in the main navigation.</li>
@@ -242,13 +245,13 @@
         <li>Open Voyage Planner and choose <strong>Create route</strong>.</li>
         <li>Choose <strong>Add more waypoints</strong>, then click or tap the chart to place each waypoint. You can also add a waypoint by entering its name, latitude and longitude.</li>
         <li>Select a waypoint to edit its name or coordinates. Use the coordinate-format selector to switch between degrees and decimal minutes and decimal degrees.</li>
-        <li>Set the route name, default speed and warning search distance. The warning search distance can be set from 1 to 100 NM; the default is 10 NM.</li>
+        <li>Set the route name, default speed and warning search distance. Set the warning search distance from 1 to 100 NM. The default is 10 NM.</li>
         <li>Choose <strong>Finish</strong>, review the route, then select <strong>Save completed route</strong>.</li>
       </ol>
       <p>Saved routes can be edited, duplicated, renamed or deleted. The planner supports up to 200 waypoints in a route. It calculates rhumb-line leg distance, true course and estimated time when a departure time and valid speed are available.</p>
       <h3>Warning assessment</h3>
-      <p>For a saved route, the planner can compare route geometry with the public Tier A warning snapshot. Results are grouped as Intersects, Within range or Not assessed. Select a result to highlight its available geometry on the map.</p>
-      <div class="caution">The assessment is not a route clearance. It depends on the warnings and geometry in the loaded snapshot. A cached snapshot may be out of date. Validity dates are compared with the current date, not the estimated time of arrival at each warning. The planner does not replace official warning checks, approved charts, ECDIS or the Master's assessment.</div>
+      <p>For a saved route, the planner compares route legs with the available Tier A warning geometry in the public snapshot. Results are grouped as Intersects, Within range or Not assessed. Select a result to highlight its available geometry on the map. A warning can be Not assessed when its geometry or a route leg cannot be checked.</p>
+      <div class="caution">The assessment is not a route clearance. It depends on the warnings and geometry in the loaded snapshot. A cached snapshot may be out of date. The planner checks warning validity against the current date. It does not compare validity with your estimated time of arrival at each warning. The planner does not replace official warning checks, approved charts, ECDIS or the Master's assessment.</div>
       <h3>Import, export and print</h3>
       <ul>
         <li><strong>Import:</strong> GPX, GeoJSON or JSON route files. Imported files are limited to 1 MB and 200 waypoints.</li>
@@ -311,7 +314,7 @@
   </main>
 </div>
 <footer class="manual-footer">
-  HELM.WARNING User Manual · For situational awareness only · <a href="/">Open the map</a> · <a href="/about#source-registry">Sources &amp; Coverage</a> · <a href="/guides">Maritime Guides</a> · <a href="/guides">Maritime Guides</a>
+  HELM.WARNING User Manual · For situational awareness only · <a href="/">Open the map</a> · <a href="/about#source-registry">Sources &amp; Coverage</a> · <a href="/guides">Maritime Guides</a>
 </footer>
 <script>
 (function () {

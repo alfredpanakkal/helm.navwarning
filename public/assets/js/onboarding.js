@@ -8,32 +8,41 @@
       eyebrow: 'START HERE',
       title: 'Warnings in one place',
       body: 'HELM.WARNING collects public NAVAREA warning information in one map and searchable register. Use it to review the warnings held across the 21 regions.',
-      note: 'This is a supplementary review tool, not an official Maritime Safety Information service.'
+      note: 'This is a supplementary review tool, not an official Maritime Safety Information service.',
+      manualLink: true,
+      manualHref: '/manual#quick-start'
     },
     {
       eyebrow: 'CHOOSE A REGION',
       title: 'Focus on a NAVAREA',
       body: 'Use the NAVAREA selector above the map to choose one of the 21 regions. Select All NAVAREAs to return to the global view. The Data Bank also has a directory of regional pages.',
-      note: 'Region selection filters the warnings shown. It does not confirm that the source data is complete.'
+      note: 'Region selection filters the warnings shown. It does not confirm that the source data is complete.',
+      manualLink: true,
+      manualHref: '/manual#regions'
     },
     {
       eyebrow: 'READ THE MAP',
       title: 'Open a warning',
       body: 'Marker shape indicates the main hazard category; marker colour indicates severity. A warning may be shown as a point, circle, line or shaded area. Select a marker to open its details.',
-      note: 'The plotted shape is an interpretation of available warning data. Some warnings have no usable geometry and will not appear as map markers.'
+      note: 'The plotted shape is an interpretation of available warning data. Some warnings have no usable geometry and will not appear as map markers.',
+      manualLink: true,
+      manualHref: '/manual#symbols'
     },
     {
       eyebrow: 'SEARCH THE REGISTER',
       title: 'Use the Data Bank',
       body: 'Open Data Bank from the main navigation. Search by warning number, place or bulletin text, then filter by NAVAREA, severity or category. Select a record to inspect its details.',
-      note: 'A warning can appear in the register without a map shape. Bulletin text may also be incomplete while it is being retrieved.'
+      note: 'A warning can appear in the register without a map shape. Bulletin text may also be incomplete while it is being retrieved.',
+      manualLink: true,
+      manualHref: '/manual#data-bank'
     },
     {
       eyebrow: 'VERIFY BEFORE USE',
       title: 'Check the original warning',
       body: 'Check the warning number, issuing coordinator, issue and validity information, status, coordinates and complete original bulletin. Confirm the latest version through the official broadcasts and onboard sources used by your vessel.',
       note: 'HELM.WARNING does not replace NAVTEX, SafetyNET, ECDIS, approved publications or the Master\'s judgment.',
-      manualLink: true
+      manualLink: true,
+      manualHref: '/manual#safety'
     }
   ];
 
@@ -76,7 +85,11 @@
       title.textContent = step.title;
       body.textContent = step.body;
       note.textContent = step.note;
-      if (manualLink) manualLink.hidden = !step.manualLink;
+      if (manualLink) {
+        manualLink.hidden = !step.manualLink;
+        manualLink.href = step.manualHref || '/manual';
+        manualLink.textContent = step.manualLink ? 'Read this step in the User Manual →' : 'Read the User Manual →';
+      }
       count.textContent = (current + 1) + ' of ' + steps.length;
       progress.style.width = (((current + 1) / steps.length) * 100) + '%';
       var progressTrack = progress.parentNode;
