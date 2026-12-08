@@ -77,7 +77,7 @@ export function belongsToNavarea(warning, requested) {
 }
 
 // ── Ingestion reliability (per region) ──────────────────────────────
-// 'automated'  = dedicated scraper runs against a verified official feed.
+// 'automated'  = a scraper runs against an official source; schedule varies.
 // 'restricted' = the source does not reliably permit automatic crawling
 //                (bot-protected portal or no accessible publication endpoint),
 //                so data may be stale — NOT RELIABLE (NAVAREA V, Russian areas).
@@ -255,7 +255,7 @@ export function buildPageHtml(r) {
         ? 'Warnings for this region are added through a reviewed manual process. Updates may be delayed or incomplete; check the official coordinator for the latest broadcasts.'
         : 'The source does not allow reliable automatic retrieval. Data shown here may be incomplete or out of date; check the official coordinator for current broadcasts.') + '</p>',
     '    <p class="lead-note">Source status: <strong>' + feedStatus(r.id).label + '</strong>' + (r.sourceUrl ? ' &middot; Official coordinator source: <a href="' + r.sourceUrl + '" target="_blank" rel="noopener noreferrer">' + r.sourceLabel + '</a>' : '') + '</p>',
-    '    <p>Helm.Warning is a convenience copy of these broadcasts, not an official source of Maritime Safety Information. Always verify against official channels (NAVTEX, Inmarsat SafetyNET) as required by SOLAS &mdash; see the <a href="/about">about and disclaimer</a> page for the full safety notice.</p>',
+    '    <p>HELM.WARNING is a convenience copy, not an official Maritime Safety Information service. Warnings may be delayed, missing or plotted incorrectly. Confirm the current warning with the coordinator and the official GMDSS broadcasts available to your vessel. See the <a href="/about">safety notice</a> for details.</p>',
     '  </section>',
     '',
     '  <section>',
@@ -496,7 +496,7 @@ export function buildWarningPageHtml(r, w) {
     '  <section>',
     '    <h2>About this warning</h2>',
     '    <p>' + escapeHtml(idText) + ' is a navigational warning for NAVAREA ' + r.id + ' (' + r.shortLabel + '), issued by ' + r.authority + ' under the World-Wide Navigational Warning Service (WWNWS). HELM.WARNING displays the warning when it is present in the collected data and its geometry can be plotted on the <a href="' + navareaMapHref(r.id) + '">live map</a>. Check the original bulletin and official source for current status.</p>',
-    '    <p>Helm.Warning is a convenience copy of these broadcasts, not an official source of Maritime Safety Information. Always verify against official channels (NAVTEX, Inmarsat SafetyNET) as required by SOLAS &mdash; see the <a href="/about">about and disclaimer</a> page for the full safety notice.</p>',
+    '    <p>HELM.WARNING is a convenience copy, not an official Maritime Safety Information service. Confirm the current warning with the coordinator and the official GMDSS broadcasts available to your vessel. See the <a href="/about">safety notice</a> for details.</p>',
     '    <p class="backlinks"><a href="' + canonicalPath(r.id) + '">All NAVAREA ' + r.id + ' warnings</a><a href="' + navareaMapHref(r.id) + '">View on the live map</a><a href="/about#source-registry">Source registry</a></p>',
     '  </section>',
     '',
@@ -732,7 +732,7 @@ export function buildAboutPageHtml() {
     '',
     '  <section id="source-registry" aria-labelledby="source-registry-heading">',
     '    <h2 id="source-registry-heading">Source Registry &mdash; the 21 NAVAREA regions</h2>',
-    '    <p class="lead">Every NAVAREA ocean region has one designated area coordinator &mdash; a national hydrographic office or maritime authority &mdash; responsible for issuing, updating and cancelling its warnings. Select any region below to open its regional page with the live in-force warnings and the original bulletins.</p>',
+    '    <p class="lead">Each NAVAREA region has a coordinator responsible for its navigational warnings. Choose a region to see the warnings held by HELM.WARNING, the original bulletin text when available, and a link to the coordinator\'s source where one is published.</p>',
     '    <p class="overview">Regions: <strong>21</strong> &middot; Automated feeds: <strong>' + nAutomated + '</strong> &middot; Not reliable / restricted: <strong>' + nRestricted + '</strong> &middot; Manual entry only: <strong>' + nManual + '</strong> &middot; Coverage: global, including the Arctic</p>',
     '    <ul class="source-grid">',
     cards,
@@ -741,7 +741,7 @@ export function buildAboutPageHtml() {
     '  </section>',
     '',
     '  <section>',
-    '    <h2>Important Safety Disclaimer</h2>',
+    '    <h2>Safety notice</h2>',
     '    <div class="disclaimer-box">',
     "      <p>Helm.Warning is a situational-awareness tool. It shows a convenience copy of NAVAREA and other maritime safety warnings gathered from public sources. It is not an official source of Maritime Safety Information.</p>",
     '      <p>Information may be delayed, missing, incomplete or plotted in the wrong position. Check the complete original warning and confirm its current status with the issuing authority. Use the official GMDSS broadcast services available for the vessel, including NAVTEX or SafetyNET where applicable.</p>',
