@@ -163,7 +163,7 @@ describe('NAVAREA regional routes and configuration', () => {
     // And the safety disclaimer.
     expect(html).toContain('Safety notice');
     expect(html).toContain('not an official Maritime Safety Information (MSI) service');
-    expect(html).toContain('Feed labels describe how HELM.WARNING receives data');
+    expect(html).toContain('Feed status below describes how HELM.WARNING collects data');
     expect(html).toContain('IHO coordinator directory');
     expect(html).not.toContain('Data is refreshed daily');
     expect(html).not.toContain('over 2 years of experience as Third Officer');
