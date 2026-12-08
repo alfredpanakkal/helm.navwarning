@@ -2,6 +2,34 @@ import { test, expect, type Page } from '@playwright/test';
 
 const SUPABASE_ORIGIN = 'https://ocqpfbkuiomzhbxxvemi.supabase.co';
 
+const warningFixture = {
+  warning_id: '11111111-1111-4111-8111-111111111111',
+  canonical_id: 'CLS-TEST-1/26',
+  navarea: 'NA VIII',
+  title: 'CLS layout attribution fixture',
+  area_text: 'Test area in the Indian Ocean',
+  categories: ['general'],
+  severity: 'moderate',
+  status: 'active',
+  triage_tier: 'A',
+  data_quality: 'EXPLICIT',
+  valid_from: '2026-11-15T00:00:00Z',
+  valid_to: null,
+  geom_id: 'cls-test-geometry-1',
+  feature_type: 'POINT',
+  buffer_nm: 0,
+  corridor_half_width_nm: 0,
+  geojson_blob: { type: 'Point', coordinates: [75, 10] },
+};
+
+const bulletinFixture = {
+  id: '11111111-1111-4111-8111-111111111111',
+  raw_text: 'CLS layout attribution fixture bulletin',
+  issued_at: '2026-11-15T00:00:00Z',
+  parsing_method: 'RULE',
+  qa_flags: [],
+};
+
 async function installStablePublicFixtures(page: Page) {
   await page.route(`${SUPABASE_ORIGIN}/rest/v1/**`, async (route) => {
     if (route.request().method() === 'OPTIONS') {
@@ -16,6 +44,12 @@ async function installStablePublicFixtures(page: Page) {
       });
       return;
     }
+    const table = new URL(route.request().url()).pathname.split('/').pop();
+    const rows = table === 'nav_warnings_active_spatial'
+      ? [warningFixture]
+      : table === 'nav_warnings'
+        ? [bulletinFixture]
+        : [];
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
@@ -24,9 +58,9 @@ async function installStablePublicFixtures(page: Page) {
         'access-control-allow-methods': 'GET, HEAD, OPTIONS',
         'access-control-allow-headers': 'authorization, apikey, content-type, x-client-info, accept-profile, content-profile, range, range-unit, prefer',
         'access-control-expose-headers': 'content-range',
-        'content-range': '*/0',
+        'content-range': rows.length ? `0-${rows.length - 1}/${rows.length}` : '*/0',
       },
-      body: '[]',
+      body: JSON.stringify(rows),
     });
   });
 
