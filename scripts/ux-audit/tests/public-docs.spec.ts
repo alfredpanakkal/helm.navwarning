@@ -4,7 +4,7 @@ const documentationPages = [
   { path: '/manual/', title: 'HELM.WARNING User Manual | Map, Data Bank & Voyage Planner' },
   { path: '/guides/', title: 'Maritime Guides | HELM.WARNING' },
   { path: '/guides/how-to-use-helm-warning/', title: 'Review NAVAREA warnings | HELM.WARNING' },
-  { path: '/about', title: 'About HELM.WARNING | NAVAREA Source Registry &amp; Maritime Safety Information' },
+  { path: '/about', title: 'About HELM.WARNING | NAVAREA Source Registry & Maritime Safety Information' },
   { path: '/navarea/XXI', title: 'NAVAREA XXI Navigational Warnings | HELM.WARNING' },
 ];
 
@@ -33,7 +33,7 @@ test.describe('public documentation', () => {
 
     for (const href of hrefs) {
       expect(href).toBeTruthy();
-      const response = await page.request.get(href!);
+      const response = await page.request.get(new URL(href!, page.url()).toString());
       expect(response.status(), href || 'guide link').toBe(200);
     }
   });

@@ -579,7 +579,7 @@ export function buildAboutPageHtml() {
   const url = SITE_URL + '/about';
   const title = 'About HELM.WARNING | NAVAREA Source Registry &amp; Maritime Safety Information';
   const description = 'About HELM.WARNING, how it collects NAVAREA warnings, the source status for all 21 regions, and the limits of this situational-awareness tool.';
-  const jsonLd = '{"@context":"schema.org","@type":"BreadcrumbList","itemListElement":[' +
+  const jsonLd = '{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[' +
     '{"@type":"ListItem","position":1,"name":"Home","item":"' + SITE_URL + '/"},' +
     '{"@type":"ListItem","position":2,"name":"About","item":"' + url + '"}]}';
   const nAutomated = NAVAREA_REGIONS.filter(function (x) { return x.ingest === 'automated'; }).length;
@@ -750,7 +750,7 @@ export function buildAboutPageHtml() {
     '    </div>',
     '  </section>',
     '',
-    ''
+    '',
     '  <section aria-labelledby="theme-heading">',
     '    <h2 id="theme-heading">Display &amp; Watch Themes</h2>',
     '    <p>Choose a display theme for this device. Your choice is saved and used across the site, including the live map.</p>',
