@@ -779,9 +779,9 @@ window.openNavAreaPicker = function () {
   const section = document.getElementById('mapTopSection');
   if (!s || !section) return;
 
+  const isMapEmbed = document.documentElement.classList.contains('map-embed');
   const wasCollapsed = section.classList.contains('collapsed');
   toggleMapTopControls(true);                 // expand so the select is rendered
-  const isMapEmbed = document.documentElement.classList.contains('map-embed');
   if (isMapEmbed) section.classList.add('embed-picker-open');
 
   // If it started collapsed, collapse it again once the user picks or leaves.
@@ -3633,6 +3633,7 @@ async function loadWarnings() {
 document.addEventListener('DOMContentLoaded', async ()=>{
   detectDevice();
   const isMapEmbed = document.documentElement.classList.contains('map-embed');
+  if (isMapEmbed) window.toggleMapTopControls(false);
   smallAreaGeometry = await smallAreaGeometryPromise;
   // Regional page deep link: /?navarea=NA+IV preselects the map region
   // (linked from the prerendered /navarea/<RN> regional pages).
