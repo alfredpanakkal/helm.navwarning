@@ -41,10 +41,11 @@ test.describe('public documentation', () => {
 
   test('About registry contains all 21 regions and no duplicated developer biography', async ({ page }) => {
     await page.goto('/about.html', { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('.info-src-card')).toHaveCount(21);
+    await expect(page.locator('.source-card')).toHaveCount(21);
+    await expect(page.locator('.source-portal a')).toHaveCount(21);
     await expect(page.locator('h2', { hasText: 'Safety notice' })).toBeVisible();
     await expect(page.getByText('About the Developer', { exact: true })).toHaveCount(0);
-    await expect(page.locator('.info-src-card[href="/navarea/XXI"]')).toBeVisible();
+    await expect(page.locator('.source-card[href="/navarea/XXI"]')).toBeVisible();
   });
 
   test('regional pages explain collection limits and link to maritime guidance', async ({ page }) => {
