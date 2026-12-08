@@ -497,7 +497,7 @@ export function buildWarningPageHtml(r, w) {
     '    <h2>About this warning</h2>',
     '    <p>' + escapeHtml(idText) + ' is a navigational warning for NAVAREA ' + r.id + ' (' + r.shortLabel + '), issued by ' + r.authority + ' under the World-Wide Navigational Warning Service (WWNWS). HELM.WARNING displays the warning when it is present in the collected data and its geometry can be plotted on the <a href="' + navareaMapHref(r.id) + '">live map</a>. Check the original bulletin and official source for current status.</p>',
     '    <p>HELM.WARNING is a convenience copy, not an official Maritime Safety Information service. Confirm the current warning with the coordinator and the official GMDSS broadcasts available to your vessel. See the <a href="/about">safety notice</a> for details.</p>',
-    '    <p class="backlinks"><a href="' + canonicalPath(r.id) + '">All NAVAREA ' + r.id + ' warnings</a><a href="' + navareaMapHref(r.id) + '">View on the live map</a><a href="/about#source-registry">Source registry</a><a href="/manual/">User Manual</a></p>',
+    '    <p class="backlinks"><a href="' + canonicalPath(r.id) + '">All NAVAREA ' + r.id + ' warnings</a><a href="' + navareaMapHref(r.id) + '">View on the live map</a><a href="/about#source-registry">Source registry</a><a href="/manual/">User Manual</a> &middot; <a href="/guides/">Maritime Guides</a></p>',
     '  </section>',
     '',
     '  <p class="disclaimer-box">Situational awareness only. Not a substitute for GMDSS, NAVTEX or SafetyNET broadcasts. Official broadcasts and the Master&rsquo;s judgment always take priority.</p>',
