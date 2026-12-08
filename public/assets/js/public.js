@@ -2155,7 +2155,7 @@ window.filterMapByNavArea = function(navArea, opts) {
 
   const chipNavText = document.getElementById('chipNavAreaText');
   if (chipNavText) {
-    if (!currentSelectedNavArea) {
+    if (!isMapEmbed && !currentSelectedNavArea) {
       chipNavText.textContent = 'Global View';
     } else {
       const opt = mapSelect?.options[mapSelect.selectedIndex]?.text;
@@ -3629,6 +3629,7 @@ async function loadWarnings() {
 }
 document.addEventListener('DOMContentLoaded', async ()=>{
   detectDevice();
+  const isMapEmbed = document.documentElement.classList.contains('map-embed');
   smallAreaGeometry = await smallAreaGeometryPromise;
   // Regional page deep link: /?navarea=NA+IV preselects the map region
   // (linked from the prerendered /navarea/<RN> regional pages).
@@ -3664,17 +3665,27 @@ document.addEventListener('DOMContentLoaded', async ()=>{
   const headerNavAreaSelect = document.getElementById('headerNavAreaSelect');
   if (headerNavAreaSelect) headerNavAreaSelect.value = currentSelectedNavArea;
 
-  // Static-page top-nav deep link: /?tab=data or /?tab=info opens that tab
-  // (linked from the prerendered /about, /navarea and warning pages).
-  try {
-    const wantedTab = new URLSearchParams(window.location.search).get('tab');
-    if (wantedTab === 'data' || wantedTab === 'info' || wantedTab === 'sources' || wantedTab === 'appearance') switchTab(wantedTab);
-  } catch (tabLinkErr) { /* ignore malformed query strings */ }
+  // The map embed is intentionally locked to the map tab. Normal public
+  // deep links keep their existing tab behaviour.
+  if (!isMapEmbed) {
+    try {
+      const wantedTab = new URLSearchParams(window.location.search).get('tab');
+      if (wantedTab === 'data' || wantedTab === 'info' || wantedTab === 'sources' || wantedTab === 'appearance') switchTab(wantedTab);
+    } catch (tabLinkErr) { /* ignore malformed query strings */ }
+  }
   const isMap = document.getElementById('tab-map')?.classList.contains('active') ?? true;
   document.body.classList.toggle('tab-map-active', isMap);
   document.documentElement.classList.toggle('tab-map-active', isMap);
 
   initMap();
+  if (isMapEmbed) {
+    // Leaflet can initialise before the first paint completes; remeasure once
+    // the full-viewport embed layout has been applied.
+    requestAnimationFrame(() => {
+      const map = getLeafletMap();
+      if (map) map.invalidateSize({ pan: false });
+    });
+  }
   populateSources();
   attachGearLongPress();
   await loadWarnings();
