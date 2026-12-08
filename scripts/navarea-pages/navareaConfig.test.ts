@@ -354,7 +354,7 @@ describe('Warning detail pages', () => {
       { path: '/navarea/XXII/warning/1-26' },
       { path: '/navarea/IV/warning/0013-26', lastmod: 'not-a-date' }
     ]);
-    expect((xml.match(/<loc>/g) || []).length).toBe(25);
+    expect((xml.match(/<loc>/g) || []).length).toBe(33);
     expect(xml).toContain('<lastmod>2026-12-06</lastmod>');
     expect(xml).toContain(SITE_URL + '/navarea/IV/warning/0012-26');
     expect(xml).not.toContain('/warning-shell');
