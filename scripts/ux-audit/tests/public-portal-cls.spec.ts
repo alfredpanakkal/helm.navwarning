@@ -3,30 +3,60 @@ import { test, expect, type Page } from '@playwright/test';
 const SUPABASE_ORIGIN = 'https://ocqpfbkuiomzhbxxvemi.supabase.co';
 
 async function installStablePublicFixtures(page: Page) {
+  // Keep one realistic warning in the public workspace so the diagnostic
+  // covers the async transition from the empty shell to populated content.
+  const spatialWarning = {
+    warning_id: '11111111-1111-4111-8111-111111111111',
+    canonical_id: 'CLS-TEST-1/26',
+    navarea: 'NA VIII',
+    title: 'CLS layout diagnostic warning',
+    area_text: 'Test area in the Indian Ocean',
+    categories: ['general'],
+    severity: 'moderate',
+    status: 'active',
+    triage_tier: 'A',
+    data_quality: 'EXPLICIT',
+    valid_from: '2026-11-15T00:00:00Z',
+    valid_to: null,
+    geom_id: 'cls-test-geometry-1',
+    feature_type: 'POINT',
+    buffer_nm: 0,
+    corridor_half_width_nm: 0,
+    geojson_blob: { type: 'Point', coordinates: [75, 10] },
+  };
+  const textWarning = {
+    warning_id: spatialWarning.warning_id,
+    canonical_id: spatialWarning.canonical_id,
+    raw_text: 'CLS layout diagnostic warning text',
+    issued_at: '2026-11-15T00:00:00Z',
+    parsing_method: 'RULE',
+    qa_flags: [],
+  };
+
   await page.route(`${SUPABASE_ORIGIN}/rest/v1/**`, async (route) => {
-    if (route.request().method() === 'OPTIONS') {
-      await route.fulfill({
-        status: 204,
-        headers: {
-          'access-control-allow-origin': '*',
-          'access-control-allow-methods': 'GET, HEAD, OPTIONS',
-          'access-control-allow-headers': 'authorization, apikey, content-type, x-client-info, accept-profile, content-profile, range, range-unit, prefer',
-          'access-control-expose-headers': 'content-range',
-        },
-      });
+    const request = route.request();
+    const corsHeaders = {
+      'access-control-allow-origin': '*',
+      'access-control-allow-methods': 'GET, HEAD, OPTIONS',
+      'access-control-allow-headers': 'authorization, apikey, content-type, x-client-info, accept-profile, content-profile, range, range-unit, prefer',
+      'access-control-expose-headers': 'content-range',
+    };
+    if (request.method() === 'OPTIONS') {
+      await route.fulfill({ status: 204, headers: corsHeaders });
       return;
     }
+
+    const table = new URL(request.url()).pathname.split('/').pop();
+    const rows = table === 'nav_warnings_active_spatial'
+      ? [spatialWarning]
+      : table === 'nav_warnings'
+        ? [textWarning]
+        : [];
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
-      headers: {
-        'access-control-allow-origin': '*',
-        'access-control-allow-methods': 'GET, HEAD, OPTIONS',
-        'access-control-allow-headers': 'authorization, apikey, content-type, x-client-info, accept-profile, content-profile, range, range-unit, prefer',
-        'access-control-expose-headers': 'content-range',
-        'content-range': '*/0',
-      },
-      body: '[]',
+      headers: { ...corsHeaders, 'content-range': rows.length ? '0-0/1' : '*/0' },
+      body: JSON.stringify(rows),
     });
   });
 
