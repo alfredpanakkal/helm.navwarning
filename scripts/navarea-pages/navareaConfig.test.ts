@@ -225,6 +225,10 @@ describe('Public user manual', () => {
     expect(manual).toContain('og:title');
     expect(appHtml).toContain('User Manual');
     expect(appHtml).toContain('href="/manual#quick-start"');
+    expect(appHtml).toContain('<title>NAVAREA Warnings Map | HELM.WARNING</title>');
+    expect(appHtml).toContain('Public NAVAREA Navigational Warning Records');
+    expect(appHtml).not.toContain('Aggregated in-force navigational warnings across all 21 NAVAREA regions');
+    expect(appHtml).not.toContain('creativecommons.org/licenses/by/4.0');
     expect(appHtml).toContain('original text when supplied by the source');
     expect(appHtml).toContain('A previously saved warning snapshot may remain available');
     expect(appHtml).toContain('href="#info-developer"');
