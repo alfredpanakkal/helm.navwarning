@@ -64,10 +64,29 @@ test.describe('public documentation', () => {
 
       for (const width of [375, 1440]) {
         await page.setViewportSize({ width, height: 900 });
-        const overflow = await page.evaluate(() =>
-          document.documentElement.scrollWidth > document.documentElement.clientWidth
-        );
-        expect(overflow, `${entry.path} has horizontal overflow at ${width}px`).toBe(false);
+        const diagnostic = await page.evaluate(() => ({
+          viewport: window.innerWidth,
+          documentWidth: document.documentElement.scrollWidth,
+          offenders: Array.from(document.querySelectorAll('*'))
+            .map((element) => {
+              const rect = element.getBoundingClientRect();
+              return {
+                tag: element.tagName,
+                id: (element as HTMLElement).id,
+                className: typeof (element as HTMLElement).className === 'string' ? (element as HTMLElement).className : '',
+                left: Math.round(rect.left),
+                right: Math.round(rect.right),
+                width: Math.round(rect.width),
+                scrollWidth: (element as HTMLElement).scrollWidth,
+                clientWidth: (element as HTMLElement).clientWidth,
+                text: (element.textContent || '').trim().slice(0, 70),
+              };
+            })
+            .filter((item) => item.right > window.innerWidth + 1 || item.left < -1)
+            .slice(0, 12),
+        }));
+        const overflow = diagnostic.documentWidth > diagnostic.viewport;
+        expect(overflow, `${entry.path} has horizontal overflow at ${width}px: ${JSON.stringify(diagnostic)}`).toBe(false);
       }
     }
   });
