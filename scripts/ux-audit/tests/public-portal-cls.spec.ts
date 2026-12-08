@@ -5,7 +5,15 @@ const SUPABASE_ORIGIN = 'https://ocqpfbkuiomzhbxxvemi.supabase.co';
 async function installStablePublicFixtures(page: Page) {
   await page.route(`${SUPABASE_ORIGIN}/rest/v1/**`, async (route) => {
     if (route.request().method() === 'OPTIONS') {
-      await route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*' } });
+      await route.fulfill({
+        status: 204,
+        headers: {
+          'access-control-allow-origin': '*',
+          'access-control-allow-methods': 'GET, HEAD, OPTIONS',
+          'access-control-allow-headers': 'authorization, apikey, content-type, x-client-info, accept-profile, content-profile, range, range-unit, prefer',
+          'access-control-expose-headers': 'content-range',
+        },
+      });
       return;
     }
     await route.fulfill({
@@ -13,6 +21,9 @@ async function installStablePublicFixtures(page: Page) {
       contentType: 'application/json',
       headers: {
         'access-control-allow-origin': '*',
+        'access-control-allow-methods': 'GET, HEAD, OPTIONS',
+        'access-control-allow-headers': 'authorization, apikey, content-type, x-client-info, accept-profile, content-profile, range, range-unit, prefer',
+        'access-control-expose-headers': 'content-range',
         'content-range': '*/0',
       },
       body: '[]',
@@ -123,7 +134,7 @@ test.describe('public portal CLS diagnostics', () => {
         }).__navareaLayoutShifts;
 
         return {
-          observerSupported: shifts !== null,
+          observerSupported: Array.isArray(shifts),
           viewport: { width: window.innerWidth, height: window.innerHeight },
           boxes: {
             header: box('.site-header'),
