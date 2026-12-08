@@ -495,7 +495,7 @@ export function buildWarningPageHtml(r, w) {
     '',
     '  <section>',
     '    <h2>About this warning</h2>',
-    '    <p>' + escapeHtml(idText) + ' is a navigational warning for NAVAREA ' + r.id + ' (' + r.shortLabel + '), broadcast by ' + r.authority + ' under the World-Wide Navigational Warning Service (WWNWS). Helm.Warning aggregates these broadcasts daily and plots warnings with resolved geometry on the <a href="' + navareaMapHref(r.id) + '">live map</a>.</p>',
+    '    <p>' + escapeHtml(idText) + ' is a navigational warning for NAVAREA ' + r.id + ' (' + r.shortLabel + '), issued by ' + r.authority + ' under the World-Wide Navigational Warning Service (WWNWS). HELM.WARNING displays the warning when it is present in the collected data and its geometry can be plotted on the <a href="' + navareaMapHref(r.id) + '">live map</a>. Check the original bulletin and official source for current status.</p>',
     '    <p>Helm.Warning is a convenience copy of these broadcasts, not an official source of Maritime Safety Information. Always verify against official channels (NAVTEX, Inmarsat SafetyNET) as required by SOLAS &mdash; see the <a href="/about">about and disclaimer</a> page for the full safety notice.</p>',
     '    <p class="backlinks"><a href="' + canonicalPath(r.id) + '">All NAVAREA ' + r.id + ' warnings</a><a href="' + navareaMapHref(r.id) + '">View on the live map</a><a href="/about#source-registry">Source registry</a></p>',
     '  </section>',
