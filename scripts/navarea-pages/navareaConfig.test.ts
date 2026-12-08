@@ -128,7 +128,6 @@ describe('NAVAREA regional routes and configuration', () => {
       expect(html).toContain('{"id":"' + r.id + '","code":"NA ' + r.id + '"}');
       expect(html).toContain('Source status: <strong>' + feedStatus(r.id).label + '</strong>');
       expect(html).toContain('id="dataStatus"');
-      expect(html).toContain('Source status: <strong>' + feedStatus(r.id).label + '</strong>');
       expect(html).not.toContain('aggregates these broadcasts daily');
       expect(html).not.toContain('daily ingestion pipeline may not have run');
       expect(html).toContain('An empty list does not mean the waters are clear');
