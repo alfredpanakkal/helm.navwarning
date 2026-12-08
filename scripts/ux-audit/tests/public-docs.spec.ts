@@ -4,7 +4,7 @@ const documentationPages = [
   { path: '/manual/', title: 'HELM.WARNING User Manual | Map, Data Bank & Voyage Planner' },
   { path: '/guides/', title: 'Maritime Guides | HELM.WARNING' },
   { path: '/guides/how-to-use-helm-warning/', title: 'A practical workflow for reviewing NAVAREA warnings | HELM.WARNING' },
-  { path: '/about', title: 'About HELM.WARNING | NAVAREA Source Registry & Maritime Safety Information' },
+  { path: '/about.html', title: 'About HELM.WARNING | NAVAREA Source Registry & Maritime Safety Information' },
   { path: '/navarea/XXI', title: 'NAVAREA XXI Navigational Warnings | HELM.WARNING' },
 ];
 
