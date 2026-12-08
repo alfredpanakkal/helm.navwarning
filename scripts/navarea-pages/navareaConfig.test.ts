@@ -240,6 +240,7 @@ describe('First-visit onboarding', () => {
     expect(appHtml).toContain('id="navareaOnboardingManualLink" href="/manual/"');
     expect((appHtml.match(/data-onboarding-step="/g) || []).length).toBe(5);
     expect(appHtml).toContain('aria-valuemax="5"');
+    expect(appHtml).toContain('id="navareaOnboardingCount" aria-live="polite">1 of 5');
   });
 });
 
