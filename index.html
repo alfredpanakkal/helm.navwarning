@@ -641,7 +641,7 @@ body.interrogate-mode-active .leaflet-container{cursor:crosshair}
   .map-focus-restore{transition:none!important;animation:none!important;filter:none!important}
 }
 </style>
-<link rel="stylesheet" href="/assets/css/voyage-planner.css">
+<!-- Voyage Planner CSS is loaded on first use by public-loader.ts. -->
 
 <style id="mobile-map-expansion">
 /* Mobile Map: normal page flow until the user interacts with the map. */
@@ -816,7 +816,15 @@ body.is-mobile-map-device.mobile-map-expanded .mobile-map-restore { display: inl
   body.is-mobile-map-device.tab-map-active .map-container { transition: none !important; }
 }
 </style>
-<link rel="stylesheet" href="/assets/css/map-embed.css">
+<script>
+/* The full-viewport embed rules are only needed by the explicit map embed. */
+if (document.documentElement.classList.contains('map-embed')) {
+  var embedStyles = document.createElement('link');
+  embedStyles.rel = 'stylesheet';
+  embedStyles.href = '/assets/css/map-embed.css';
+  document.head.appendChild(embedStyles);
+}
+</script>
 
 </head>
 <body class="tab-map-active">
