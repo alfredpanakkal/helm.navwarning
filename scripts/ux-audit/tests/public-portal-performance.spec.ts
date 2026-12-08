@@ -185,6 +185,7 @@ test.describe('public workspace interaction regressions', () => {
     await expect(page.locator('.site-header')).toBeHidden();
     await expect(page.locator('#navareaOnboarding')).toBeHidden();
     await expect(page.locator('.site-footer')).toBeHidden();
+    await expect(page.locator('.solas-banner')).toBeVisible();
     await expect(page.locator('.map-warning-list')).toBeHidden();
     await expect(page.locator('.warning-details-drawer')).toBeHidden();
     await expect(page.locator('#mapTopSection')).toBeHidden();
