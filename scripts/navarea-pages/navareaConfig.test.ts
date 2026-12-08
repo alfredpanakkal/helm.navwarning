@@ -181,7 +181,7 @@ describe('NAVAREA regional routes and configuration', () => {
     expect(html).not.toContain('id="warningList"');
     expect(html).not.toContain('navarea-page.js');
     expect(html).not.toContain('id="navareaPageConfig"');
-    expect((html.match(/class="source-portal"/g) || []).length).toBe(11);
+    expect((html.match(/class="source-portal"/g) || []).length).toBe(21);
     expect(html).toContain('Automated feeds: <strong>10</strong>');
     expect(html).toContain('Not reliable / restricted: <strong>4</strong>');
     expect(html).toContain('Manual entry only: <strong>7</strong>');
@@ -189,12 +189,15 @@ describe('NAVAREA regional routes and configuration', () => {
     expect(html).not.toContain('href="/sources"');
   });
 
-  it('builds a sitemap covering homepage, about and all 21 regional pages', () => {
+  it('builds a sitemap covering homepage, about, documentation and all 21 regional pages', () => {
     const xml = buildSitemapXml('2026-10-25');
     const locs = (xml.match(/<loc>/g) || []).length;
-    expect(locs).toBe(23);
+    expect(locs).toBe(31);
     expect(xml).toContain(SITE_URL + '/');
     expect(xml).toContain(SITE_URL + '/about');
+    for (const path of PUBLIC_CONTENT_PATHS) {
+      expect(xml).toContain('<loc>' + SITE_URL + path + '</loc>');
+    }
     expect(xml).not.toContain(SITE_URL + '/sources');
     expect(xml).not.toContain('<changefreq>');
     expect(xml).not.toContain('<priority>');
@@ -218,6 +221,8 @@ describe('Public user manual', () => {
     expect(manual).toContain('not an official Maritime Safety Information service');
     expect(manual).toContain('map-layers-alt-base-voyager.png');
     expect(manual).toContain('modal-warning-details.png');
+    expect(manual).toContain('"@type":"WebPage"');
+    expect(manual).toContain('og:title');
     expect(appHtml).toContain('User Manual');
     expect(appHtml).toContain('href="/manual/#quick-start"');
   });
@@ -253,6 +258,7 @@ describe('Maritime guides', () => {
     }
     expect(guideIndex).toContain('Filter guide titles and summaries');
     expect(guideIndex).toContain('NAVAREA warnings');
+    expect(guideIndex).toContain('"@type":"CollectionPage"');
     expect(guideIndex).toContain('/guides/how-to-use-helm-warning/');
     expect(guideIndex).toContain('/guides/verifying-navigational-warnings/');
     expect(appHtml).toContain("window.location.href='/guides/'");
