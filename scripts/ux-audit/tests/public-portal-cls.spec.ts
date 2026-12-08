@@ -193,6 +193,10 @@ test.describe('public portal CLS diagnostics', () => {
           source.selector.length > 0
         )
       )).toBe(true);
+      expect(
+        report.cumulativeShiftScore,
+        `${viewport.name} cumulative layout shift must remain below 0.1: ${JSON.stringify(report.shifts)}`,
+      ).toBeLessThan(0.1);
     });
   }
 });
