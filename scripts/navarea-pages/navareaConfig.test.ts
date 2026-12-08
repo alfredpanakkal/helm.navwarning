@@ -215,6 +215,21 @@ describe('Public user manual', () => {
   });
 });
 
+describe('First-visit onboarding', () => {
+  it('teaches the current map workflow and links to the manual', () => {
+    const onboarding = readFileSync(new URL('../../public/assets/js/onboarding.js', import.meta.url), 'utf8');
+    const appHtml = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+    expect((onboarding.match(/eyebrow:/g) || []).length).toBe(5);
+    expect(onboarding).toContain('manualLink: true');
+    expect(onboarding).toContain('navareaOnboardingManualLink');
+    expect(onboarding).toContain('marker shape indicates the main hazard category');
+    expect(onboarding).toContain('Data Bank');
+    expect(appHtml).toContain('id="navareaOnboardingManualLink" href="/manual/"');
+    expect((appHtml.match(/data-onboarding-step="/g) || []).length).toBe(5);
+    expect(appHtml).toContain('aria-valuemax="5"');
+  });
+});
+
 describe('Warning detail pages', () => {
   it('derives warning slugs from canonical_id regardless of prefix', () => {
     expect(warningSlug('NAVAREA XI 0451/26')).toBe('0451-26');
