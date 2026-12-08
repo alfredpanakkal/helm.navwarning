@@ -209,9 +209,9 @@ describe('NAVAREA regional routes and configuration', () => {
 
 describe('Public user manual', () => {
   it('publishes the current app instructions and safety limits', () => {
-    const manual = readFileSync(new URL('../../public/manual/index.html', import.meta.url), 'utf8');
+    const manual = readFileSync(new URL('../../public/manualindex.html', import.meta.url), 'utf8');
     const appHtml = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
-    expect(manual).toContain('<link rel="canonical" href="https://navarea.helmology.com/manual/">');
+    expect(manual).toContain('<link rel="canonical" href="https://navarea.helmology.com/manual">');
     for (const section of ['quick-start', 'map-workspace', 'regions', 'layers', 'symbols', 'warning-details', 'data-bank', 'voyage-planner', 'appearance', 'troubleshooting', 'safety']) {
       expect(manual).toContain('id="' + section + '"');
     }
@@ -224,7 +224,7 @@ describe('Public user manual', () => {
     expect(manual).toContain('"@type":"WebPage"');
     expect(manual).toContain('og:title');
     expect(appHtml).toContain('User Manual');
-    expect(appHtml).toContain('href="/manual/#quick-start"');
+    expect(appHtml).toContain('href="/manual#quick-start"');
     expect(appHtml).toContain('original text when supplied by the source');
     expect(appHtml).toContain('A previously saved warning snapshot may remain available');
     expect(appHtml).toContain('href="#info-developer"');
@@ -240,7 +240,7 @@ describe('First-visit onboarding', () => {
     expect(onboarding).toContain('navareaOnboardingManualLink');
     expect(onboarding).toContain('Marker shape indicates the main hazard category');
     expect(onboarding).toContain('Data Bank');
-    expect(appHtml).toContain('id="navareaOnboardingManualLink" href="/manual/"');
+    expect(appHtml).toContain('id="navareaOnboardingManualLink" href="/manual"');
     expect((appHtml.match(/data-onboarding-step="/g) || []).length).toBe(5);
     expect(appHtml).toContain('aria-valuemax="5"');
     expect(appHtml).toContain('id="navareaOnboardingCount" aria-live="polite">1 of 5');
@@ -267,8 +267,8 @@ describe('Maritime guides', () => {
     expect(guideIndex).toContain('Filter guide titles and summaries');
     expect(guideIndex).toContain('NAVAREA warnings');
     expect(guideIndex).toContain('"@type":"CollectionPage"');
-    expect(guideIndex).toContain('/guides/how-to-use-helm-warning/');
-    expect(guideIndex).toContain('/guides/verifying-navigational-warnings/');
+    expect(guideIndex).toContain('/guides/how-to-use-helm-warning');
+    expect(guideIndex).toContain('/guides/verifying-navigational-warnings');
     for (const slug of ['reading-warning-symbols', 'warning-coordinates-and-geometry', 'navarea-navtex-coastal-warnings']) {
       const article = readFileSync(new URL('../../public/guides/' + slug + '/index.html', import.meta.url), 'utf8');
       expect(article).toContain('class="table-scroll" role="region"');
