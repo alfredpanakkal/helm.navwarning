@@ -39,7 +39,7 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Run Public Portal Browser Tests
-        run: npx playwright test scripts/ux-audit/tests/public-portal-performance.spec.ts
+        run: npx playwright test scripts/ux-audit/tests/public-portal-performance.spec.ts scripts/ux-audit/tests/public-portal-cls.spec.ts
 
       - name: Run authenticated console reflow and drawer accessibility tests
         run: |
