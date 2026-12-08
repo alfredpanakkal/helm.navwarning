@@ -83,9 +83,9 @@ export function belongsToNavarea(warning, requested) {
 //                so data may be stale — NOT RELIABLE (NAVAREA V, Russian areas).
 // 'manual'     = no automated feed yet — reviewed manual entry only.
 export const FEED_STATUS = {
-  automated: { badge: 'feed-ok',    label: 'Automated ingestion — verified official feed' },
-  restricted: { badge: 'feed-warn', label: 'Not reliable — automatic crawling not permitted; data may be stale' },
-  manual: { badge: 'feed-none',    label: 'No automated feed — reviewed manual entry only' }
+  automated: { badge: 'feed-ok',    label: 'Automated feed — update timing varies' },
+  restricted: { badge: 'feed-warn', label: 'Restricted source — automatic updates unavailable; data may be stale' },
+  manual: { badge: 'feed-none',    label: 'Manual review — no automated feed' }
 };
 
 export function feedStatus(id) {
@@ -250,9 +250,11 @@ export function buildPageHtml(r) {
     '  <section>',
     '    <h2>About NAVAREA ' + r.id + '</h2>',
     '    <p>NAVAREA ' + r.id + ' is one of the 21 ocean regions of the World-Wide Navigational Warning Service (WWNWS), coordinated jointly by the International Maritime Organization (IMO) and the International Hydrographic Organization (IHO). The designated area coordinator is ' + r.authority + ', which issues and cancels the region&rsquo;s navigational warnings. ' + (r.ingest === 'automated'
-      ? 'Helm.Warning aggregates these broadcasts daily from its verified official feed and plots them on the live map.'
-      : 'Helm.Warning collects these broadcasts through its ingestion pipeline and plots them on the live map.') + '</p>',
-    '    <p class="lead-note">Ingestion status: <strong>' + feedStatus(r.id).label + '</strong>' + (r.sourceUrl ? ' &middot; Official source: <a href="' + r.sourceUrl + '" target="_blank" rel="noopener noreferrer">' + r.sourceLabel + '</a>' : '') + '</p>',
+      ? 'An automated source is available for this region. Update timing can vary; check the timestamp shown above and confirm the latest warning with the official coordinator.'
+      : r.ingest === 'manual'
+        ? 'Warnings for this region are added through a reviewed manual process. Updates may be delayed or incomplete; check the official coordinator for the latest broadcasts.'
+        : 'The source does not allow reliable automatic retrieval. Data shown here may be incomplete or out of date; check the official coordinator for current broadcasts.') + '</p>',
+    '    <p class="lead-note">Source status: <strong>' + feedStatus(r.id).label + '</strong>' + (r.sourceUrl ? ' &middot; Official coordinator source: <a href="' + r.sourceUrl + '" target="_blank" rel="noopener noreferrer">' + r.sourceLabel + '</a>' : '') + '</p>',
     '    <p>Helm.Warning is a convenience copy of these broadcasts, not an official source of Maritime Safety Information. Always verify against official channels (NAVTEX, Inmarsat SafetyNET) as required by SOLAS &mdash; see the <a href="/about">about and disclaimer</a> page for the full safety notice.</p>',
     '  </section>',
     '',
@@ -725,7 +727,7 @@ export function buildAboutPageHtml() {
     '',
     '  <section>',
     '    <h2>Data Sources</h2>',
-    '    <p>Warnings are aggregated from official NAVAREA coordinators operating under the World-Wide Navigational Warning Service (WWNWS), jointly coordinated by the International Maritime Organization (IMO) and the International Hydrographic Organization (IHO). Coverage spans all 21 NAVAREA regions worldwide, including the five Arctic areas (XVII&ndash;XXI). Data is refreshed daily from verified hydrographic authority feeds such as the UKHO, NGA, SHOM, AMSA, and the Japan Coast Guard.</p>',
+    '    <p>Warnings are collected from public information published by NAVAREA coordinators and other maritime authorities. The registry below shows the coordinator for each of the 21 regions and how HELM.WARNING receives its data. Some regions have an automated feed; others need manual review or cannot be fetched reliably. Update timing and coverage therefore differ by region.</p>',
     '  </section>',
     '',
     '  <section id="source-registry" aria-labelledby="source-registry-heading">',
@@ -735,14 +737,14 @@ export function buildAboutPageHtml() {
     '    <ul class="source-grid">',
     cards,
     '    </ul>',
-    '    <p>Helm.Warning ingests each region and plots the parsed warnings on the <a href="/">live map</a>. Every card carries an ingestion status: <span class="feed-badge feed-ok">green</span> = automated ingestion from a verified official feed; <span class="feed-badge feed-warn">amber</span> = not reliable, the source does not permit automatic crawling (bot-protected portal or no accessible publication endpoint), so data may be stale; <span class="feed-badge feed-none">grey</span> = no automated feed yet, warnings entered through the reviewed admin pipeline rather than an unofficial source. Regions with a verified source portal also link to it directly below the card.</p>',
+    '    <p>Feed labels describe how HELM.WARNING receives data, not whether a region is safe or whether every current warning is shown. <span class="feed-badge feed-ok">Green</span> means an automated feed is available; update timing can vary. <span class="feed-badge feed-warn">Amber</span> means the source cannot be fetched reliably by the automated pipeline, so data may be stale. <span class="feed-badge feed-none">Grey</span> means warnings are added through a reviewed manual process. A missing warning or an empty list does not mean the waters are clear. Use the linked coordinator source to check current broadcasts.</p>',
     '  </section>',
     '',
     '  <section>',
     '    <h2>Important Safety Disclaimer</h2>',
     '    <div class="disclaimer-box">',
     "      <p>Helm.Warning is a situational-awareness tool. It shows a convenience copy of NAVAREA and other maritime safety warnings gathered from public sources. It is not an official source of Maritime Safety Information.</p>",
-    '      <p>The map can lag behind the original broadcasts, miss warnings, or show them incorrectly. Always check the official broadcast (NAVTEX, SafetyNET, or the issuing authority) before relying on any warning.</p>',
+    '      <p>Information may be delayed, missing, incomplete or plotted in the wrong position. Check the complete original warning and confirm its current status with the issuing authority. Use the official GMDSS broadcast services available for the vessel, including NAVTEX or SafetyNET where applicable.</p>',
     "      <p>Official broadcasts and the Master's judgment take priority over anything shown here. Under SOLAS, responsibility for the safe navigation of the vessel stays with the Master. Helm.Warning must not be used as the sole or primary source for passage planning or navigation decisions.</p>",
     '    </div>',
     '  </section>',
