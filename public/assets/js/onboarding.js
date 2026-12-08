@@ -5,28 +5,35 @@
   var STORAGE_KEY = 'hw-navarea-onboarding-v1';
   var steps = [
     {
-      eyebrow: 'WELCOME',
-      title: 'What is Helm.Warning?',
-      body: 'Helm.Warning puts navigational warnings from different official sources on one map. It helps you see warnings around the world when planning or checking a voyage.',
-      note: 'You can use the map without signing in. Always use official warnings and onboard information for navigation.'
+      eyebrow: 'START HERE',
+      title: 'Warnings in one place',
+      body: 'HELM.WARNING collects public NAVAREA warning information in one map and searchable register. Use it to review the warnings held across the 21 regions.',
+      note: 'This is a supplementary review tool, not an official Maritime Safety Information service.'
     },
     {
-      eyebrow: 'THE MAP',
-      title: 'How do I read the map?',
-      body: 'Each mark shows a warning location. A warning may appear as a point, a line or a shaded area. Tap or click a mark to see more information.',
-      note: 'The map position may not be exact. Read the warning text and check the position before using it.'
+      eyebrow: 'CHOOSE A REGION',
+      title: 'Focus on a NAVAREA',
+      body: 'Use the NAVAREA selector above the map to choose one of the 21 regions. Select All NAVAREAs to return to the global view. The Data Bank also has a directory of regional pages.',
+      note: 'Region selection filters the warnings shown. It does not confirm that the source data is complete.'
     },
     {
-      eyebrow: 'FIND WARNINGS',
-      title: 'How do I find my area?',
-      body: 'Choose a NAVAREA to see warnings for that region, or select the global view to see the wider picture. Use the Map and Data Bank views to browse warnings.',
-      note: 'You can also use the available filters to narrow the warnings shown on the screen.'
+      eyebrow: 'READ THE MAP',
+      title: 'Open a warning',
+      body: 'Marker shape indicates the main hazard category; marker colour indicates severity. A warning may be shown as a point, circle, line or shaded area. Select a marker to open its details.',
+      note: 'The plotted shape is an interpretation of available warning data. Some warnings have no usable geometry and will not appear as map markers.'
     },
     {
-      eyebrow: 'CHECK BEFORE USE',
-      title: 'What should I check?',
-      body: 'Open a warning and check its number, message, location, dates and status. Make sure it is still in force and read the original message.',
-      note: 'This website is a helper, not an official navigation source. Always confirm important information with current official broadcasts, publications and your onboard systems.'
+      eyebrow: 'SEARCH THE REGISTER',
+      title: 'Use the Data Bank',
+      body: 'Open Data Bank from the main navigation. Search by warning number, place or bulletin text, then filter by NAVAREA, severity or category. Select a record to inspect its details.',
+      note: 'A warning can appear in the register without a map shape. Bulletin text may also be incomplete while it is being retrieved.'
+    },
+    {
+      eyebrow: 'VERIFY BEFORE USE',
+      title: 'Check the original warning',
+      body: 'Check the warning number, issuing coordinator, issue and validity information, status, coordinates and complete original bulletin. Confirm the latest version through the official broadcasts and onboard sources used by your vessel.',
+      note: 'HELM.WARNING does not replace NAVTEX, SafetyNET, ECDIS, approved publications or the Master\'s judgment.',
+      manualLink: true
     }
   ];
 
@@ -38,6 +45,7 @@
     var eyebrow = modal.querySelector('#navareaOnboardingEyebrow');
     var body = modal.querySelector('#navareaOnboardingBody');
     var note = modal.querySelector('#navareaOnboardingNote');
+    var manualLink = modal.querySelector('#navareaOnboardingManualLink');
     var count = modal.querySelector('#navareaOnboardingCount');
     var progress = modal.querySelector('#navareaOnboardingProgress');
     var back = modal.querySelector('[data-onboarding-back]');
@@ -66,6 +74,7 @@
       title.textContent = step.title;
       body.textContent = step.body;
       note.textContent = step.note;
+      if (manualLink) manualLink.hidden = !step.manualLink;
       count.textContent = (current + 1) + ' of ' + steps.length;
       progress.style.width = (((current + 1) / steps.length) * 100) + '%';
       var progressTrack = progress.parentNode;
@@ -129,6 +138,8 @@
     back.addEventListener('click', retreat);
     skip.addEventListener('click', function () { closeGuide(true); });
     close.addEventListener('click', function () { closeGuide(false); });
+    if (manualLink) manualLink.addEventListener('click', function () { closeGuide(true); });
+
     dots.forEach(function (dot) {
       dot.addEventListener('click', function () {
         var index = Number(dot.getAttribute('data-onboarding-step'));
