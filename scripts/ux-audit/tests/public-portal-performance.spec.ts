@@ -179,7 +179,7 @@ test.describe('public workspace interaction regressions', () => {
     await page.setViewportSize({ width: 320, height: 844 });
     await installPublicApiMock(page, emptyState());
     await page.addInitScript(() => localStorage.setItem('hw-navarea', 'NA VIII'));
-    await page.goto('/?embed=map', { waitUntil: 'domcontentloaded' });
+    await page.goto('/?embed=map&tab=info', { waitUntil: 'domcontentloaded' });
 
     await expect(page.locator('html')).toHaveClass(/map-embed/);
     await expect(page.locator('.site-header')).toBeHidden();
@@ -193,6 +193,16 @@ test.describe('public workspace interaction regressions', () => {
     await expect(page.locator('#map')).toHaveClass(/leaflet-container/, { timeout: 30_000 });
 
     await expect.poll(async () => page.locator('#mapNavAreaSelect').inputValue()).toBe('');
+    await expect(page.locator('#tab-map')).toHaveClass(/active/);
+    const center = await page.evaluate(() => {
+      const map = (window as Window & {
+        leafletMap?: { getCenter: () => { lat: number; lng: number } };
+      }).leafletMap;
+      const point = map?.getCenter();
+      return point ? { lat: point.lat, lng: point.lng } : null;
+    });
+    expect(center?.lat).toBeCloseTo(20, 0);
+    expect(center?.lng).toBeCloseTo(0, 0);
     for (const width of [320, 768, 1440]) {
       await page.setViewportSize({ width, height: 844 });
       const bounds = await page.locator('.map-container').boundingBox();
