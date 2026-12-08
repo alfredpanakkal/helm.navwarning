@@ -51,7 +51,7 @@ async function installStablePublicFixtures(page: Page) {
 
     try {
       const observer = new PerformanceObserver((list) => {
-        for (const entry of list.getEntries() as Array<LayoutShift & {
+        for (const entry of list.getEntries() as Array<PerformanceEntry & { value: number; hadRecentInput: boolean; } & {
           sources?: Array<{ node: Node | null; previousRect: DOMRect; currentRect: DOMRect }>;
         }>) {
           records.push({
@@ -116,8 +116,8 @@ test.describe('public portal CLS diagnostics', () => {
             startTime: number;
             sources: Array<{
               selector: string;
-              previousRect: DOMRectJSON;
-              currentRect: DOMRectJSON;
+              previousRect: { x: number; y: number; width: number; height: number };
+              currentRect: { x: number; y: number; width: number; height: number };
             }>;
           }> | null;
         }).__navareaLayoutShifts;
