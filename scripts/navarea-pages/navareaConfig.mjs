@@ -189,9 +189,9 @@ export function buildPageHtml(r) {
   const path = canonicalPath(r.id);
   const url = SITE_URL + path;
   const mapHref = navareaMapHref(r.id);
-  const title = 'NAVAREA ' + r.id + ' Navigational Warnings | Helm.Warning';
-  const description = 'Live NAVAREA ' + r.id + ' navigational warnings (' + r.shortLabel + '). View in-force maritime safety information for ' + r.waters + ', read the original warning bulletins, and open the region on the interactive Helm.Warning map.';
-  const lead = 'NAVAREA ' + r.id + ' covers ' + r.waters + '. This page lists the in-force navigational warnings Helm.Warning currently holds for the region, as broadcast by the area coordinator, ' + r.authority + ', under the World-Wide Navigational Warning Service (WWNWS).';
+  const title = 'NAVAREA ' + r.id + ' Navigational Warnings | HELM.WARNING';
+  const description = 'Warning records held by HELM.WARNING for NAVAREA ' + r.id + ' (' + r.shortLabel + '). View available bulletin text, regional coverage and the official coordinator source.';
+  const lead = 'NAVAREA ' + r.id + ' covers ' + r.waters + '. This page lists warning records currently held by HELM.WARNING for the region. The collection method and update timing vary; check the coordinator source and official broadcasts for the latest information.';
   const jsonLd = '{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[' +
     '{"@type":"ListItem","position":1,"name":"Home","item":"' + SITE_URL + '/"},' +
     '{"@type":"ListItem","position":2,"name":"NAVAREA ' + r.id + '","item":"' + url + '"}]}';
@@ -241,7 +241,7 @@ export function buildPageHtml(r) {
     '    <p id="dataStatus" class="lead-note" role="status">Loading saved warning snapshot&hellip;</p>',
     '    <div id="warningList" aria-live="polite"></div>',
     '    <p id="emptyState" class="empty" hidden>No in-force warnings for NAVAREA ' + r.id + ' are currently held in the HELM.WARNING database. The source may have no current warnings, or the latest data may not have reached this site. An empty list does not mean the waters are clear; check the official coordinator broadcasts.</p>',
-    '    <p id="errorState" class="error" hidden role="alert">The live warning list for NAVAREA ' + r.id + ' could not be loaded right now. The regional information on this page is still valid &mdash; retry later, use the live map, or check the official coordinator broadcasts.</p>',
+    '    <p id="errorState" class="error" hidden role="alert">The warning list for NAVAREA ' + r.id + ' could not be loaded. Retry later and check the timestamp on any saved snapshot. Confirm current warnings with the official coordinator broadcasts.</p>',
     '    <button id="loadMore" type="button" hidden>Load more warnings</button>',
     '    <noscript><p class="muted">Enable JavaScript to load the live warning list for this region.</p></noscript>',
     '    <p class="lead-note">Original bulletin text is shown when it is available. Warnings without plottable coordinates are still listed here, with the available record details.</p>',
@@ -728,7 +728,7 @@ export function buildAboutPageHtml() {
     '',
     '  <section>',
     '    <h2>Data Sources</h2>',
-    '    <p>Warnings are collected from public information published by NAVAREA coordinators and other maritime authorities. The registry below shows the coordinator for each of the 21 regions and how HELM.WARNING receives its data. Some regions have an automated feed; others need manual review or cannot be fetched reliably. Update timing and coverage therefore differ by region.</p>',
+    '    <p>HELM.WARNING collects public warning information from NAVAREA coordinators and maritime authorities. The <a href="https://iho.int/en/navigation-warnings-on-the-web" target="_blank" rel="noopener noreferrer">IHO coordinator directory</a> links to official sources; not all coordinators publish warnings on the web. Feed status below describes how HELM.WARNING collects data, not whether every current warning is present.</p>',
     '  </section>',
     '',
     '  <section id="source-registry" aria-labelledby="source-registry-heading">',
