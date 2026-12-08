@@ -225,6 +225,9 @@ describe('Public user manual', () => {
     expect(manual).toContain('og:title');
     expect(appHtml).toContain('User Manual');
     expect(appHtml).toContain('href="/manual/#quick-start"');
+    expect(appHtml).toContain('original text when supplied by the source');
+    expect(appHtml).toContain('A previously saved warning snapshot may remain available');
+    expect(appHtml).toContain('href="#info-developer"');
   });
 });
 
