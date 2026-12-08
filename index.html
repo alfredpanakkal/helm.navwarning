@@ -1317,33 +1317,32 @@ body.is-mobile-map-device.mobile-map-expanded .mobile-map-restore { display: inl
   <details class="info-section" open>
     <summary>About HELM.WARNING</summary>
     <div class="info-section-body">
-      <p>HELM.WARNING is a free interactive map of maritime navigational warnings, built to support situational awareness and passage planning.</p>
-      <p>Warnings from official NAVAREA coordinators are plotted on a map to help watchkeepers identify potential hazards, including danger areas, firing exercises, drifting hazards, and subsea operations.</p>
-      <p>Explore warnings across all 21 NAVAREA regions, including the Arctic. No account is required.</p>
-      <p><a href="/?tab=sources" onclick="event.preventDefault();switchTab('sources')">Explore NAVAREA regions →</a></p>
+      <p>HELM.WARNING brings navigational warnings from public maritime sources into one map and searchable register. It helps bridge teams review warnings across the 21 NAVAREA regions.</p>
+      <p>Open a map symbol or a Data Bank record to read the warning details. Regional pages also show the original bulletin text when it is available.</p>
+      <p><a href="/?tab=sources" onclick="event.preventDefault();switchTab('sources')">Browse the 21 NAVAREA regions and their sources →</a></p>
+    </div>
+  </details>
+  <details class="info-section">
+    <summary>How the data is collected</summary>
+    <div class="info-section-body">
+      <p>HELM.WARNING collects warning information published by NAVAREA coordinators and maritime authorities. The method differs by region: some sources have automated feeds, some need reviewed manual entry, and some do not allow reliable automated access.</p>
+      <p>The source registry shows the current collection method and links to official source pages where available. A feed label describes the collection method; it does not confirm that every current warning is present.</p>
+      <p><a href="/?tab=sources" onclick="event.preventDefault();switchTab('sources')">View source status for each region →</a></p>
     </div>
   </details>
   <details class="info-section" open>
-    <summary>Sources &amp; Coverage</summary>
+    <summary>Safety notice</summary>
     <div class="info-section-body">
-      <p>HELM.WARNING collects navigational warnings from official maritime and hydrographic authorities.</p>
-      <p>Coverage includes 21 NAVAREA regions worldwide. Feed availability varies by region, and some warnings require reviewed manual entry.</p>
-      <p><a href="/?tab=sources" onclick="event.preventDefault();switchTab('sources')">View all 21 NAVAREA regions →</a></p>
-    </div>
-  </details>
-  <details class="info-section" open>
-    <summary>Safety Disclaimer</summary>
-    <div class="info-section-body">
-      <p>HELM.WARNING is a situational-awareness tool, not an official source of Maritime Safety Information (MSI).</p>
-      <p>Warnings may be delayed, incomplete, or incorrectly plotted. Always verify warnings against official NAVTEX, SafetyNET, or issuing-authority broadcasts before acting.</p>
-      <p>Official broadcasts and the Master's judgment take priority. HELM.WARNING must not be used as the sole or primary source for navigation or passage planning.</p>
+      <p>HELM.WARNING is for situational awareness. It is not an official source of Maritime Safety Information (MSI).</p>
+      <p>Warnings may be delayed, missing, incomplete or plotted incorrectly. Read the original bulletin and confirm the latest status with the issuing authority and the official GMDSS broadcasts available to your vessel, including NAVTEX or SafetyNET where applicable.</p>
+      <p>Official broadcasts, approved charts and publications, onboard systems and the Master's judgment take priority. The Master remains responsible for the safe navigation of the vessel. Do not use HELM.WARNING as the sole source for navigation or passage planning.</p>
       <details class="info-sub">
-        <summary>Read the full safety disclaimer →</summary>
+        <summary>Full safety disclaimer →</summary>
         <div class="info-sub-body">
           <div class="disclaimer-box">
-            <p>Helm.Warning is a situational-awareness tool. It shows a convenience copy of NAVAREA and other maritime safety warnings gathered from public sources. It is not an official source of Maritime Safety Information.</p>
-            <p>The map can lag behind the original broadcasts, miss warnings, or show them incorrectly. Always check the official broadcast (NAVTEX, SafetyNET, or the issuing authority) before relying on any warning.</p>
-            <p>Official broadcasts and the Master's judgment take priority over anything shown here. Under SOLAS, responsibility for the safe navigation of the vessel stays with the Master. Helm.Warning must not be used as the sole or primary source for passage planning or navigation decisions.</p>
+            <p>HELM.WARNING displays convenience copies of NAVAREA and other maritime safety warnings collected from public sources. It is not an official MSI service and does not replace the vessel's required GMDSS equipment or procedures.</p>
+            <p>The map and register may lag behind the original broadcasts, omit warnings, contain incomplete text or show incorrect positions. A warning's presence, absence or plotted geometry must not be treated as confirmation of its current status or navigational effect.</p>
+            <p>Always consult the current official warning from the responsible coordinator and the applicable GMDSS broadcast. Use approved charts, publications and onboard systems. Official information and the Master's judgment take priority. Responsibility for safe navigation remains with the Master.</p>
           </div>
         </div>
       </details>
@@ -1352,38 +1351,45 @@ body.is-mobile-map-device.mobile-map-expanded .mobile-map-restore { display: inl
   <details class="info-section" open id="faq">
     <summary>Frequently Asked Questions</summary>
     <div class="info-section-body">
-      <p>Answers to common questions about navigational warnings, data coverage, and using HELM.WARNING.</p>
       <details class="faq-item">
         <summary>Is HELM.WARNING free?</summary>
-        <div class="faq-answer"><p>Yes. HELM.WARNING is completely free. There is no account, sign-up, or paid tier. The map, regional pages, and warning details are available to everyone.</p></div>
+        <div class="faq-answer"><p>Yes. The public map, Data Bank and regional pages are free to use. No account is required.</p></div>
       </details>
       <details class="faq-item">
         <summary>What is a NAVAREA warning?</summary>
-        <div class="faq-answer"><p>A navigational warning is a maritime safety message about hazards or activities that may affect safe navigation.</p><p>Examples include firing exercises, drifting hazards, subsea operations, offshore installations, and disabled vessels.</p><p>The world's oceans are divided into 21 NAVAREA regions, each with a designated coordinator responsible for issuing, updating, and cancelling warnings under the World-Wide Navigational Warning Service (WWNWS).</p></div>
+        <div class="faq-answer"><p>It is a navigational warning broadcast for a NAVAREA region. It reports hazards or activities that may affect safe navigation, such as firing exercises, drifting objects, subsea work or changes to aids to navigation.</p></div>
       </details>
       <details class="faq-item">
-        <summary>Where does the data come from?</summary>
-        <div class="faq-answer"><p>HELM.WARNING collects publicly available warnings from official NAVAREA coordinators and maritime authorities.</p><p>Sources include the UK Hydrographic Office (UKHO), National Geospatial-Intelligence Agency (NGA), India's hydrographic authorities, Japan Coast Guard, and Australian Maritime Safety Authority (AMSA).</p><p>Original bulletin text is preserved alongside parsed warning information.</p></div>
+        <summary>Where does the information come from?</summary>
+        <div class="faq-answer"><p>From public warning information published by NAVAREA coordinators and maritime authorities. Open the source registry to see each region's coordinator, collection status and available official source link.</p></div>
       </details>
       <details class="faq-item">
-        <summary>How fresh is the data?</summary>
-        <div class="faq-answer"><p>Verified automated feeds are updated according to their ingestion schedules. Many are checked daily, while some may be updated more frequently.</p><p>Warnings can be cancelled or superseded at any time. Always check the issuing authority for the latest information.</p></div>
+        <summary>How often is the information updated?</summary>
+        <div class="faq-answer"><p>It depends on the region and its source. Automated feeds run on their configured schedule; some regions are updated through reviewed manual entry, while other sources cannot be fetched reliably. Check the update time shown in the app and confirm the latest status with the issuing authority.</p></div>
       </details>
       <details class="faq-item">
-        <summary>Can I use it for passage planning?</summary>
-        <div class="faq-answer"><p>HELM.WARNING can support situational awareness and passage planning, but it is not an official MSI distributor.</p><p>It may contain delayed, incomplete, or incorrectly plotted warnings. It does not replace official broadcasts, ECDIS, or required navigational publications.</p></div>
+        <summary>Why is a warning missing from the map?</summary>
+        <div class="faq-answer"><p>A warning may not have usable coordinates, or its position may not be supported by the map geometry. It can still appear in the regional warning list or Data Bank with its original text. Check the bulletin itself; do not assume an unplotted warning is irrelevant.</p></div>
       </details>
       <details class="faq-item">
-        <summary>Why does my region show no warnings?</summary>
-        <div class="faq-answer"><p>The coordinator may have no warnings currently in force, or the region may not have a verified automated feed.</p><p>Some regions rely on reviewed manual entry. A region with no displayed warnings is not necessarily free of navigational hazards.</p></div>
+        <summary>Why does a region show no warnings?</summary>
+        <div class="faq-answer"><p>The source may have no warnings currently listed, the feed may not have updated, or the region may rely on manual entry. An empty list does not mean the area is free of hazards. Check the coordinator's current broadcasts.</p></div>
       </details>
       <details class="faq-item">
-        <summary>Does it work at sea, on a slow connection?</summary>
-        <div class="faq-answer"><p>HELM.WARNING is designed to remain lightweight and usable on limited connections.</p><p>However, retrieving live warnings requires an internet connection. Save or copy the official bulletins you need before losing connectivity.</p></div>
+        <summary>Can I use HELM.WARNING for passage planning?</summary>
+        <div class="faq-answer"><p>Use it as a supplementary review tool only. Confirm every relevant warning against current official broadcasts, approved charts and publications, and the vessel's onboard systems. It does not replace ECDIS, NAVTEX, SafetyNET or required navigational publications.</p></div>
       </details>
       <details class="faq-item">
-        <summary>Who builds and maintains it?</summary>
-        <div class="faq-answer"><p>HELM.WARNING is built by Alfred Panakkal Jose, a serving deck officer and Full-Stack Developer.</p><p>Learn more in the <a href="#info-developer" onclick="event.preventDefault();document.getElementById('info-developer').open=true;document.getElementById('info-developer').scrollIntoView()">About the Developer</a> section.</p></div>
+        <summary>Does it work without an internet connection?</summary>
+        <div class="faq-answer"><p>No. The map tiles and current warning data need an internet connection. If connectivity may be lost, obtain and retain the official warnings and publications required for the voyage before departure or before entering the coverage gap.</p></div>
+      </details>
+      <details class="faq-item">
+        <summary>Does HELM.WARNING replace NAVTEX or SafetyNET?</summary>
+        <div class="faq-answer"><p>No. It is not a GMDSS receiver or an official MSI broadcast service. Continue the required radio watch and use the official services and procedures applicable to your vessel.</p></div>
+      </details>
+      <details class="faq-item">
+        <summary>Who maintains the project?</summary>
+        <div class="faq-answer"><p>HELM.WARNING is developed and maintained by Alfred Panakkal Jose, a serving deck officer and software developer.</p></div>
       </details>
     </div>
   </details>
