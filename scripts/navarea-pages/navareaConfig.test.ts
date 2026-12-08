@@ -126,10 +126,10 @@ describe('NAVAREA regional routes and configuration', () => {
       expect(html).toContain('<span>HELM.WARNING</span>');
       expect(html).toContain('aria-label="Breadcrumb"');
       expect(html).toContain('{"id":"' + r.id + '","code":"NA ' + r.id + '"}');
-      expect(html).toContain('Ingestion status: <strong>' + feedStatus(r.id).label + '</strong>');
+      expect(html).toContain('Source status: <strong>' + feedStatus(r.id).label + '</strong>');
       expect(html).toContain('id="dataStatus"');
       if (r.sourceUrl) {
-        expect(html).toContain('Official source: <a href="' + r.sourceUrl + '" target="_blank" rel="noopener noreferrer">' + r.sourceLabel + '</a>');
+        expect(html).toContain('Official coordinator source: <a href="' + r.sourceUrl + '" target="_blank" rel="noopener noreferrer">' + r.sourceLabel + '</a>');
       }
       for (const o of NAVAREA_REGIONS) {
         expect(html).toContain('href="/navarea/' + o.id + '"');
@@ -151,8 +151,8 @@ describe('NAVAREA regional routes and configuration', () => {
     expect(html).toContain('data-theme-set="light"');
     expect(html).toContain("localStorage.getItem('hw-theme')");
     // And the safety disclaimer.
-    expect(html).toContain('Important Safety Disclaimer');
-    expect(html).toContain('not an official source of Maritime Safety Information');
+    expect(html).toContain('Safety notice');
+    expect(html).toContain('not an official Maritime Safety Information (MSI) service');
     for (const r of NAVAREA_REGIONS) {
       expect(html).toContain('class="source-card" href="/navarea/' + r.id + '"');
       expect(html).toContain('<span class="source-id">NAVAREA ' + r.id + '</span>');
