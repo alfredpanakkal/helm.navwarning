@@ -207,7 +207,7 @@ describe('Public user manual', () => {
     expect(manual).toContain('local storage');
     expect(manual).toContain('rhumb-line');
     expect(manual).toContain('NAVTEX or SafetyNET');
-    expect(manual).toContain('not an official MSI service');
+    expect(manual).toContain('not an official Maritime Safety Information service');
     expect(manual).toContain('map-layers-alt-base-voyager.png');
     expect(manual).toContain('modal-warning-details.png');
     expect(appHtml).toContain('User Manual');
