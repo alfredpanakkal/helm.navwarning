@@ -3693,7 +3693,7 @@ document.addEventListener('DOMContentLoaded', async ()=>{
   populateSources();
   attachGearLongPress();
   await loadWarnings();
-  maybeShowNavAreaHint();
+  if (!isMapEmbed) maybeShowNavAreaHint();
 });
 
 // Click outside to dismiss desktop settings popover
