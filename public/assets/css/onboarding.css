@@ -24,6 +24,14 @@
 .navarea-onboarding h2 { margin: 0 42px 14px 0; color: var(--ink-primary); font: 600 clamp(24px, 5vw, 32px)/1.15 var(--font-family-base); letter-spacing: -.035em; }
 .navarea-onboarding-body { margin: 0 0 18px; color: var(--ink-body); font: 400 15px/1.7 var(--font-family-base); }
 .navarea-onboarding-note { margin: 0; padding: 12px 14px; border-left: 3px solid var(--sev-high); background: var(--surface-subtle); border-radius: 0 9px 9px 0; color: var(--ink-secondary); font: 400 13px/1.6 var(--font-family-base); }
+.navarea-onboarding-manual-link {
+  display: inline-flex; align-items: center; min-height: 40px; margin-top: 14px;
+  color: var(--accent); font: 600 13px var(--font-family-base);
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.navarea-onboarding-manual-link:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px;
+}
 .navarea-onboarding-footer { display: flex; align-items: center; gap: 12px; margin-top: 26px; }
 .navarea-onboarding-count { margin-right: auto; color: var(--ink-tertiary); font: 500 12px var(--font-family-base); font-variant-numeric: tabular-nums; }
 .navarea-onboarding-back, .navarea-onboarding-next, .navarea-onboarding-skip {
@@ -34,7 +42,7 @@
 .navarea-onboarding-next { border: 1px solid var(--accent); background: var(--accent); color: var(--canvas); }
 .navarea-onboarding-skip { border: 0; background: transparent; color: var(--ink-secondary); padding: 0 8px; }
 .navarea-onboarding-progress { height: 3px; margin: 22px 0 0; border-radius: 99px; background: var(--hairline); overflow: hidden; }
-.navarea-onboarding-progress span { display: block; height: 100%; width: 25%; background: var(--accent); transition: width .2s ease; }
+.navarea-onboarding-progress span { display: block; height: 100%; width: 20%; background: var(--accent); transition: width .2s ease; }
 .navarea-onboarding-dots { display: flex; align-items: center; gap: 8px; margin-top: 16px; }
 .navarea-onboarding-dots button {
   display: flex; flex: 0 0 44px; align-items: center; justify-content: center;

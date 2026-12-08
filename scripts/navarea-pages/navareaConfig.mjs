@@ -14,27 +14,27 @@
 export const SITE_URL = 'https://navarea.helmology.com';
 
 export const NAVAREA_REGIONS = [
-  { id: 'I',     shortLabel: 'North Atlantic / UK',           waters: 'the Northeast Atlantic, North Sea and waters around the United Kingdom and Ireland', authority: 'the United Kingdom Hydrographic Office (UKHO)', ingest: 'automated', sourceUrl: 'https://msi.admiralty.co.uk/RadioNavigationalWarnings', sourceLabel: 'UKHO Admiralty radio navigational warnings' },
-  { id: 'II',    shortLabel: 'East Atlantic',                waters: 'the Northeast Atlantic and Bay of Biscay', authority: 'the Service Hydrographique et Oceanographique de la Marine (SHOM, France)', ingest: 'manual' },
-  { id: 'III',   shortLabel: 'Mediterranean',                waters: 'the Mediterranean and Black Seas', authority: 'the Instituto Hidrografico de la Marina (IHM, Spain)', ingest: 'automated', sourceUrl: 'https://armada.defensa.gob.es/ihm/XML/navareas_crudo.xml', sourceLabel: 'IHM Armada (Spain) NAVAREA XML snapshot' },
-  { id: 'IV',    shortLabel: 'West Atlantic',                waters: 'the Western North Atlantic and Gulf of Mexico', authority: 'the National Geospatial-Intelligence Agency (NGA, United States)', ingest: 'automated', sourceUrl: 'https://msi.nga.mil/apology_objects/DailyMemIV.txt', sourceLabel: 'NGA (US) Daily Memo IV' },
-  { id: 'V',     shortLabel: 'Brazil / SW Atlantic',         waters: 'the Southwest Atlantic off Brazil', authority: 'the Diretoria de Hidrografia e Navegacao (DHN, Brazil)', ingest: 'restricted', sourceUrl: 'https://www.marinha.mil.br/chm/dados-do-segnav-aviso-radio-nautico-tela/avisos-radio-nauticos-e-sar', sourceLabel: 'CHM Marinha (Brazil) portal' },
-  { id: 'VI',    shortLabel: 'Argentina / SE Atlantic',      waters: 'the Southeast Atlantic off Argentina', authority: 'the Servicio de Hidrografia Naval (SHN, Argentina)', ingest: 'manual' },
-  { id: 'VII',   shortLabel: 'South Africa',                 waters: 'the waters off South Africa and the Southern Ocean', authority: 'the South African Navy Hydrographic Office', ingest: 'automated', sourceUrl: 'https://www.sanho.co.za/notices_mariners/navarea_v11_messages.htm?b2=NAVAREA+VII', sourceLabel: 'SANHO (South Africa) notices to mariners' },
-  { id: 'VIII',  shortLabel: 'Indian Ocean',                 waters: 'the North Indian Ocean', authority: 'the Indian Navy Hydrographic Department (INHD)', ingest: 'automated', sourceUrl: 'https://hydrobharat.gov.in/navarea-warnings', sourceLabel: 'NHO India — HydroBharat portal' },
-  { id: 'IX',    shortLabel: 'Red Sea / Persian Gulf',        waters: 'the Red Sea, Persian Gulf and Arabian Sea', authority: 'the Pakistan Navy Hydrographic Department (PNHD)', ingest: 'automated', sourceUrl: 'https://hydrography.paknavy.gov.pk/navarea-ix-warnings/', sourceLabel: 'Pakistan Navy Hydrographic Department' },
-  { id: 'X',     shortLabel: 'Australia',                    waters: 'the waters off Australia and the Coral Sea', authority: 'the Australian Maritime Safety Authority (AMSA)', ingest: 'automated', sourceUrl: 'https://www.operations.amsa.gov.au/AMSA.Web.MSIPublication/Home', sourceLabel: 'AMSA / RCC Australia MSI publication' },
-  { id: 'XI',    shortLabel: 'East Asia / Japan',            waters: 'the waters off East Asia, the South China Sea and Japan', authority: 'the Japan Coast Guard (JCG)', ingest: 'automated', sourceUrl: 'https://www1.kaiho.mlit.go.jp/TUHO/keiho/navarea11_en.html', sourceLabel: 'Japan Coast Guard (Kaiho)' },
-  { id: 'XII',   shortLabel: 'East Pacific',                waters: 'the Eastern Pacific and waters off the United States West Coast', authority: 'the National Geospatial-Intelligence Agency (NGA, United States)', ingest: 'automated', sourceUrl: 'https://msi.nga.mil/apology_objects/DailyMemXII.txt', sourceLabel: 'NGA (US) Daily Memo XII' },
-  { id: 'XIII',  shortLabel: 'NW Pacific / Okhotsk',         waters: 'the Northwest Pacific and Sea of Okhotsk', authority: 'the Federal Agency for Maritime and River Transport of Russia (Rosmorrechflot)', ingest: 'restricted' },
-  { id: 'XIV',   shortLabel: 'New Zealand / S. Pacific',     waters: 'the waters off New Zealand and the South Pacific', authority: 'Land Information New Zealand (LINZ)', ingest: 'manual' },
-  { id: 'XV',    shortLabel: 'Chile / SE Pacific',            waters: 'the Southeast Pacific off Chile', authority: 'the Servicio Hidrografico y Oceanografico de la Armada de Chile (SHOA)', ingest: 'manual' },
-  { id: 'XVI',   shortLabel: 'Peru / E. South Pacific',      waters: 'the Southeast Pacific off Peru', authority: 'the Direccion de Hidrografia y Navegacion (DHN, Peru)', ingest: 'manual' },
-  { id: 'XVII',  shortLabel: 'Arctic Canada (West)',         waters: 'the Arctic waters of Western Canada', authority: 'the Canadian Coast Guard (CCG)', ingest: 'manual' },
-  { id: 'XVIII', shortLabel: 'Arctic Canada (East)',         waters: 'the Arctic waters of Eastern Canada', authority: 'the Canadian Coast Guard (CCG)', ingest: 'manual' },
-  { id: 'XIX',   shortLabel: 'Arctic Norway',                waters: 'the Arctic waters off Norway', authority: 'the Norwegian Coastal Administration', ingest: 'automated', sourceUrl: 'https://kyvreports.kystverket.no/NavcoReport/navareaxixvarsler.aspx', sourceLabel: 'Kystverket NavcoReport' },
-  { id: 'XX',    shortLabel: 'Arctic Russia (Kara/Laptev)',  waters: 'the Arctic waters of Russia including the Kara and Laptev Seas', authority: 'the Federal Agency for Maritime and River Transport of Russia (Rosmorrechflot)', ingest: 'restricted' },
-  { id: 'XXI',   shortLabel: 'Arctic Russia (East Siberian)', waters: 'the Arctic waters of Russia including the East Siberian Sea', authority: 'the Federal Agency for Maritime and River Transport of Russia (Rosmorrechflot)', ingest: 'restricted' }
+  { id: 'I', shortLabel: 'North Atlantic / UK', waters: 'the Northeast Atlantic, North Sea and waters around the United Kingdom and Ireland', authority: 'the United Kingdom Hydrographic Office (UKHO)', ingest: 'automated', sourceUrl: 'https://msi.admiralty.co.uk/RadioNavigationalWarnings', sourceLabel: 'UKHO radio navigational warnings' },
+  { id: 'II', shortLabel: 'East Atlantic', waters: 'the eastern North Atlantic, Bay of Biscay and adjacent waters off West Africa', authority: 'the Service Hydrographique et Océanographique de la Marine (SHOM, France)', ingest: 'manual', sourceUrl: 'https://diffusion.shom.fr/navarea-en-vigueur', sourceLabel: 'SHOM — NAVAREA II warnings in force' },
+  { id: 'III', shortLabel: 'Mediterranean', waters: 'the Mediterranean and Black Seas', authority: 'the Instituto Hidrográfico de la Marina (IHM, Spain)', ingest: 'automated', sourceUrl: 'https://www.armada.mde.es/ArmadaPortal/page/Portal/ArmadaEspannola/ciencia_ihm_1/prefLang-es/02_ProductosServicios--02_NAVAREAS', sourceLabel: 'IHM Armada — NAVAREA warnings' },
+  { id: 'IV', shortLabel: 'West Atlantic', waters: 'the western North Atlantic and Gulf of Mexico', authority: 'the National Geospatial-Intelligence Agency (NGA, United States)', ingest: 'automated', sourceUrl: 'https://msi.nga.mil/NavWarnings', sourceLabel: 'NGA — NAVAREA IV warnings' },
+  { id: 'V', shortLabel: 'Brazil / SW Atlantic', waters: 'the Southwest Atlantic off Brazil', authority: 'the Diretoria de Hidrografia e Navegação (DHN, Brazil)', ingest: 'restricted', sourceUrl: 'https://www.marinha.mil.br/chm/dados-do-segnav-aviso-radio-nautico-tela/radio-navigational-warnings-and-sar-warnings', sourceLabel: 'CHM Marinha — radio navigational warnings' },
+  { id: 'VI', shortLabel: 'Argentina / SE Atlantic', waters: 'the South Atlantic off Argentina', authority: 'the Servicio de Hidrografía Naval (SHN, Argentina)', ingest: 'manual', sourceUrl: 'https://www.hidro.gov.ar/nautica/RadioavisosNauticos.asp?op=8', sourceLabel: 'SHN — radio navigational warnings' },
+  { id: 'VII', shortLabel: 'South Africa', waters: 'waters off southern Africa and adjoining South Atlantic and Indian Ocean sectors', authority: 'the South African Navy Hydrographic Office (SANHO)', ingest: 'automated', sourceUrl: 'https://www.sanho.co.za/', sourceLabel: 'SANHO — South African Hydrographic Office' },
+  { id: 'VIII', shortLabel: 'Indian Ocean', waters: 'the North Indian Ocean, including the Arabian Sea and Bay of Bengal', authority: 'the Indian Naval Hydrographic Office (INHO)', ingest: 'automated', sourceUrl: 'https://hydrobharat.gov.in/navigational-warnings/', sourceLabel: 'Indian Naval Hydrographic Office — navigational warnings' },
+  { id: 'IX', shortLabel: 'Red Sea / Persian Gulf', waters: 'the Red Sea, Gulf of Aden, Persian Gulf and Arabian Sea', authority: 'the Pakistan Navy Hydrographic Department (PNHD)', ingest: 'automated', sourceUrl: 'https://www.paknavy.gov.pk/', sourceLabel: 'Pakistan Navy — NAVAREA IX coordinator' },
+  { id: 'X', shortLabel: 'Australia', waters: 'waters around Australia and adjacent Indian and Pacific Ocean sectors, including the Coral Sea', authority: 'the Australian Maritime Safety Authority (AMSA)', ingest: 'automated', sourceUrl: 'https://www.amsa.gov.au/safety-navigation/navigation-systems/maritime-safety-information', sourceLabel: 'AMSA — maritime safety information' },
+  { id: 'XI', shortLabel: 'East Asia / Japan', waters: 'waters around Japan and the adjacent northwest Pacific, including the East and South China Seas', authority: 'the Japan Coast Guard (JCG)', ingest: 'automated', sourceUrl: 'https://www1.kaiho.mlit.go.jp/jhd-E.html', sourceLabel: 'Japan Coast Guard — Hydrographic and Oceanographic Department' },
+  { id: 'XII', shortLabel: 'East Pacific', waters: 'the eastern North Pacific, including waters off North and Central America', authority: 'the National Geospatial-Intelligence Agency (NGA, United States)', ingest: 'automated', sourceUrl: 'https://msi.nga.mil/NavWarnings', sourceLabel: 'NGA — NAVAREA XII warnings' },
+  { id: 'XIII', shortLabel: 'NW Pacific / Okhotsk', waters: 'the Northwest Pacific and Sea of Okhotsk', authority: 'the Department of Navigation and Oceanography, Ministry of Defence of the Russian Federation', ingest: 'restricted', sourceUrl: 'https://structure.mil.ru/structure/forces/hydrographic/info/notices.htm', sourceLabel: 'Russian Ministry of Defence — hydrographic notices' },
+  { id: 'XIV', shortLabel: 'New Zealand / S. Pacific', waters: 'waters around New Zealand and the South Pacific', authority: 'Maritime New Zealand', ingest: 'manual', sourceUrl: 'https://services.maritimenz.govt.nz/navigational-warnings/', sourceLabel: 'Maritime New Zealand — navigational warnings' },
+  { id: 'XV', shortLabel: 'Chile / SE Pacific', waters: 'the Southeast Pacific off Chile', authority: 'the Hydrographic and Oceanographic Service of the Chilean Navy (SHOA)', ingest: 'manual', sourceUrl: 'https://www.shoa.mil.cl/php/radioavisos.php?idioma=es', sourceLabel: 'SHOA — radio navigational warnings' },
+  { id: 'XVI', shortLabel: 'Peru / E. South Pacific', waters: 'the Southeast Pacific off Peru', authority: 'the Dirección de Hidrografía y Navegación of the Peruvian Navy (DHN)', ingest: 'manual', sourceUrl: 'https://www.dhn.mil.pe/portal/', sourceLabel: 'Peruvian Navy — Directorate of Hydrography and Navigation' },
+  { id: 'XVII', shortLabel: 'Arctic Canada (West)', waters: 'the western Canadian Arctic', authority: 'the Canadian Coast Guard (CCG)', ingest: 'manual', sourceUrl: 'https://www.ccg-gcc.gc.ca/mcts-sctm/navwarn-avnav-ca-eng.html', sourceLabel: 'Canadian Coast Guard — navigational warnings' },
+  { id: 'XVIII', shortLabel: 'Arctic Canada (East)', waters: 'the eastern Canadian Arctic', authority: 'the Canadian Coast Guard (CCG)', ingest: 'manual', sourceUrl: 'https://www.ccg-gcc.gc.ca/mcts-sctm/navwarn-avnav-ca-eng.html', sourceLabel: 'Canadian Coast Guard — navigational warnings' },
+  { id: 'XIX', shortLabel: 'Arctic Norway', waters: 'Arctic waters off Norway, including the Norwegian Sea and waters around Svalbard', authority: 'the Norwegian Coastal Administration (Kystverket)', ingest: 'automated', sourceUrl: 'https://www.navarea-xix.no/', sourceLabel: 'Kystverket — NAVAREA XIX warnings' },
+  { id: 'XX', shortLabel: 'Arctic Russia (Kara/Laptev)', waters: 'Russian Arctic waters, including the Kara and Laptev Seas', authority: 'the Russian Federation (NAVAREA XX coordinator)', ingest: 'restricted', sourceUrl: 'https://structure.mil.ru/structure/forces/hydrographic/info/notices.htm', sourceLabel: 'Russian Federation — NAVAREA XX coordinator source' },
+  { id: 'XXI', shortLabel: 'Arctic Russia (East Siberian)', waters: 'Russian Arctic waters, including the East Siberian and Chukchi Seas', authority: 'the Russian Federation (NAVAREA XXI coordinator)', ingest: 'restricted', sourceUrl: 'https://structure.mil.ru/structure/forces/hydrographic/info/notices.htm', sourceLabel: 'Russian Federation — NAVAREA XXI coordinator source' }
 ];
 
 export const VALID_IDS = NAVAREA_REGIONS.map(function (r) { return r.id; });
@@ -77,15 +77,15 @@ export function belongsToNavarea(warning, requested) {
 }
 
 // ── Ingestion reliability (per region) ──────────────────────────────
-// 'automated'  = dedicated scraper runs against a verified official feed.
+// 'automated'  = a scraper runs against an official source; schedule varies.
 // 'restricted' = the source does not reliably permit automatic crawling
 //                (bot-protected portal or no accessible publication endpoint),
 //                so data may be stale — NOT RELIABLE (NAVAREA V, Russian areas).
 // 'manual'     = no automated feed yet — reviewed manual entry only.
 export const FEED_STATUS = {
-  automated: { badge: 'feed-ok',    label: 'Automated ingestion — verified official feed' },
-  restricted: { badge: 'feed-warn', label: 'Not reliable — automatic crawling not permitted; data may be stale' },
-  manual: { badge: 'feed-none',    label: 'No automated feed — reviewed manual entry only' }
+  automated: { badge: 'feed-ok',    label: 'Automated feed — update timing varies' },
+  restricted: { badge: 'feed-warn', label: 'Restricted source — automatic updates unavailable; data may be stale' },
+  manual: { badge: 'feed-none',    label: 'Manual review — no automated feed' }
 };
 
 export function feedStatus(id) {
@@ -189,9 +189,9 @@ export function buildPageHtml(r) {
   const path = canonicalPath(r.id);
   const url = SITE_URL + path;
   const mapHref = navareaMapHref(r.id);
-  const title = 'NAVAREA ' + r.id + ' Navigational Warnings | Helm.Warning';
-  const description = 'Live NAVAREA ' + r.id + ' navigational warnings (' + r.shortLabel + '). View in-force maritime safety information for ' + r.waters + ', read the original warning bulletins, and open the region on the interactive Helm.Warning map.';
-  const lead = 'NAVAREA ' + r.id + ' covers ' + r.waters + '. This page lists the in-force navigational warnings Helm.Warning currently holds for the region, as broadcast by the area coordinator, ' + r.authority + ', under the World-Wide Navigational Warning Service (WWNWS).';
+  const title = 'NAVAREA ' + r.id + ' Navigational Warnings | HELM.WARNING';
+  const description = 'Warning records held by HELM.WARNING for NAVAREA ' + r.id + ' (' + r.shortLabel + '). View available bulletin text, regional coverage and the official coordinator source.';
+  const lead = 'NAVAREA ' + r.id + ' covers ' + r.waters + '. This page lists warning records currently held by HELM.WARNING for the region. The collection method and update timing vary; check the coordinator source and official broadcasts for the latest information.';
   const jsonLd = '{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[' +
     '{"@type":"ListItem","position":1,"name":"Home","item":"' + SITE_URL + '/"},' +
     '{"@type":"ListItem","position":2,"name":"NAVAREA ' + r.id + '","item":"' + url + '"}]}';
@@ -240,20 +240,22 @@ export function buildPageHtml(r) {
     '    <h2>In-force warnings</h2>',
     '    <p id="dataStatus" class="lead-note" role="status">Loading saved warning snapshot&hellip;</p>',
     '    <div id="warningList" aria-live="polite"></div>',
-    '    <p id="emptyState" class="empty" hidden>No in-force warnings for NAVAREA ' + r.id + ' are currently held in the Helm.Warning database. The region may genuinely have no active broadcasts, or the daily ingestion pipeline may not have run recently &mdash; always verify with the official coordinator broadcasts described below.</p>',
-    '    <p id="errorState" class="error" hidden role="alert">The live warning list for NAVAREA ' + r.id + ' could not be loaded right now. The regional information on this page is still valid &mdash; retry later, use the live map, or check the official coordinator broadcasts.</p>',
+    '    <p id="emptyState" class="empty" hidden>No in-force warnings for NAVAREA ' + r.id + ' are currently held in the HELM.WARNING database. The source may have no current warnings, or the latest data may not have reached this site. An empty list does not mean the waters are clear; check the official coordinator broadcasts.</p>',
+    '    <p id="errorState" class="error" hidden role="alert">The warning list for NAVAREA ' + r.id + ' could not be loaded. Retry later and check the timestamp on any saved snapshot. Confirm current warnings with the official coordinator broadcasts.</p>',
     '    <button id="loadMore" type="button" hidden>Load more warnings</button>',
     '    <noscript><p class="muted">Enable JavaScript to load the live warning list for this region.</p></noscript>',
-    '    <p class="lead-note">Each entry expands to the complete original bulletin text. Warnings whose coordinates could not be plotted on the map are still listed here in full.</p>',
+    '    <p class="lead-note">Original bulletin text is shown when it is available. Warnings without plottable coordinates are still listed here, with the available record details.</p>',
     '  </section>',
     '',
     '  <section>',
     '    <h2>About NAVAREA ' + r.id + '</h2>',
     '    <p>NAVAREA ' + r.id + ' is one of the 21 ocean regions of the World-Wide Navigational Warning Service (WWNWS), coordinated jointly by the International Maritime Organization (IMO) and the International Hydrographic Organization (IHO). The designated area coordinator is ' + r.authority + ', which issues and cancels the region&rsquo;s navigational warnings. ' + (r.ingest === 'automated'
-      ? 'Helm.Warning aggregates these broadcasts daily from its verified official feed and plots them on the live map.'
-      : 'Helm.Warning collects these broadcasts through its ingestion pipeline and plots them on the live map.') + '</p>',
-    '    <p class="lead-note">Ingestion status: <strong>' + feedStatus(r.id).label + '</strong>' + (r.sourceUrl ? ' &middot; Official source: <a href="' + r.sourceUrl + '" target="_blank" rel="noopener noreferrer">' + r.sourceLabel + '</a>' : '') + '</p>',
-    '    <p>Helm.Warning is a convenience copy of these broadcasts, not an official source of Maritime Safety Information. Always verify against official channels (NAVTEX, Inmarsat SafetyNET) as required by SOLAS &mdash; see the <a href="/about">about and disclaimer</a> page for the full safety notice.</p>',
+      ? 'An automated source is available for this region. Update timing can vary; check the timestamp shown above and confirm the latest warning with the official coordinator.'
+      : r.ingest === 'manual'
+        ? 'Warnings for this region are added through a reviewed manual process. Updates may be delayed or incomplete; check the official coordinator for the latest broadcasts.'
+        : 'The source does not allow reliable automatic retrieval. Data shown here may be incomplete or out of date; check the official coordinator for current broadcasts.') + '</p>',
+    '    <p class="lead-note">Source status: <strong>' + feedStatus(r.id).label + '</strong>' + (r.sourceUrl ? ' &middot; Official coordinator source: <a href="' + r.sourceUrl + '" target="_blank" rel="noopener noreferrer">' + r.sourceLabel + '</a>' : '') + '</p>',
+    '    <p>HELM.WARNING is a convenience copy, not an official Maritime Safety Information service. Warnings may be delayed, missing or plotted incorrectly. Confirm the current warning with the coordinator and the official GMDSS broadcasts available to your vessel. See the <a href="/about">safety notice</a> for details.</p>',
     '  </section>',
     '',
     '  <section>',
@@ -268,7 +270,7 @@ export function buildPageHtml(r) {
     '',
     '<footer class="site">',
     '  <p>Helm.Warning &mdash; NAVAREA Maritime Safety Information Pipeline</p>',
-    '  <p><a href="/">Live warnings map</a> &middot; <a href="/about">About &amp; Disclaimer</a></p>',
+    '  <p><a href="/">Live warnings map</a> &middot; <a href="/manual">User Manual</a> &middot; <a href="/guides">Maritime Guides</a> &middot; <a href="/about">About &amp; Disclaimer</a></p>',
     '</footer>',
     '',
     '<script type="application/json" id="navareaPageConfig">' + cfgJson + '</' + 'script>',
@@ -408,9 +410,9 @@ export function buildWarningPageHtml(r, w) {
   const path = canonicalPath(r.id) + '/warning/' + slug;
   const url = SITE_URL + path;
   const idText = String(w.canonical_id);
-  const title = idText + ' | Helm.Warning';
+  const title = idText + ' | HELM.WARNING';
   const descTitle = String(w.title || idText);
-  const description = descTitle + ' — NAVAREA ' + r.id + ' navigational warning (' + r.shortLabel + '). Full original bulletin text, status and validity as held by Helm.Warning.';
+  const description = descTitle + ' — NAVAREA ' + r.id + ' navigational warning (' + r.shortLabel + '). Original bulletin text when available, status and validity as held by HELM.WARNING.';
   const jsonLd = '{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[' +
     '{"@type":"ListItem","position":1,"name":"Home","item":"' + SITE_URL + '/"},' +
     '{"@type":"ListItem","position":2,"name":"NAVAREA ' + r.id + '","item":"' + SITE_URL + canonicalPath(r.id) + '"},' +
@@ -466,7 +468,7 @@ export function buildWarningPageHtml(r, w) {
     '  <section>',
     '    <h2>Original bulletin text</h2>',
     '    <pre class="warn-text">' + escapeHtml(String(w.raw_text || 'Original bulletin text is not available for this record.')) + '</pre>',
-    '    <p class="lead-note">Verbatim as ingested by Helm.Warning from ' + r.authority + ', the NAVAREA ' + r.id + ' area coordinator. Warnings whose coordinates could not be plotted on the map are still published here in full.</p>',
+    '    <p class="lead-note">This is the bulletin text held by HELM.WARNING when supplied by the source. Confirm the current message with ' + r.authority + ' and the official broadcasts available to your vessel. Warnings without plottable geometry may still appear in the regional list.</p>',
     '  </section>',
     '',
     '  <section>',
@@ -493,9 +495,9 @@ export function buildWarningPageHtml(r, w) {
     '',
     '  <section>',
     '    <h2>About this warning</h2>',
-    '    <p>' + escapeHtml(idText) + ' is a navigational warning for NAVAREA ' + r.id + ' (' + r.shortLabel + '), broadcast by ' + r.authority + ' under the World-Wide Navigational Warning Service (WWNWS). Helm.Warning aggregates these broadcasts daily and plots warnings with resolved geometry on the <a href="' + navareaMapHref(r.id) + '">live map</a>.</p>',
-    '    <p>Helm.Warning is a convenience copy of these broadcasts, not an official source of Maritime Safety Information. Always verify against official channels (NAVTEX, Inmarsat SafetyNET) as required by SOLAS &mdash; see the <a href="/about">about and disclaimer</a> page for the full safety notice.</p>',
-    '    <p class="backlinks"><a href="' + canonicalPath(r.id) + '">All NAVAREA ' + r.id + ' warnings</a><a href="' + navareaMapHref(r.id) + '">View on the live map</a><a href="/about#source-registry">Source registry</a></p>',
+    '    <p>' + escapeHtml(idText) + ' is a navigational warning for NAVAREA ' + r.id + ' (' + r.shortLabel + '), issued by ' + r.authority + ' under the World-Wide Navigational Warning Service (WWNWS). HELM.WARNING displays the warning when it is present in the collected data and its geometry can be plotted on the <a href="' + navareaMapHref(r.id) + '">live map</a>. Check the original bulletin and official source for current status.</p>',
+    '    <p>HELM.WARNING is a convenience copy, not an official Maritime Safety Information service. Confirm the current warning with the coordinator and the official GMDSS broadcasts available to your vessel. See the <a href="/about">safety notice</a> for details.</p>',
+    '    <p class="backlinks"><a href="' + canonicalPath(r.id) + '">All NAVAREA ' + r.id + ' warnings</a><a href="' + navareaMapHref(r.id) + '">View on the live map</a><a href="/about#source-registry">Source registry</a><a href="/manual">User Manual</a> &middot; <a href="/guides">Maritime Guides</a></p>',
     '  </section>',
     '',
     '  <p class="disclaimer-box">Situational awareness only. Not a substitute for GMDSS, NAVTEX or SafetyNET broadcasts. Official broadcasts and the Master&rsquo;s judgment always take priority.</p>',
@@ -503,7 +505,7 @@ export function buildWarningPageHtml(r, w) {
     '',
     '<footer class="site">',
     '  <p>Helm.Warning &mdash; NAVAREA Maritime Safety Information Pipeline</p>',
-    '  <p><a href="/">Live warnings map</a> &middot; <a href="/about">About &amp; Disclaimer</a></p>',
+    '  <p><a href="/">Live warnings map</a> &middot; <a href="/manual">User Manual</a> &middot; <a href="/guides">Maritime Guides</a> &middot; <a href="/about">About &amp; Disclaimer</a></p>',
     '</footer>',
     '',
     '<script defer src="/assets/js/warning-prompt.js"></' + 'script>',
@@ -575,8 +577,8 @@ export function buildWarningShellHtml() {
 // hydration. /sources permanently redirects here (vercel.json).
 export function buildAboutPageHtml() {
   const url = SITE_URL + '/about';
-  const title = 'About Helm.Warning | NAVAREA Source Registry &amp; Maritime Safety Information';
-  const description = 'What Helm.Warning is, where its NAVAREA warning data comes from, the 21-region source registry with official WWNWS area coordinators, and the safety disclaimer: for situational awareness only - not a substitute for official Maritime Safety Information (MSI).';
+  const title = 'About HELM.WARNING | NAVAREA Source Registry &amp; Maritime Safety Information';
+  const description = 'About HELM.WARNING, how it collects NAVAREA warnings, the source status for all 21 regions, and the limits of this situational-awareness tool.';
   const jsonLd = '{"@context":"schema.org","@type":"BreadcrumbList","itemListElement":[' +
     '{"@type":"ListItem","position":1,"name":"Home","item":"' + SITE_URL + '/"},' +
     '{"@type":"ListItem","position":2,"name":"About","item":"' + url + '"}]}';
@@ -716,7 +718,8 @@ export function buildAboutPageHtml() {
     '',
     '  <section>',
     '    <h2>What is Helm.Warning?</h2>',
-    '    <p>Helm.Warning is a free interactive map that displays live NAVAREA navigational warnings to support maritime situational awareness and passage planning. Active warnings are plotted on nautical charts with danger areas, safety zones, and hazard points &mdash; no login or account required.</p>',
+    '    <p>HELM.WARNING brings navigational warnings from public maritime sources into one map and searchable register. It helps bridge teams review warnings across the 21 NAVAREA regions. No account is required.</p>',
+    '    <p><a href="/manual">User Manual</a> · <a href="/guides">Maritime Guides</a></p>',
     '    <a class="cta-btn" href="#source-registry" aria-label="Explore all 21 NAVAREA areas and their live warnings">',
     '      Explore the 21 NAVAREA areas &amp; warnings',
     '      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M12 5l7 7-7 7"/></svg>',
@@ -725,40 +728,31 @@ export function buildAboutPageHtml() {
     '',
     '  <section>',
     '    <h2>Data Sources</h2>',
-    '    <p>Warnings are aggregated from official NAVAREA coordinators operating under the World-Wide Navigational Warning Service (WWNWS), jointly coordinated by the International Maritime Organization (IMO) and the International Hydrographic Organization (IHO). Coverage spans all 21 NAVAREA regions worldwide, including the five Arctic areas (XVII&ndash;XXI). Data is refreshed daily from verified hydrographic authority feeds such as the UKHO, NGA, SHOM, AMSA, and the Japan Coast Guard.</p>',
+    '    <p>HELM.WARNING collects public warning information from NAVAREA coordinators and maritime authorities. The <a href="https://iho.int/en/navigation-warnings-on-the-web" target="_blank" rel="noopener noreferrer">IHO coordinator directory</a> links to official sources; not all coordinators publish warnings on the web. Feed status below describes how HELM.WARNING collects data, not whether every current warning is present.</p>',
     '  </section>',
     '',
     '  <section id="source-registry" aria-labelledby="source-registry-heading">',
     '    <h2 id="source-registry-heading">Source Registry &mdash; the 21 NAVAREA regions</h2>',
-    '    <p class="lead">Every NAVAREA ocean region has one designated area coordinator &mdash; a national hydrographic office or maritime authority &mdash; responsible for issuing, updating and cancelling its warnings. Select any region below to open its regional page with the live in-force warnings and the original bulletins.</p>',
+    '    <p class="lead">Each NAVAREA region has a coordinator responsible for its navigational warnings. Choose a region to see the warnings held by HELM.WARNING, the original bulletin text when available, and a link to the coordinator\'s source where one is published.</p>',
     '    <p class="overview">Regions: <strong>21</strong> &middot; Automated feeds: <strong>' + nAutomated + '</strong> &middot; Not reliable / restricted: <strong>' + nRestricted + '</strong> &middot; Manual entry only: <strong>' + nManual + '</strong> &middot; Coverage: global, including the Arctic</p>',
     '    <ul class="source-grid">',
     cards,
     '    </ul>',
-    '    <p>Helm.Warning ingests each region and plots the parsed warnings on the <a href="/">live map</a>. Every card carries an ingestion status: <span class="feed-badge feed-ok">green</span> = automated ingestion from a verified official feed; <span class="feed-badge feed-warn">amber</span> = not reliable, the source does not permit automatic crawling (bot-protected portal or no accessible publication endpoint), so data may be stale; <span class="feed-badge feed-none">grey</span> = no automated feed yet, warnings entered through the reviewed admin pipeline rather than an unofficial source. Regions with a verified source portal also link to it directly below the card.</p>',
+    '    <p>Feed labels describe how HELM.WARNING receives data, not whether a region is safe or whether every current warning is shown. <span class="feed-badge feed-ok">Green</span> means an automated feed is available; update timing can vary. <span class="feed-badge feed-warn">Amber</span> means the source cannot be fetched reliably by the automated pipeline, so data may be stale. <span class="feed-badge feed-none">Grey</span> means warnings are added through a reviewed manual process. A missing warning or an empty list does not mean the waters are clear. Use the linked coordinator source to check current broadcasts.</p>',
     '  </section>',
     '',
     '  <section>',
-    '    <h2>Important Safety Disclaimer</h2>',
+    '    <h2>Safety notice</h2>',
     '    <div class="disclaimer-box">',
-    "      <p>Helm.Warning is a situational-awareness tool. It shows a convenience copy of NAVAREA and other maritime safety warnings gathered from public sources. It is not an official source of Maritime Safety Information.</p>",
-    '      <p>The map can lag behind the original broadcasts, miss warnings, or show them incorrectly. Always check the official broadcast (NAVTEX, SafetyNET, or the issuing authority) before relying on any warning.</p>',
-    "      <p>Official broadcasts and the Master's judgment take priority over anything shown here. Under SOLAS, responsibility for the safe navigation of the vessel stays with the Master. Helm.Warning must not be used as the sole or primary source for passage planning or navigation decisions.</p>",
+    '      <p>HELM.WARNING displays convenience copies of navigational warnings collected from public sources. It is not an official Maritime Safety Information (MSI) service.</p>',
+    '      <p>Information may be delayed, missing, incomplete or plotted in the wrong position. Check the complete original warning and confirm its current status with the issuing authority. Use the official GMDSS broadcast services available for the vessel, including NAVTEX or SafetyNET where applicable.</p>',
+    '      <p>Official broadcasts, approved charts and publications, onboard systems and the Master\'s judgment take priority. The Master remains responsible for the safe navigation of the vessel. Do not use HELM.WARNING as the sole source for navigation or passage planning.</p>',
     '    </div>',
     '  </section>',
     '',
     '  <section>',
     '    <h2>About the Developer</h2>',
-    '    <p>Helm.Warning is built by <strong>Alfred Panakkal Jose</strong> &mdash; a Full-Stack Developer and serving Third Officer with over 2 years of experience as Third Officer and active in the maritime field since 2019.</p>',
-    '    <p>Having worked on ocean-going oil tankers, he has first-hand experience of the real difficulties faced by seafarers &mdash; limited connectivity, high operational pressure, and the constant need for reliable tools at sea. This practical understanding shapes the way he builds software: simple, fast, offline-friendly, and focused on actual bridge and operational needs.</p>',
-    '    <p>Alongside his sea-going career, Alfred has developed several maritime and productivity web applications under the <strong>Helm</strong> series, including:</p>',
-    '    <ul>',
-    '      <li><strong>Helm Almanac</strong> &ndash; Maritime reference and vessel schedule tool</li>',
-    '      <li><strong>Helm Productivity</strong> &ndash; Watchkeeping and task management suite for seafarers</li>',
-    '      <li><strong>Helm Bond</strong> &ndash; Networking and bond store management platform</li>',
-    '      <li><strong>Helm Fasting</strong> &ndash; Health companion designed for long voyages</li>',
-    '      <li><strong>Navarea Warning Plotter</strong> and other utility tools</li>',
-    '    </ul>',
+    '    <p>HELM.WARNING is developed by Alfred Panakkal Jose, a serving deck officer and software developer.</p>',
     '    <p class="dev-links">',
     '      <strong>Portfolio:</strong> <a href="https://alfredpanakkal.web.app" rel="noopener">alfredpanakkal.web.app</a><br>',
     '      <strong>LinkedIn:</strong> <a href="https://www.linkedin.com/in/alfredpanakkal" rel="noopener">linkedin.com/in/alfredpanakkal</a>',
@@ -767,7 +761,7 @@ export function buildAboutPageHtml() {
     '',
     '  <section aria-labelledby="theme-heading">',
     '    <h2 id="theme-heading">Display &amp; Watch Themes</h2>',
-    '    <p>Helm.Warning follows the watch. Pick the theme that suits your station and time of day &mdash; your choice is saved on this device and applies across the site, including the live map.</p>',
+    '    <p>Choose a display theme for this device. Your choice is saved and used across the site, including the live map.</p>',
     '    <div class="theme-picker" role="group" aria-label="Choose theme">',
     '      <button type="button" class="theme-option" data-theme-set="light" aria-pressed="true">',
     '        <span class="theme-option-name">Chart paper</span>',
@@ -815,11 +809,23 @@ function sitemapDate(value, fallback) {
   return Number.isNaN(date.getTime()) ? fallback : date.toISOString().slice(0, 10);
 }
 
+export const PUBLIC_CONTENT_PATHS = [
+  '/manual',
+  '/guides',
+  '/guides/how-to-use-helm-warning',
+  '/guides/reading-warning-symbols',
+  '/guides/navigational-warnings-passage-planning',
+  '/guides/warning-coordinates-and-geometry',
+  '/guides/navarea-navtex-coastal-warnings',
+  '/guides/verifying-navigational-warnings'
+];
+
 export function buildSitemapXml(todayIso, detailEntries) {
   const fallbackDate = sitemapDate(todayIso, new Date().toISOString().slice(0, 10));
   const entries = [
     { loc: SITE_URL + '/', lastmod: fallbackDate },
-    { loc: SITE_URL + '/about', lastmod: fallbackDate }
+    { loc: SITE_URL + '/about', lastmod: fallbackDate },
+    ...PUBLIC_CONTENT_PATHS.map(function (path) { return { loc: SITE_URL + path, lastmod: fallbackDate }; })
   ];
   for (const region of NAVAREA_REGIONS) {
     entries.push({ loc: SITE_URL + canonicalPath(region.id), lastmod: fallbackDate });

@@ -22,8 +22,8 @@
   } catch (e) { /* storage unavailable: stay on light */ }
 })();
 </script>
-<title>Live NAVAREA Warnings Map | Free Maritime Safety Information – Helm.Warning</title>
-<meta name="description" content="Free interactive map of live NAVAREA navigational warnings worldwide. View active maritime safety information for passage planning. No login required.">
+<title>NAVAREA Warnings Map | HELM.WARNING</title>
+<meta name="description" content="Explore public NAVAREA warning records across 21 regions. Search the Data Bank, inspect plotted positions and check official coordinator sources. Coverage varies.">
 <link rel="canonical" href="https://navarea.helmology.com/">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="google-site-verification" content="4s1bay3OXeqPzy-WaYKfv2LY-w2k6R0A1wUMsyEvb-8" />
@@ -39,19 +39,19 @@
 <!-- OpenGraph Social Metadata -->
 <meta property="og:locale" content="en">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Helm.Warning">
-<meta property="og:title" content="Live NAVAREA Warnings Map | Free Maritime Safety Information – Helm.Warning">
-<meta property="og:description" content="Free interactive map of live NAVAREA navigational warnings worldwide. View active maritime safety information for passage planning. No login required.">
+<meta property="og:site_name" content="HELM.WARNING">
+<meta property="og:title" content="NAVAREA Warnings Map | HELM.WARNING">
+<meta property="og:description" content="Explore public NAVAREA warning records across 21 regions. Search the Data Bank, inspect plotted positions and check official coordinator sources. Coverage varies.">
 <meta property="og:url" content="https://navarea.helmology.com/">
 <meta property="og:image" content="https://navarea.helmology.com/og-preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Helm.Warning Live NAVAREA Warnings Map Preview">
+<meta property="og:image:alt" content="HELM.WARNING NAVAREA warnings map preview">
 
 <!-- Twitter Card Metadata -->
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Live NAVAREA Warnings Map | Helm.Warning">
-<meta name="twitter:description" content="Free interactive map of live NAVAREA navigational warnings for passage planning.">
+<meta name="twitter:title" content="NAVAREA Warnings Map | HELM.WARNING">
+<meta name="twitter:description" content="Public NAVAREA warning records across 21 regions. Coverage and update timing vary by region; check official coordinator sources.">
 <meta name="twitter:image" content="https://navarea.helmology.com/og-preview.png">
 
 <!-- Schema.org Structured Data (Organization + WebApplication + Dataset) -->
@@ -62,18 +62,18 @@
     {
       "@type": "Organization",
       "@id": "https://navarea.helmology.com/#org",
-      "name": "Helm.Warning",
+      "name": "HELM.WARNING",
       "url": "https://navarea.helmology.com/",
       "logo": "https://navarea.helmology.com/favicon.svg"
     },
     {
       "@type": "WebApplication",
       "@id": "https://navarea.helmology.com/#app",
-      "name": "Helm.Warning — Live NAVAREA Warnings Map",
+      "name": "HELM.WARNING — NAVAREA Warnings Map",
       "url": "https://navarea.helmology.com/",
       "applicationCategory": "NavigationApplication",
       "operatingSystem": "Web",
-      "description": "Free interactive map of live NAVAREA navigational warnings for maritime passage planning.",
+      "description": "Explore public NAVAREA warning records across 21 regions. Coverage and update timing vary by region; check official coordinator sources.",
       "publisher": {
         "@id": "https://navarea.helmology.com/#org"
       },
@@ -86,13 +86,11 @@
     {
       "@type": "Dataset",
       "@id": "https://navarea.helmology.com/#dataset",
-      "name": "Live NAVAREA Navigational Warnings Dataset",
-      "description": "Aggregated in-force navigational warnings across all 21 NAVAREA regions from official hydrographic sources.",
+      "name": "Public NAVAREA Navigational Warning Records",
+      "description": "Public navigational-warning records collected from coordinator sources across 21 NAVAREA regions. Coverage and update timing vary by region; records may be incomplete or delayed.",
       "creator": {
         "@id": "https://navarea.helmology.com/#org"
       },
-      "license": "https://creativecommons.org/licenses/by/4.0/",
-      "temporalCoverage": "2026-01-01/..",
       "isAccessibleForFree": true,
       "keywords": [
         "NAVAREA",
@@ -873,6 +871,8 @@ body.is-mobile-map-device.mobile-map-expanded .mobile-map-restore { display: inl
     <div class="more-scrim" id="moreScrim" onclick="toggleMoreMenu(false)" aria-hidden="true"></div>
     <div class="more-menu" id="moreMenu" role="menu" aria-label="More" hidden>
       <button type="button" class="more-item" role="menuitem" id="openNavareaGuide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4m0-4h.01"/></svg><span>Quick Guide</span></button>
+      <button type="button" class="more-item" role="menuitem" onclick="toggleMoreMenu(false);window.location.href='/guides';"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22z"/><path d="M4 5.5v16.5M8 7h8M8 11h8"/></svg><span>Maritime Guides</span></button>
+      <button type="button" class="more-item" role="menuitem" onclick="toggleMoreMenu(false);window.location.href='/manual/';"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22z"/><path d="M4 5.5v16.5M8 7h8M8 11h8"/></svg><span>User Manual</span></button>
       <button type="button" class="more-item" role="menuitem" id="more-item-about" onclick="switchTab('info');toggleMoreMenu(false);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>About &amp; Help</span></button>
       <button type="button" class="more-item" role="menuitem" id="more-item-sources" onclick="switchTab('sources');toggleMoreMenu(false);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>Sources &amp; Coverage</span></button>
       <button type="button" class="more-item" role="menuitem" id="more-item-appearance" onclick="switchTab('appearance');toggleMoreMenu(false);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="13.5" cy="6.5" r="1.5"/><circle cx="17.5" cy="10.5" r="1.5"/><circle cx="8.5" cy="7.5" r="1.5"/><circle cx="6.5" cy="12.5" r="1.5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.126 2.36-.3-.66-1.25-1.36-2.94-1.36-4.7 0-2.42 1.58-4.7 4-4.7 1.07 0 2.14.45 3 1 .23-1.5.64-7-8-12.3z"/></svg><span>Appearance</span></button>
@@ -889,15 +889,17 @@ body.is-mobile-map-device.mobile-map-expanded .mobile-map-restore { display: inl
     <h2 id="navareaOnboardingTitle" tabindex="-1">Your worldwide NAVAREA picture</h2>
     <p class="navarea-onboarding-body" id="navareaOnboardingBody"></p>
     <p class="navarea-onboarding-note" id="navareaOnboardingNote"></p>
+    <a class="navarea-onboarding-manual-link" id="navareaOnboardingManualLink" href="/manual" hidden>Read the User Manual →</a>
     <div class="navarea-onboarding-dots" aria-label="Choose a guide step">
       <button type="button" data-onboarding-step="0" aria-label="Step 1" aria-current="step"></button>
       <button type="button" data-onboarding-step="1" aria-label="Step 2" aria-current="false"></button>
       <button type="button" data-onboarding-step="2" aria-label="Step 3" aria-current="false"></button>
       <button type="button" data-onboarding-step="3" aria-label="Step 4" aria-current="false"></button>
+      <button type="button" data-onboarding-step="4" aria-label="Step 5" aria-current="false"></button>
     </div>
-    <div class="navarea-onboarding-progress" role="progressbar" aria-label="Guide progress" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1"><span id="navareaOnboardingProgress"></span></div>
+    <div class="navarea-onboarding-progress" role="progressbar" aria-label="Guide progress" aria-valuemin="1" aria-valuemax="5" aria-valuenow="1"><span id="navareaOnboardingProgress"></span></div>
     <div class="navarea-onboarding-footer">
-      <span class="navarea-onboarding-count" id="navareaOnboardingCount" aria-live="polite">1 of 4</span>
+      <span class="navarea-onboarding-count" id="navareaOnboardingCount" aria-live="polite">1 of 5</span>
       <button type="button" class="navarea-onboarding-skip" data-onboarding-skip>Skip guide</button>
       <button type="button" class="navarea-onboarding-back" data-onboarding-back disabled>Back</button>
       <button type="button" class="navarea-onboarding-next" data-onboarding-next>Next</button>
@@ -912,7 +914,7 @@ body.is-mobile-map-device.mobile-map-expanded .mobile-map-restore { display: inl
   <!-- Collapsible Top Controls Block -->
   <div class="map-top-section" id="mapTopSection">
     <div class="page-header">
-      <div><h1>Live NAVAREA Warnings <span class="sr-only">Map &amp; Maritime Safety Information</span></h1><p class="subtitle" id="mapSubtitle">0 in-force across 0 NAVAREAs</p> <button type="button" id="mapShowAll" style="background:none;border:none;padding:0 0 0 6px;font:inherit;font-size:12px;color:inherit;text-decoration:underline;cursor:pointer" onclick="filterMapByNavArea('')" hidden>Show all</button><p class="map-meta-line" id="dataFreshness">Data updated: — · Source: Official NAVAREA coordinators (WWNWS)</p>
+      <div><h1>NAVAREA Warnings <span class="sr-only">Map &amp; Maritime Safety Information</span></h1><p class="subtitle" id="mapSubtitle">0 in-force across 0 NAVAREAs</p> <button type="button" id="mapShowAll" style="background:none;border:none;padding:0 0 0 6px;font:inherit;font-size:12px;color:inherit;text-decoration:underline;cursor:pointer" onclick="filterMapByNavArea('')" hidden>Show all</button><p class="map-meta-line" id="dataFreshness">Data updated: — · Source: Official NAVAREA coordinators (WWNWS)</p>
         </div>
       <div class="actions">
         <div class="navarea-select-wrapper">
@@ -1321,33 +1323,32 @@ body.is-mobile-map-device.mobile-map-expanded .mobile-map-restore { display: inl
   <details class="info-section" open>
     <summary>About HELM.WARNING</summary>
     <div class="info-section-body">
-      <p>HELM.WARNING is a free interactive map of maritime navigational warnings, built to support situational awareness and passage planning.</p>
-      <p>Warnings from official NAVAREA coordinators are plotted on a map to help watchkeepers identify potential hazards, including danger areas, firing exercises, drifting hazards, and subsea operations.</p>
-      <p>Explore warnings across all 21 NAVAREA regions, including the Arctic. No account is required.</p>
-      <p><a href="/?tab=sources" onclick="event.preventDefault();switchTab('sources')">Explore NAVAREA regions →</a></p>
+      <p>HELM.WARNING brings navigational warnings from public maritime sources into one map and searchable register. It helps bridge teams review warnings across the 21 NAVAREA regions.</p>
+      <p>Open a map symbol or a Data Bank record to read the warning details. Regional pages also show the original bulletin text when it is available.</p>
+      <p><a href="/manual">Read the User Manual →</a> · <a href="/guides">Maritime Guides →</a> · <a href="/?tab=sources" onclick="event.preventDefault();switchTab('sources')">Browse the 21 NAVAREA regions and their sources →</a></p>
+    </div>
+  </details>
+  <details class="info-section">
+    <summary>How the data is collected</summary>
+    <div class="info-section-body">
+      <p>HELM.WARNING collects warning information published by NAVAREA coordinators and maritime authorities. The method differs by region: some sources have automated feeds, some need reviewed manual entry, and some do not allow reliable automated access.</p>
+      <p>The source registry shows the current collection method and links to official source pages where available. A feed label describes the collection method; it does not confirm that every current warning is present.</p>
+      <p><a href="/?tab=sources" onclick="event.preventDefault();switchTab('sources')">View source status for each region →</a></p>
     </div>
   </details>
   <details class="info-section" open>
-    <summary>Sources &amp; Coverage</summary>
+    <summary>Safety notice</summary>
     <div class="info-section-body">
-      <p>HELM.WARNING collects navigational warnings from official maritime and hydrographic authorities.</p>
-      <p>Coverage includes 21 NAVAREA regions worldwide. Feed availability varies by region, and some warnings require reviewed manual entry.</p>
-      <p><a href="/?tab=sources" onclick="event.preventDefault();switchTab('sources')">View all 21 NAVAREA regions →</a></p>
-    </div>
-  </details>
-  <details class="info-section" open>
-    <summary>Safety Disclaimer</summary>
-    <div class="info-section-body">
-      <p>HELM.WARNING is a situational-awareness tool, not an official source of Maritime Safety Information (MSI).</p>
-      <p>Warnings may be delayed, incomplete, or incorrectly plotted. Always verify warnings against official NAVTEX, SafetyNET, or issuing-authority broadcasts before acting.</p>
-      <p>Official broadcasts and the Master's judgment take priority. HELM.WARNING must not be used as the sole or primary source for navigation or passage planning.</p>
+      <p>HELM.WARNING is for situational awareness. It is not an official source of Maritime Safety Information (MSI).</p>
+      <p>Warnings may be delayed, missing, incomplete or plotted incorrectly. Read the original bulletin and confirm the latest status with the issuing authority and the official GMDSS broadcasts available to your vessel, including NAVTEX or SafetyNET where applicable.</p>
+      <p>Official broadcasts, approved charts and publications, onboard systems and the Master's judgment take priority. The Master remains responsible for the safe navigation of the vessel. Do not use HELM.WARNING as the sole source for navigation or passage planning.</p>
       <details class="info-sub">
-        <summary>Read the full safety disclaimer →</summary>
+        <summary>Full safety disclaimer →</summary>
         <div class="info-sub-body">
           <div class="disclaimer-box">
-            <p>Helm.Warning is a situational-awareness tool. It shows a convenience copy of NAVAREA and other maritime safety warnings gathered from public sources. It is not an official source of Maritime Safety Information.</p>
-            <p>The map can lag behind the original broadcasts, miss warnings, or show them incorrectly. Always check the official broadcast (NAVTEX, SafetyNET, or the issuing authority) before relying on any warning.</p>
-            <p>Official broadcasts and the Master's judgment take priority over anything shown here. Under SOLAS, responsibility for the safe navigation of the vessel stays with the Master. Helm.Warning must not be used as the sole or primary source for passage planning or navigation decisions.</p>
+            <p>HELM.WARNING displays convenience copies of NAVAREA and other maritime safety warnings collected from public sources. It is not an official MSI service and does not replace the vessel's required GMDSS equipment or procedures.</p>
+            <p>The map and register may lag behind the original broadcasts, omit warnings, contain incomplete text or show incorrect positions. A warning's presence, absence or plotted geometry must not be treated as confirmation of its current status or navigational effect.</p>
+            <p>Always consult the current official warning from the responsible coordinator and the applicable GMDSS broadcast. Use approved charts, publications and onboard systems. Official information and the Master's judgment take priority. Responsibility for safe navigation remains with the Master.</p>
           </div>
         </div>
       </details>
@@ -1356,38 +1357,49 @@ body.is-mobile-map-device.mobile-map-expanded .mobile-map-restore { display: inl
   <details class="info-section" open id="faq">
     <summary>Frequently Asked Questions</summary>
     <div class="info-section-body">
-      <p>Answers to common questions about navigational warnings, data coverage, and using HELM.WARNING.</p>
+      <details class="faq-item">
+        <summary>How do I use the map and Data Bank?</summary>
+        <div class="faq-answer"><p>Start with the <a href="/manual#quick-start">User Manual</a> for app instructions. The <a href="/guides">Maritime Guides</a> explain warning concepts and bridge-team checks.</p></div>
+      </details>
       <details class="faq-item">
         <summary>Is HELM.WARNING free?</summary>
-        <div class="faq-answer"><p>Yes. HELM.WARNING is completely free. There is no account, sign-up, or paid tier. The map, regional pages, and warning details are available to everyone.</p></div>
+        <div class="faq-answer"><p>Yes. The public map, Data Bank and regional pages are free to use. No account is required.</p></div>
       </details>
       <details class="faq-item">
         <summary>What is a NAVAREA warning?</summary>
-        <div class="faq-answer"><p>A navigational warning is a maritime safety message about hazards or activities that may affect safe navigation.</p><p>Examples include firing exercises, drifting hazards, subsea operations, offshore installations, and disabled vessels.</p><p>The world's oceans are divided into 21 NAVAREA regions, each with a designated coordinator responsible for issuing, updating, and cancelling warnings under the World-Wide Navigational Warning Service (WWNWS).</p></div>
+        <div class="faq-answer"><p>It is a navigational warning broadcast for a NAVAREA region. It reports hazards or activities that may affect safe navigation, such as firing exercises, drifting objects, subsea work or changes to aids to navigation.</p></div>
       </details>
       <details class="faq-item">
-        <summary>Where does the data come from?</summary>
-        <div class="faq-answer"><p>HELM.WARNING collects publicly available warnings from official NAVAREA coordinators and maritime authorities.</p><p>Sources include the UK Hydrographic Office (UKHO), National Geospatial-Intelligence Agency (NGA), India's hydrographic authorities, Japan Coast Guard, and Australian Maritime Safety Authority (AMSA).</p><p>Original bulletin text is preserved alongside parsed warning information.</p></div>
+        <summary>Where does the information come from?</summary>
+        <div class="faq-answer"><p>From public warning information published by NAVAREA coordinators and maritime authorities. The <a href="/?tab=sources" onclick="event.preventDefault();switchTab('sources')">source registry</a> lists each region's coordinator, collection status and official source link.</p></div>
       </details>
       <details class="faq-item">
-        <summary>How fresh is the data?</summary>
-        <div class="faq-answer"><p>Verified automated feeds are updated according to their ingestion schedules. Many are checked daily, while some may be updated more frequently.</p><p>Warnings can be cancelled or superseded at any time. Always check the issuing authority for the latest information.</p></div>
+        <summary>How often is the information updated?</summary>
+        <div class="faq-answer"><p>It depends on the region and its source. Automated feeds run on their configured schedule; some regions are updated through reviewed manual entry, while other sources cannot be fetched reliably. Check the update time shown in the app and confirm the latest status with the issuing authority.</p></div>
       </details>
       <details class="faq-item">
-        <summary>Can I use it for passage planning?</summary>
-        <div class="faq-answer"><p>HELM.WARNING can support situational awareness and passage planning, but it is not an official MSI distributor.</p><p>It may contain delayed, incomplete, or incorrectly plotted warnings. It does not replace official broadcasts, ECDIS, or required navigational publications.</p></div>
+        <summary>Why is a warning missing from the map?</summary>
+        <div class="faq-answer"><p>A warning may not have usable coordinates, or its position may not be supported by the map geometry. It can still appear in the regional warning list or Data Bank with the available record details and original text when supplied by the source. Check the bulletin itself; do not assume an unplotted warning is irrelevant.</p></div>
       </details>
       <details class="faq-item">
-        <summary>Why does my region show no warnings?</summary>
-        <div class="faq-answer"><p>The coordinator may have no warnings currently in force, or the region may not have a verified automated feed.</p><p>Some regions rely on reviewed manual entry. A region with no displayed warnings is not necessarily free of navigational hazards.</p></div>
+        <summary>Why does a region show no warnings?</summary>
+        <div class="faq-answer"><p>The source may have no warnings currently listed, the feed may not have updated, or the region may rely on manual entry. An empty list does not mean the area is free of hazards. Check the coordinator's current broadcasts.</p></div>
       </details>
       <details class="faq-item">
-        <summary>Does it work at sea, on a slow connection?</summary>
-        <div class="faq-answer"><p>HELM.WARNING is designed to remain lightweight and usable on limited connections.</p><p>However, retrieving live warnings requires an internet connection. Save or copy the official bulletins you need before losing connectivity.</p></div>
+        <summary>Can I use HELM.WARNING for passage planning?</summary>
+        <div class="faq-answer"><p>Use it as a supplementary review tool only. Confirm every relevant warning against current official broadcasts, approved charts and publications, and the vessel's onboard systems. It does not replace ECDIS, NAVTEX, SafetyNET or required navigational publications.</p></div>
       </details>
       <details class="faq-item">
-        <summary>Who builds and maintains it?</summary>
-        <div class="faq-answer"><p>HELM.WARNING is built by Alfred Panakkal Jose, a serving deck officer and Full-Stack Developer.</p><p>Learn more in the <a href="#info-developer" onclick="event.preventDefault();document.getElementById('info-developer').open=true;document.getElementById('info-developer').scrollIntoView()">About the Developer</a> section.</p></div>
+        <summary>Does it work without an internet connection?</summary>
+        <div class="faq-answer"><p>Live warning updates and map tiles need an internet connection. A previously saved warning snapshot may remain available, but it can be out of date. Obtain and retain the official warnings and publications required for the voyage before entering a coverage gap.</p></div>
+      </details>
+      <details class="faq-item">
+        <summary>Does HELM.WARNING replace NAVTEX or SafetyNET?</summary>
+        <div class="faq-answer"><p>No. It is not a GMDSS receiver or an official MSI broadcast service. Continue the required radio watch and use the official services and procedures applicable to your vessel.</p></div>
+      </details>
+      <details class="faq-item">
+        <summary>Who maintains the project?</summary>
+        <div class="faq-answer"><p>See the <a href="#info-developer">About the Developer</a> section below.</p></div>
       </details>
     </div>
   </details>
@@ -1401,21 +1413,7 @@ body.is-mobile-map-device.mobile-map-expanded .mobile-map-restore { display: inl
         <strong>Portfolio:</strong> <a href="https://alfredpanakkal.web.app" rel="noopener">alfredpanakkal.web.app</a><br>
         <strong>LinkedIn:</strong> <a href="https://www.linkedin.com/in/alfredpanakkal" rel="noopener">linkedin.com/in/alfredpanakkal</a>
       </p>
-      <details class="info-sub">
-        <summary>Full biography &amp; Helm applications →</summary>
-        <div class="info-sub-body">
-          <p>Helm.Warning is built by <strong>Alfred Panakkal Jose</strong> — a Full-Stack Developer and serving Third Officer with over 2 years of experience as Third Officer and active in the maritime field since 2019.</p>
-          <p>Having worked on ocean-going oil tankers, he has first-hand experience of the real difficulties faced by seafarers — limited connectivity, high operational pressure, and the constant need for reliable tools at sea. This practical understanding shapes the way he builds software: simple, fast, offline-friendly, and focused on actual bridge and operational needs.</p>
-          <p>Alongside his sea-going career, Alfred has developed several maritime and productivity web applications under the <strong>Helm</strong> series, including:</p>
-          <ul>
-            <li><strong>Helm Almanac</strong> – Maritime reference and vessel schedule tool</li>
-            <li><strong>Helm Productivity</strong> – Watchkeeping and task management suite for seafarers</li>
-            <li><strong>Helm Bond</strong> – Networking and bond store management platform</li>
-            <li><strong>Helm Fasting</strong> – Health companion designed for long voyages</li>
-            <li><strong>Navarea Warning Plotter</strong> and other utility tools</li>
-          </ul>
-        </div>
-      </details>
+
     </div>
   </details>
 </div>
@@ -1427,32 +1425,32 @@ body.is-mobile-map-device.mobile-map-expanded .mobile-map-restore { display: inl
   <details class="info-section" open id="source-registry">
     <summary>Source Registry — the 21 NAVAREA regions</summary>
     <div class="info-section-body">
-      <p>Every NAVAREA ocean region has one designated area coordinator — a national hydrographic office or maritime authority — responsible for issuing, updating and cancelling its warnings. Select any region below to open its regional page with the live in-force warnings and the original bulletins.</p>
+      <p>Each NAVAREA region has a coordinator responsible for its navigational warnings. The <a href="https://iho.int/en/navigation-warnings-on-the-web" target="_blank" rel="noopener noreferrer">IHO coordinator directory</a> lists official coordinator websites. Select a region to see the warnings held by HELM.WARNING and original bulletin text when available.</p>
       <p class="info-overview">Regions: <strong>21</strong> · Automated feeds: <strong>10</strong> · Not reliable / restricted: <strong>4</strong> · Manual entry only: <strong>7</strong> · Coverage: global, including the Arctic</p>
       <ul class="info-src-grid">
-      <li><a class="info-src-card" href="/navarea/I"><span class="info-src-id">NAVAREA I</span><span class="info-src-label">North Atlantic / UK</span><span class="info-src-waters">Covers the Northeast Atlantic, North Sea and waters around the United Kingdom and Ireland.</span><span class="info-src-authority">Coordinator: the United Kingdom Hydrographic Office (UKHO)</span><span class="feed-badge feed-ok">Automated ingestion — verified official feed</span></a><p class="info-portal">Source: <a href="https://msi.admiralty.co.uk/RadioNavigationalWarnings" target="_blank" rel="noopener noreferrer">UKHO Admiralty radio navigational warnings</a></p></li>
-      <li><a class="info-src-card" href="/navarea/II"><span class="info-src-id">NAVAREA II</span><span class="info-src-label">East Atlantic</span><span class="info-src-waters">Covers the Northeast Atlantic and Bay of Biscay.</span><span class="info-src-authority">Coordinator: the Service Hydrographique et Oceanographique de la Marine (SHOM, France)</span><span class="feed-badge feed-none">No automated feed — reviewed manual entry only</span></a></li>
-      <li><a class="info-src-card" href="/navarea/III"><span class="info-src-id">NAVAREA III</span><span class="info-src-label">Mediterranean</span><span class="info-src-waters">Covers the Mediterranean and Black Seas.</span><span class="info-src-authority">Coordinator: the Instituto Hidrografico de la Marina (IHM, Spain)</span><span class="feed-badge feed-ok">Automated ingestion — verified official feed</span></a><p class="info-portal">Source: <a href="https://armada.defensa.gob.es/ihm/XML/navareas_crudo.xml" target="_blank" rel="noopener noreferrer">IHM Armada (Spain) NAVAREA XML snapshot</a></p></li>
-      <li><a class="info-src-card" href="/navarea/IV"><span class="info-src-id">NAVAREA IV</span><span class="info-src-label">West Atlantic</span><span class="info-src-waters">Covers the Western North Atlantic and Gulf of Mexico.</span><span class="info-src-authority">Coordinator: the National Geospatial-Intelligence Agency (NGA, United States)</span><span class="feed-badge feed-ok">Automated ingestion — verified official feed</span></a><p class="info-portal">Source: <a href="https://msi.nga.mil/apology_objects/DailyMemIV.txt" target="_blank" rel="noopener noreferrer">NGA (US) Daily Memo IV</a></p></li>
-      <li><a class="info-src-card" href="/navarea/V"><span class="info-src-id">NAVAREA V</span><span class="info-src-label">Brazil / SW Atlantic</span><span class="info-src-waters">Covers the Southwest Atlantic off Brazil.</span><span class="info-src-authority">Coordinator: the Diretoria de Hidrografia e Navegacao (DHN, Brazil)</span><span class="feed-badge feed-warn">Not reliable — automatic crawling not permitted; data may be stale</span></a><p class="info-portal">Source: <a href="https://www.marinha.mil.br/chm/dados-do-segnav-aviso-radio-nautico-tela/avisos-radio-nauticos-e-sar" target="_blank" rel="noopener noreferrer">CHM Marinha (Brazil) portal</a></p></li>
-      <li><a class="info-src-card" href="/navarea/VI"><span class="info-src-id">NAVAREA VI</span><span class="info-src-label">Argentina / SE Atlantic</span><span class="info-src-waters">Covers the Southeast Atlantic off Argentina.</span><span class="info-src-authority">Coordinator: the Servicio de Hidrografia Naval (SHN, Argentina)</span><span class="feed-badge feed-none">No automated feed — reviewed manual entry only</span></a></li>
-      <li><a class="info-src-card" href="/navarea/VII"><span class="info-src-id">NAVAREA VII</span><span class="info-src-label">South Africa</span><span class="info-src-waters">Covers the waters off South Africa and the Southern Ocean.</span><span class="info-src-authority">Coordinator: the South African Navy Hydrographic Office</span><span class="feed-badge feed-ok">Automated ingestion — verified official feed</span></a><p class="info-portal">Source: <a href="https://www.sanho.co.za/notices_mariners/navarea_v11_messages.htm?b2=NAVAREA+VII" target="_blank" rel="noopener noreferrer">SANHO (South Africa) notices to mariners</a></p></li>
-      <li><a class="info-src-card" href="/navarea/VIII"><span class="info-src-id">NAVAREA VIII</span><span class="info-src-label">Indian Ocean</span><span class="info-src-waters">Covers the North Indian Ocean.</span><span class="info-src-authority">Coordinator: the Indian Navy Hydrographic Department (INHD)</span><span class="feed-badge feed-ok">Automated ingestion — verified official feed</span></a><p class="info-portal">Source: <a href="https://hydrobharat.gov.in/navarea-warnings" target="_blank" rel="noopener noreferrer">NHO India — HydroBharat portal</a></p></li>
-      <li><a class="info-src-card" href="/navarea/IX"><span class="info-src-id">NAVAREA IX</span><span class="info-src-label">Red Sea / Persian Gulf</span><span class="info-src-waters">Covers the Red Sea, Persian Gulf and Arabian Sea.</span><span class="info-src-authority">Coordinator: the Pakistan Navy Hydrographic Department (PNHD)</span><span class="feed-badge feed-ok">Automated ingestion — verified official feed</span></a><p class="info-portal">Source: <a href="https://hydrography.paknavy.gov.pk/navarea-ix-warnings/" target="_blank" rel="noopener noreferrer">Pakistan Navy Hydrographic Department</a></p></li>
-      <li><a class="info-src-card" href="/navarea/X"><span class="info-src-id">NAVAREA X</span><span class="info-src-label">Australia</span><span class="info-src-waters">Covers the waters off Australia and the Coral Sea.</span><span class="info-src-authority">Coordinator: the Australian Maritime Safety Authority (AMSA)</span><span class="feed-badge feed-ok">Automated ingestion — verified official feed</span></a><p class="info-portal">Source: <a href="https://www.operations.amsa.gov.au/AMSA.Web.MSIPublication/Home" target="_blank" rel="noopener noreferrer">AMSA / RCC Australia MSI publication</a></p></li>
-      <li><a class="info-src-card" href="/navarea/XI"><span class="info-src-id">NAVAREA XI</span><span class="info-src-label">East Asia / Japan</span><span class="info-src-waters">Covers the waters off East Asia, the South China Sea and Japan.</span><span class="info-src-authority">Coordinator: the Japan Coast Guard (JCG)</span><span class="feed-badge feed-ok">Automated ingestion — verified official feed</span></a><p class="info-portal">Source: <a href="https://www1.kaiho.mlit.go.jp/TUHO/keiho/navarea11_en.html" target="_blank" rel="noopener noreferrer">Japan Coast Guard (Kaiho)</a></p></li>
-      <li><a class="info-src-card" href="/navarea/XII"><span class="info-src-id">NAVAREA XII</span><span class="info-src-label">East Pacific</span><span class="info-src-waters">Covers the Eastern Pacific and waters off the United States West Coast.</span><span class="info-src-authority">Coordinator: the National Geospatial-Intelligence Agency (NGA, United States)</span><span class="feed-badge feed-ok">Automated ingestion — verified official feed</span></a><p class="info-portal">Source: <a href="https://msi.nga.mil/apology_objects/DailyMemXII.txt" target="_blank" rel="noopener noreferrer">NGA (US) Daily Memo XII</a></p></li>
-      <li><a class="info-src-card" href="/navarea/XIII"><span class="info-src-id">NAVAREA XIII</span><span class="info-src-label">NW Pacific / Okhotsk</span><span class="info-src-waters">Covers the Northwest Pacific and Sea of Okhotsk.</span><span class="info-src-authority">Coordinator: the Federal Agency for Maritime and River Transport of Russia (Rosmorrechflot)</span><span class="feed-badge feed-warn">Not reliable — automatic crawling not permitted; data may be stale</span></a></li>
-      <li><a class="info-src-card" href="/navarea/XIV"><span class="info-src-id">NAVAREA XIV</span><span class="info-src-label">New Zealand / S. Pacific</span><span class="info-src-waters">Covers the waters off New Zealand and the South Pacific.</span><span class="info-src-authority">Coordinator: Land Information New Zealand (LINZ)</span><span class="feed-badge feed-none">No automated feed — reviewed manual entry only</span></a></li>
-      <li><a class="info-src-card" href="/navarea/XV"><span class="info-src-id">NAVAREA XV</span><span class="info-src-label">Chile / SE Pacific</span><span class="info-src-waters">Covers the Southeast Pacific off Chile.</span><span class="info-src-authority">Coordinator: the Servicio Hidrografico y Oceanografico de la Armada de Chile (SHOA)</span><span class="feed-badge feed-none">No automated feed — reviewed manual entry only</span></a></li>
-      <li><a class="info-src-card" href="/navarea/XVI"><span class="info-src-id">NAVAREA XVI</span><span class="info-src-label">Peru / E. South Pacific</span><span class="info-src-waters">Covers the Southeast Pacific off Peru.</span><span class="info-src-authority">Coordinator: the Direccion de Hidrografia y Navegacion (DHN, Peru)</span><span class="feed-badge feed-none">No automated feed — reviewed manual entry only</span></a></li>
-      <li><a class="info-src-card" href="/navarea/XVII"><span class="info-src-id">NAVAREA XVII</span><span class="info-src-label">Arctic Canada (West)</span><span class="info-src-waters">Covers the Arctic waters of Western Canada.</span><span class="info-src-authority">Coordinator: the Canadian Coast Guard (CCG)</span><span class="feed-badge feed-none">No automated feed — reviewed manual entry only</span></a></li>
-      <li><a class="info-src-card" href="/navarea/XVIII"><span class="info-src-id">NAVAREA XVIII</span><span class="info-src-label">Arctic Canada (East)</span><span class="info-src-waters">Covers the Arctic waters of Eastern Canada.</span><span class="info-src-authority">Coordinator: the Canadian Coast Guard (CCG)</span><span class="feed-badge feed-none">No automated feed — reviewed manual entry only</span></a></li>
-      <li><a class="info-src-card" href="/navarea/XIX"><span class="info-src-id">NAVAREA XIX</span><span class="info-src-label">Arctic Norway</span><span class="info-src-waters">Covers the Arctic waters off Norway.</span><span class="info-src-authority">Coordinator: the Norwegian Coastal Administration</span><span class="feed-badge feed-ok">Automated ingestion — verified official feed</span></a><p class="info-portal">Source: <a href="https://kyvreports.kystverket.no/NavcoReport/navareaxixvarsler.aspx" target="_blank" rel="noopener noreferrer">Kystverket NavcoReport</a></p></li>
-      <li><a class="info-src-card" href="/navarea/XX"><span class="info-src-id">NAVAREA XX</span><span class="info-src-label">Arctic Russia (Kara/Laptev)</span><span class="info-src-waters">Covers the Arctic waters of Russia including the Kara and Laptev Seas.</span><span class="info-src-authority">Coordinator: the Federal Agency for Maritime and River Transport of Russia (Rosmorrechflot)</span><span class="feed-badge feed-warn">Not reliable — automatic crawling not permitted; data may be stale</span></a></li>
-      <li><a class="info-src-card" href="/navarea/XXI"><span class="info-src-id">NAVAREA XXI</span><span class="info-src-label">Arctic Russia (East Siberian)</span><span class="info-src-waters">Covers the Arctic waters of Russia including the East Siberian Sea.</span><span class="info-src-authority">Coordinator: the Federal Agency for Maritime and River Transport of Russia (Rosmorrechflot)</span><span class="feed-badge feed-warn">Not reliable — automatic crawling not permitted; data may be stale</span></a></li>
+      <li><a class="info-src-card" href="/navarea/I"><span class="info-src-id">NAVAREA I</span><span class="info-src-label">North Atlantic / UK</span><span class="info-src-waters">Covers the Northeast Atlantic, North Sea and waters around the United Kingdom and Ireland.</span><span class="info-src-authority">Coordinator: the United Kingdom Hydrographic Office (UKHO)</span><span class="feed-badge feed-ok">Automated feed — update timing varies</span></a><p class="info-portal">Source: <a href="https://msi.admiralty.co.uk/RadioNavigationalWarnings" target="_blank" rel="noopener noreferrer">UKHO radio navigational warnings</a></p></li>
+      <li><a class="info-src-card" href="/navarea/II"><span class="info-src-id">NAVAREA II</span><span class="info-src-label">East Atlantic</span><span class="info-src-waters">Covers the eastern North Atlantic, Bay of Biscay and adjacent waters off West Africa.</span><span class="info-src-authority">Coordinator: the Service Hydrographique et Océanographique de la Marine (SHOM, France)</span><span class="feed-badge feed-none">Manual review — no automated feed</span></a><p class="info-portal">Source: <a href="https://diffusion.shom.fr/navarea-en-vigueur" target="_blank" rel="noopener noreferrer">SHOM — NAVAREA II warnings in force</a></p></li>
+      <li><a class="info-src-card" href="/navarea/III"><span class="info-src-id">NAVAREA III</span><span class="info-src-label">Mediterranean</span><span class="info-src-waters">Covers the Mediterranean and Black Seas.</span><span class="info-src-authority">Coordinator: the Instituto Hidrográfico de la Marina (IHM, Spain)</span><span class="feed-badge feed-ok">Automated feed — update timing varies</span></a><p class="info-portal">Source: <a href="https://www.armada.mde.es/ArmadaPortal/page/Portal/ArmadaEspannola/ciencia_ihm_1/prefLang-es/02_ProductosServicios--02_NAVAREAS" target="_blank" rel="noopener noreferrer">IHM Armada — NAVAREA warnings</a></p></li>
+      <li><a class="info-src-card" href="/navarea/IV"><span class="info-src-id">NAVAREA IV</span><span class="info-src-label">West Atlantic</span><span class="info-src-waters">Covers the western North Atlantic and Gulf of Mexico.</span><span class="info-src-authority">Coordinator: the National Geospatial-Intelligence Agency (NGA, United States)</span><span class="feed-badge feed-ok">Automated feed — update timing varies</span></a><p class="info-portal">Source: <a href="https://msi.nga.mil/NavWarnings" target="_blank" rel="noopener noreferrer">NGA — NAVAREA IV warnings</a></p></li>
+      <li><a class="info-src-card" href="/navarea/V"><span class="info-src-id">NAVAREA V</span><span class="info-src-label">Brazil / SW Atlantic</span><span class="info-src-waters">Covers the Southwest Atlantic off Brazil.</span><span class="info-src-authority">Coordinator: the Diretoria de Hidrografia e Navegação (DHN, Brazil)</span><span class="feed-badge feed-warn">Restricted source — automatic updates unavailable; data may be stale</span></a><p class="info-portal">Source: <a href="https://www.marinha.mil.br/chm/dados-do-segnav-aviso-radio-nautico-tela/radio-navigational-warnings-and-sar-warnings" target="_blank" rel="noopener noreferrer">CHM Marinha — radio navigational warnings</a></p></li>
+      <li><a class="info-src-card" href="/navarea/VI"><span class="info-src-id">NAVAREA VI</span><span class="info-src-label">Argentina / SE Atlantic</span><span class="info-src-waters">Covers the South Atlantic off Argentina.</span><span class="info-src-authority">Coordinator: the Servicio de Hidrografía Naval (SHN, Argentina)</span><span class="feed-badge feed-none">Manual review — no automated feed</span></a><p class="info-portal">Source: <a href="https://www.hidro.gov.ar/nautica/RadioavisosNauticos.asp?op=8" target="_blank" rel="noopener noreferrer">SHN — radio navigational warnings</a></p></li>
+      <li><a class="info-src-card" href="/navarea/VII"><span class="info-src-id">NAVAREA VII</span><span class="info-src-label">South Africa</span><span class="info-src-waters">Covers waters off southern Africa and adjoining South Atlantic and Indian Ocean sectors.</span><span class="info-src-authority">Coordinator: the South African Navy Hydrographic Office (SANHO)</span><span class="feed-badge feed-ok">Automated feed — update timing varies</span></a><p class="info-portal">Source: <a href="https://www.sanho.co.za/" target="_blank" rel="noopener noreferrer">SANHO — South African Hydrographic Office</a></p></li>
+      <li><a class="info-src-card" href="/navarea/VIII"><span class="info-src-id">NAVAREA VIII</span><span class="info-src-label">Indian Ocean</span><span class="info-src-waters">Covers the North Indian Ocean, including the Arabian Sea and Bay of Bengal.</span><span class="info-src-authority">Coordinator: the Indian Naval Hydrographic Office (INHO)</span><span class="feed-badge feed-ok">Automated feed — update timing varies</span></a><p class="info-portal">Source: <a href="https://hydrobharat.gov.in/navigational-warnings/" target="_blank" rel="noopener noreferrer">Indian Naval Hydrographic Office — navigational warnings</a></p></li>
+      <li><a class="info-src-card" href="/navarea/IX"><span class="info-src-id">NAVAREA IX</span><span class="info-src-label">Red Sea / Persian Gulf</span><span class="info-src-waters">Covers the Red Sea, Gulf of Aden, Persian Gulf and Arabian Sea.</span><span class="info-src-authority">Coordinator: the Pakistan Navy Hydrographic Department (PNHD)</span><span class="feed-badge feed-ok">Automated feed — update timing varies</span></a><p class="info-portal">Source: <a href="https://www.paknavy.gov.pk/" target="_blank" rel="noopener noreferrer">Pakistan Navy — NAVAREA IX coordinator</a></p></li>
+      <li><a class="info-src-card" href="/navarea/X"><span class="info-src-id">NAVAREA X</span><span class="info-src-label">Australia</span><span class="info-src-waters">Covers waters around Australia and adjacent Indian and Pacific Ocean sectors, including the Coral Sea.</span><span class="info-src-authority">Coordinator: the Australian Maritime Safety Authority (AMSA)</span><span class="feed-badge feed-ok">Automated feed — update timing varies</span></a><p class="info-portal">Source: <a href="https://www.amsa.gov.au/safety-navigation/navigation-systems/maritime-safety-information" target="_blank" rel="noopener noreferrer">AMSA — maritime safety information</a></p></li>
+      <li><a class="info-src-card" href="/navarea/XI"><span class="info-src-id">NAVAREA XI</span><span class="info-src-label">East Asia / Japan</span><span class="info-src-waters">Covers waters around Japan and the adjacent northwest Pacific, including the East and South China Seas.</span><span class="info-src-authority">Coordinator: the Japan Coast Guard (JCG)</span><span class="feed-badge feed-ok">Automated feed — update timing varies</span></a><p class="info-portal">Source: <a href="https://www1.kaiho.mlit.go.jp/jhd-E.html" target="_blank" rel="noopener noreferrer">Japan Coast Guard — Hydrographic and Oceanographic Department</a></p></li>
+      <li><a class="info-src-card" href="/navarea/XII"><span class="info-src-id">NAVAREA XII</span><span class="info-src-label">East Pacific</span><span class="info-src-waters">Covers the eastern North Pacific, including waters off North and Central America.</span><span class="info-src-authority">Coordinator: the National Geospatial-Intelligence Agency (NGA, United States)</span><span class="feed-badge feed-ok">Automated feed — update timing varies</span></a><p class="info-portal">Source: <a href="https://msi.nga.mil/NavWarnings" target="_blank" rel="noopener noreferrer">NGA — NAVAREA XII warnings</a></p></li>
+      <li><a class="info-src-card" href="/navarea/XIII"><span class="info-src-id">NAVAREA XIII</span><span class="info-src-label">NW Pacific / Okhotsk</span><span class="info-src-waters">Covers the Northwest Pacific and Sea of Okhotsk.</span><span class="info-src-authority">Coordinator: the Department of Navigation and Oceanography, Ministry of Defence of the Russian Federation</span><span class="feed-badge feed-warn">Restricted source — automatic updates unavailable; data may be stale</span></a><p class="info-portal">Source: <a href="https://structure.mil.ru/structure/forces/hydrographic/info/notices.htm" target="_blank" rel="noopener noreferrer">Russian Ministry of Defence — hydrographic notices</a></p></li>
+      <li><a class="info-src-card" href="/navarea/XIV"><span class="info-src-id">NAVAREA XIV</span><span class="info-src-label">New Zealand / S. Pacific</span><span class="info-src-waters">Covers waters around New Zealand and the South Pacific.</span><span class="info-src-authority">Coordinator: Maritime New Zealand</span><span class="feed-badge feed-none">Manual review — no automated feed</span></a><p class="info-portal">Source: <a href="https://services.maritimenz.govt.nz/navigational-warnings/" target="_blank" rel="noopener noreferrer">Maritime New Zealand — navigational warnings</a></p></li>
+      <li><a class="info-src-card" href="/navarea/XV"><span class="info-src-id">NAVAREA XV</span><span class="info-src-label">Chile / SE Pacific</span><span class="info-src-waters">Covers the Southeast Pacific off Chile.</span><span class="info-src-authority">Coordinator: the Hydrographic and Oceanographic Service of the Chilean Navy (SHOA)</span><span class="feed-badge feed-none">Manual review — no automated feed</span></a><p class="info-portal">Source: <a href="https://www.shoa.mil.cl/php/radioavisos.php?idioma=es" target="_blank" rel="noopener noreferrer">SHOA — radio navigational warnings</a></p></li>
+      <li><a class="info-src-card" href="/navarea/XVI"><span class="info-src-id">NAVAREA XVI</span><span class="info-src-label">Peru / E. South Pacific</span><span class="info-src-waters">Covers the Southeast Pacific off Peru.</span><span class="info-src-authority">Coordinator: the Dirección de Hidrografía y Navegación of the Peruvian Navy (DHN)</span><span class="feed-badge feed-none">Manual review — no automated feed</span></a><p class="info-portal">Source: <a href="https://www.dhn.mil.pe/portal/" target="_blank" rel="noopener noreferrer">Peruvian Navy — Directorate of Hydrography and Navigation</a></p></li>
+      <li><a class="info-src-card" href="/navarea/XVII"><span class="info-src-id">NAVAREA XVII</span><span class="info-src-label">Arctic Canada (West)</span><span class="info-src-waters">Covers the western Canadian Arctic.</span><span class="info-src-authority">Coordinator: the Canadian Coast Guard (CCG)</span><span class="feed-badge feed-none">Manual review — no automated feed</span></a><p class="info-portal">Source: <a href="https://www.ccg-gcc.gc.ca/mcts-sctm/navwarn-avnav-ca-eng.html" target="_blank" rel="noopener noreferrer">Canadian Coast Guard — navigational warnings</a></p></li>
+      <li><a class="info-src-card" href="/navarea/XVIII"><span class="info-src-id">NAVAREA XVIII</span><span class="info-src-label">Arctic Canada (East)</span><span class="info-src-waters">Covers the eastern Canadian Arctic.</span><span class="info-src-authority">Coordinator: the Canadian Coast Guard (CCG)</span><span class="feed-badge feed-none">Manual review — no automated feed</span></a><p class="info-portal">Source: <a href="https://www.ccg-gcc.gc.ca/mcts-sctm/navwarn-avnav-ca-eng.html" target="_blank" rel="noopener noreferrer">Canadian Coast Guard — navigational warnings</a></p></li>
+      <li><a class="info-src-card" href="/navarea/XIX"><span class="info-src-id">NAVAREA XIX</span><span class="info-src-label">Arctic Norway</span><span class="info-src-waters">Covers Arctic waters off Norway, including the Norwegian Sea and waters around Svalbard.</span><span class="info-src-authority">Coordinator: the Norwegian Coastal Administration (Kystverket)</span><span class="feed-badge feed-ok">Automated feed — update timing varies</span></a><p class="info-portal">Source: <a href="https://www.navarea-xix.no/" target="_blank" rel="noopener noreferrer">Kystverket — NAVAREA XIX warnings</a></p></li>
+      <li><a class="info-src-card" href="/navarea/XX"><span class="info-src-id">NAVAREA XX</span><span class="info-src-label">Arctic Russia (Kara/Laptev)</span><span class="info-src-waters">Covers Russian Arctic waters, including the Kara and Laptev Seas.</span><span class="info-src-authority">Coordinator: the Russian Federation (NAVAREA XX coordinator)</span><span class="feed-badge feed-warn">Restricted source — automatic updates unavailable; data may be stale</span></a><p class="info-portal">Source: <a href="https://structure.mil.ru/structure/forces/hydrographic/info/notices.htm" target="_blank" rel="noopener noreferrer">Russian Federation — NAVAREA XX coordinator source</a></p></li>
+      <li><a class="info-src-card" href="/navarea/XXI"><span class="info-src-id">NAVAREA XXI</span><span class="info-src-label">Arctic Russia (East Siberian)</span><span class="info-src-waters">Covers Russian Arctic waters, including the East Siberian and Chukchi Seas.</span><span class="info-src-authority">Coordinator: the Russian Federation (NAVAREA XXI coordinator)</span><span class="feed-badge feed-warn">Restricted source — automatic updates unavailable; data may be stale</span></a><p class="info-portal">Source: <a href="https://structure.mil.ru/structure/forces/hydrographic/info/notices.htm" target="_blank" rel="noopener noreferrer">Russian Federation — NAVAREA XXI coordinator source</a></p></li>
       </ul>
-      <p>Helm.Warning ingests each region and plots the parsed warnings on the <a href="/">live map</a>. Every card carries an ingestion status: <span class="feed-badge feed-ok">green</span> = automated ingestion from a verified official feed; <span class="feed-badge feed-warn">amber</span> = not reliable, the source does not permit automatic crawling (bot-protected portal or no accessible publication endpoint), so data may be stale; <span class="feed-badge feed-none">grey</span> = no automated feed yet, warnings entered through the reviewed admin pipeline rather than an unofficial source. Regions with a verified source portal also link to it directly below the card.</p>
+      <p>Feed labels describe how HELM.WARNING receives data, not whether a region is safe or whether every current warning is shown. <span class="feed-badge feed-ok">Green</span> means an automated feed is available; update timing can vary. <span class="feed-badge feed-warn">Amber</span> means the source cannot be fetched reliably by the automated pipeline, so data may be stale. <span class="feed-badge feed-none">Grey</span> means warnings are added through a reviewed manual process. A missing warning or an empty list does not mean the waters are clear. Use the linked coordinator source to check current broadcasts.</p>
     </div>
   </details>
 </div>
@@ -1511,43 +1509,13 @@ body.is-mobile-map-device.mobile-map-expanded .mobile-map-restore { display: inl
 
     <!-- Crawlable Pre-baked Semantic Content for Search Engines & Mariners -->
     <details class="seo-accordion">
-      <summary>Live NAVAREA Warnings for Passage Planning &amp; Maritime Safety Information</summary>
+      <summary>About NAVAREA warning data</summary>
       <div class="seo-content-body">
-        <h2>Live NAVAREA Warnings for Passage Planning</h2>
-        <p>
-          <strong>Helm.Warning</strong> is a free, modern maritime safety information (MSI) cartography service providing a live NAVAREA warnings map for watchkeeping officers, navigators, and passage planners. In-force navigational hazard notices and coastal warnings are aggregated directly from official hydrographic authorities across all 21 NAVAREA regions worldwide (I through XXI, including Arctic areas XVII, XVIII, XIX, XX, and XXI). No login or account creation is required to inspect in-force bulletins, danger areas, firing exercises, drifting hazards, and aids-to-navigation discrepancies.
-        </p>
-        <p>
-          Navigational warnings communicate time-critical ocean hazards promulgated under the World-Wide Navigational Warning Service (WWNWS), jointly coordinated by the International Maritime Organization (IMO) and the International Hydrographic Organization (IHO). Helm.Warning parses structured coordinates, radius circles, danger polygons, and AtoN notices from 14 verified hydrographic feeds—including the United Kingdom Hydrographic Office (UKHO), National Geospatial-Intelligence Agency (NGA), Service Hydrographique et Océanographique de la Marine (SHOM), Australian Maritime Safety Authority (AMSA), and Japan Coast Guard (JCG)—rendering georeferenced bulletins directly on interactive OpenStreetMap, CARTO, and OpenSeaMap nautical charts.
-        </p>
-        <h3>Official Regional Coordinators &amp; Arctic Coverage</h3>
-        <p>
-          Active coverage spans the North and South Atlantic, Mediterranean, Baltic Sea, Indian Ocean, Red Sea, Persian Gulf, East Asia, Pacific Ocean, and the five Arctic navigational zones (NAVAREA XVII–XVIII Canadian Coast Guard, XIX Norwegian Coastal Administration, and XX–XXI Russian Northern Sea Route).
-        </p>
-        <ul class="seo-area-list">
-          <li><strong>NAVAREA I</strong>: North Atlantic &amp; North Sea · UKHO (United Kingdom)</li>
-          <li><strong>NAVAREA II</strong>: East Atlantic &amp; Biscay · SHOM (France)</li>
-          <li><strong>NAVAREA III</strong>: Mediterranean &amp; Black Sea · IHM (Spain)</li>
-          <li><strong>NAVAREA IV</strong>: West Atlantic &amp; Gulf of Mexico · NGA (United States)</li>
-          <li><strong>NAVAREA V</strong>: South Atlantic (Brazil) · DHN (Brazil)</li>
-          <li><strong>NAVAREA VI</strong>: South Atlantic (Argentina) · SHN (Argentina)</li>
-          <li><strong>NAVAREA VII</strong>: South Africa &amp; Southern Ocean · SAN (South Africa)</li>
-          <li><strong>NAVAREA VIII</strong>: North Indian Ocean · INHD (India)</li>
-          <li><strong>NAVAREA IX</strong>: Red Sea, Persian Gulf &amp; Arabian Sea · PNHD (Pakistan)</li>
-          <li><strong>NAVAREA X</strong>: Australia &amp; Coral Sea · AMSA (Australia)</li>
-          <li><strong>NAVAREA XI</strong>: East Asia, South China Sea &amp; Japan · JCG (Japan)</li>
-          <li><strong>NAVAREA XII</strong>: East Pacific &amp; US West Coast · NGA (United States)</li>
-          <li><strong>NAVAREA XIII</strong>: NW Pacific &amp; Sea of Okhotsk · Rosmorrechflot (Russia)</li>
-          <li><strong>NAVAREA XIV</strong>: South Pacific &amp; Tasman Sea · LINZ (New Zealand)</li>
-          <li><strong>NAVAREA XV</strong>: Southeast Pacific · SHOA (Chile)</li>
-          <li><strong>NAVAREA XVI</strong>: Southeast Pacific · DHN (Peru)</li>
-          <li><strong>NAVAREA XVII &amp; XVIII</strong>: Arctic Canada · CCG (Canada)</li>
-          <li><strong>NAVAREA XIX</strong>: Arctic Norway · NCA (Norway)</li>
-          <li><strong>NAVAREA XX &amp; XXI</strong>: Arctic Russia · Rosmorrechflot (Russia)</li>
-        </ul>
-        <p class="seo-disclaimer-note">
-          Notice to Mariners: Helm.Warning is an automated situational decision-support cartography tool. It is not an official substitute for SOLAS carriage requirements, GMDSS equipment, NAVTEX receivers, or Inmarsat-C / Iridium SafetyNET broadcasts. Master mariners remain responsible for maintaining statutory bridge watches and consulting official government MSI broadcasts.
-        </p>
+        <h2>Public NAVAREA warning records</h2>
+        <p>HELM.WARNING brings public navigational-warning records from the 21 NAVAREA regions into a map and searchable register. Collection methods differ by region: some sources have automated feeds, some are reviewed manually, and some cannot be retrieved reliably. Update timing and coverage therefore vary.</p>
+        <p>Use the map and Data Bank to find records and inspect available coordinates and bulletin text. Then check the issuing coordinator and the official broadcasts required on board. A missing marker or an empty regional list does not mean the waters are clear.</p>
+        <p><a href="/about#source-registry">Sources &amp; Coverage</a> · <a href="/manual">User Manual</a> · <a href="/guides">Maritime Guides</a></p>
+        <p class="seo-disclaimer-note">HELM.WARNING is a supplementary reference, not an official Maritime Safety Information service. It does not replace SOLAS requirements, GMDSS equipment, NAVTEX, satellite EGC services, approved charts or the Master's judgment.</p>
       </div>
     </details>
   </div>
