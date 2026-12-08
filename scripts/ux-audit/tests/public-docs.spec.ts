@@ -40,7 +40,7 @@ test.describe('public documentation', () => {
   });
 
   test('About registry contains all 21 regions and no duplicated developer biography', async ({ page }) => {
-    await page.goto('/about', { waitUntil: 'domcontentloaded' });
+    await page.goto('/about.html', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('.source-card')).toHaveCount(21);
     await expect(page.locator('h2', { hasText: 'Safety notice' })).toBeVisible();
     await expect(page.getByText('About the Developer', { exact: true })).toHaveCount(0);
