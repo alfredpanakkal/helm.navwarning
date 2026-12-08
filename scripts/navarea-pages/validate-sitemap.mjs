@@ -24,9 +24,11 @@ for (let index = 0; index < locs.length; index += 1) {
   assert.match(lastmods[index], /^\d{4}-\d{2}-\d{2}$/, 'lastmod must be an ISO calendar date');
 
   const relativePath = decodeURIComponent(url.pathname).replace(/^\//, '');
+  // Vite serves the root application from the repository-level index.html;
+  // only generated regional/detail pages live under public/.
   const htmlPath = relativePath
     ? path.join(root, 'public', relativePath, 'index.html')
-    : path.join(root, 'public', 'index.html');
+    : path.join(root, 'index.html');
   const aboutPath = url.pathname === '/about' ? path.join(root, 'public', 'about.html') : null;
   const resolvedPath = aboutPath && fs.existsSync(aboutPath) ? aboutPath : htmlPath;
   assert.ok(fs.existsSync(resolvedPath), 'Sitemap URL has no prerendered HTML: ' + locs[index]);
