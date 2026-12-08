@@ -209,7 +209,7 @@ describe('NAVAREA regional routes and configuration', () => {
 
 describe('Public user manual', () => {
   it('publishes the current app instructions and safety limits', () => {
-    const manual = readFileSync(new URL('../../public/manualindex.html', import.meta.url), 'utf8');
+    const manual = readFileSync(new URL('../../public/manual/index.html', import.meta.url), 'utf8');
     const appHtml = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
     expect(manual).toContain('<link rel="canonical" href="https://navarea.helmology.com/manual">');
     for (const section of ['quick-start', 'map-workspace', 'regions', 'layers', 'symbols', 'warning-details', 'data-bank', 'voyage-planner', 'appearance', 'troubleshooting', 'safety']) {
@@ -278,7 +278,7 @@ describe('Maritime guides', () => {
     }
     const guideCss = readFileSync(new URL('../../public/guides/guides.css', import.meta.url), 'utf8');
     expect(guideCss).toContain('overflow-x:auto');
-    expect(appHtml).toContain("window.location.href='/guides/'");
+    expect(appHtml).toContain("window.location.href='/guides'");
   });
 });
 
