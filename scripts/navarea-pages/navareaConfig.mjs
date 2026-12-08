@@ -270,7 +270,7 @@ export function buildPageHtml(r) {
     '',
     '<footer class="site">',
     '  <p>Helm.Warning &mdash; NAVAREA Maritime Safety Information Pipeline</p>',
-    '  <p><a href="/">Live warnings map</a> &middot; <a href="/manual/">User Manual</a> &middot; <a href="/guides/">Maritime Guides</a> &middot; <a href="/about">About &amp; Disclaimer</a></p>',
+    '  <p><a href="/">Live warnings map</a> &middot; <a href="/manual">User Manual</a> &middot; <a href="/guides">Maritime Guides</a> &middot; <a href="/about">About &amp; Disclaimer</a></p>',
     '</footer>',
     '',
     '<script type="application/json" id="navareaPageConfig">' + cfgJson + '</' + 'script>',
@@ -497,7 +497,7 @@ export function buildWarningPageHtml(r, w) {
     '    <h2>About this warning</h2>',
     '    <p>' + escapeHtml(idText) + ' is a navigational warning for NAVAREA ' + r.id + ' (' + r.shortLabel + '), issued by ' + r.authority + ' under the World-Wide Navigational Warning Service (WWNWS). HELM.WARNING displays the warning when it is present in the collected data and its geometry can be plotted on the <a href="' + navareaMapHref(r.id) + '">live map</a>. Check the original bulletin and official source for current status.</p>',
     '    <p>HELM.WARNING is a convenience copy, not an official Maritime Safety Information service. Confirm the current warning with the coordinator and the official GMDSS broadcasts available to your vessel. See the <a href="/about">safety notice</a> for details.</p>',
-    '    <p class="backlinks"><a href="' + canonicalPath(r.id) + '">All NAVAREA ' + r.id + ' warnings</a><a href="' + navareaMapHref(r.id) + '">View on the live map</a><a href="/about#source-registry">Source registry</a><a href="/manual/">User Manual</a> &middot; <a href="/guides/">Maritime Guides</a></p>',
+    '    <p class="backlinks"><a href="' + canonicalPath(r.id) + '">All NAVAREA ' + r.id + ' warnings</a><a href="' + navareaMapHref(r.id) + '">View on the live map</a><a href="/about#source-registry">Source registry</a><a href="/manual">User Manual</a> &middot; <a href="/guides">Maritime Guides</a></p>',
     '  </section>',
     '',
     '  <p class="disclaimer-box">Situational awareness only. Not a substitute for GMDSS, NAVTEX or SafetyNET broadcasts. Official broadcasts and the Master&rsquo;s judgment always take priority.</p>',
@@ -505,7 +505,7 @@ export function buildWarningPageHtml(r, w) {
     '',
     '<footer class="site">',
     '  <p>Helm.Warning &mdash; NAVAREA Maritime Safety Information Pipeline</p>',
-    '  <p><a href="/">Live warnings map</a> &middot; <a href="/manual/">User Manual</a> &middot; <a href="/guides/">Maritime Guides</a> &middot; <a href="/about">About &amp; Disclaimer</a></p>',
+    '  <p><a href="/">Live warnings map</a> &middot; <a href="/manual">User Manual</a> &middot; <a href="/guides">Maritime Guides</a> &middot; <a href="/about">About &amp; Disclaimer</a></p>',
     '</footer>',
     '',
     '<script defer src="/assets/js/warning-prompt.js"></' + 'script>',
@@ -719,7 +719,7 @@ export function buildAboutPageHtml() {
     '  <section>',
     '    <h2>What is Helm.Warning?</h2>',
     '    <p>HELM.WARNING brings navigational warnings from public maritime sources into one map and searchable register. It helps bridge teams review warnings across the 21 NAVAREA regions. No account is required.</p>',
-    '    <p><a href="/manual/">User Manual</a> · <a href="/guides/">Maritime Guides</a></p>',
+    '    <p><a href="/manual">User Manual</a> · <a href="/guides">Maritime Guides</a></p>',
     '    <a class="cta-btn" href="#source-registry" aria-label="Explore all 21 NAVAREA areas and their live warnings">',
     '      Explore the 21 NAVAREA areas &amp; warnings',
     '      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M12 5l7 7-7 7"/></svg>',
@@ -810,14 +810,14 @@ function sitemapDate(value, fallback) {
 }
 
 export const PUBLIC_CONTENT_PATHS = [
-  '/manual/',
-  '/guides/',
-  '/guides/how-to-use-helm-warning/',
-  '/guides/reading-warning-symbols/',
-  '/guides/navigational-warnings-passage-planning/',
-  '/guides/warning-coordinates-and-geometry/',
-  '/guides/navarea-navtex-coastal-warnings/',
-  '/guides/verifying-navigational-warnings/'
+  '/manual',
+  '/guides',
+  '/guides/how-to-use-helm-warning',
+  '/guides/reading-warning-symbols',
+  '/guides/navigational-warnings-passage-planning',
+  '/guides/warning-coordinates-and-geometry',
+  '/guides/navarea-navtex-coastal-warnings',
+  '/guides/verifying-navigational-warnings'
 ];
 
 export function buildSitemapXml(todayIso, detailEntries) {
