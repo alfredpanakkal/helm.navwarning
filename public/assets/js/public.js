@@ -3652,7 +3652,13 @@ document.addEventListener('DOMContentLoaded', async ()=>{
   // visit; restore the last choice afterwards. Deep links (?navarea=) above
   // still take precedence. Stored 'ALL' = Global View; a missing or unknown
   // value falls back to NA VIII.
-  if (!currentSelectedNavArea) {
+  if (isMapEmbed) {
+    // A bare embed is a global overview; an explicit NAVAREA deep link above wins.
+    if (!currentSelectedNavArea) {
+      const mapSelect = document.getElementById('mapNavAreaSelect');
+      if (mapSelect) mapSelect.value = '';
+    }
+  } else if (!currentSelectedNavArea) {
     try {
       const saved = localStorage.getItem('hw-navarea');
       const mapSelect = document.getElementById('mapNavAreaSelect');
