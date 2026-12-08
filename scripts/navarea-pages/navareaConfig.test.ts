@@ -127,7 +127,7 @@ describe('NAVAREA regional routes and configuration', () => {
     for (const r of NAVAREA_REGIONS) {
       const html = buildPageHtml(r);
       expect(html.split('<h1').length - 1).toBe(1);
-      expect(html).toContain('<title>NAVAREA ' + r.id + ' Navigational Warnings | Helm.Warning</title>');
+      expect(html).toContain('<title>NAVAREA ' + r.id + ' Navigational Warnings | HELM.WARNING</title>');
       expect(html).toContain('rel="canonical" href="' + SITE_URL + '/navarea/' + r.id + '"');
       expect(html).toContain('href="/?navarea=NA%20' + r.id + '"');
       expect(html).toContain('class="nav-tab stacked active" href="/" aria-current="page"');
@@ -139,9 +139,8 @@ describe('NAVAREA regional routes and configuration', () => {
       expect(html).not.toContain('aggregates these broadcasts daily');
       expect(html).not.toContain('daily ingestion pipeline may not have run');
       expect(html).toContain('An empty list does not mean the waters are clear');
-      if (r.sourceUrl) {
-        expect(html).toContain('Official coordinator source: <a href="' + r.sourceUrl + '" target="_blank" rel="noopener noreferrer">' + r.sourceLabel + '</a>');
-      }
+      expect(html).toContain('Official coordinator source: <a href="' + r.sourceUrl + '" target="_blank" rel="noopener noreferrer">' + r.sourceLabel + '</a>');
+      expect(html).toContain('Original bulletin text is shown when it is available');
       for (const o of NAVAREA_REGIONS) {
         expect(html).toContain('href="/navarea/' + o.id + '"');
       }
@@ -151,7 +150,7 @@ describe('NAVAREA regional routes and configuration', () => {
   it('renders the combined /about page with the full source registry and settings', () => {
     const html = buildAboutPageHtml();
     expect(html.split('<h1').length - 1).toBe(1);
-    expect(html).toContain('<title>About Helm.Warning | NAVAREA Source Registry &amp; Maritime Safety Information</title>');
+    expect(html).toContain('<title>About HELM.WARNING | NAVAREA Source Registry &amp; Maritime Safety Information</title>');
     expect(html).toContain('rel="canonical" href="' + SITE_URL + '/about"');
     expect(html).toContain('aria-label="Breadcrumb"');
     expect(html).toContain('id="source-registry"');
@@ -165,6 +164,7 @@ describe('NAVAREA regional routes and configuration', () => {
     expect(html).toContain('Safety notice');
     expect(html).toContain('not an official Maritime Safety Information (MSI) service');
     expect(html).toContain('Feed labels describe how HELM.WARNING receives data');
+    expect(html).toContain('IHO coordinator directory');
     expect(html).not.toContain('Data is refreshed daily');
     expect(html).not.toContain('over 2 years of experience as Third Officer');
     for (const r of NAVAREA_REGIONS) {
