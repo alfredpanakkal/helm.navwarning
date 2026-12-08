@@ -264,7 +264,7 @@ test.describe('public workspace interaction regressions', () => {
     const modal = page.locator('#navareaOnboarding');
     await expect(modal).toBeVisible({ timeout: 10_000 });
     const dots = modal.locator('[data-onboarding-step]');
-    await expect(dots).toHaveCount(4);
+    await expect(dots).toHaveCount(5);
 
     const sizes = await dots.evaluateAll((buttons) => buttons.map((button) => {
       const rect = button.getBoundingClientRect();
