@@ -108,14 +108,16 @@ export async function handleRequest(request: Request, env: WorkerEnv): Promise<R
   }
 
   if (/^\/navarea\/[^/]+\/warning\/[^/]+\/?$/.test(pathname)) {
-    const assetUrl = new URL('/warning-shell', url);
+    const assetUrl = new URL('/warning-shell/', url);
     assetUrl.search = url.search;
     return env.ASSETS.fetch(new Request(assetUrl, request));
   }
 
-  if (pathname === '/admin' || pathname.startsWith('/admin/') ||
-      pathname === '/console' || pathname.startsWith('/console/')) {
-    const response = await env.ASSETS.fetch(request);
+  const isAdminShell = pathname === '/admin' || pathname === '/admin/';
+  const isConsoleShell = pathname === '/console' || pathname === '/console/';
+  if (isAdminShell || isConsoleShell) {
+    const assetUrl = new URL(isAdminShell ? '/admin.html' : '/console.html', url);
+    const response = await env.ASSETS.fetch(new Request(assetUrl, request));
     return addHeaders(response, {
       'X-Frame-Options': 'DENY',
       'X-Robots-Tag': 'noindex, nofollow, noarchive',

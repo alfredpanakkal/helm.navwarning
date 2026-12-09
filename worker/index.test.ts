@@ -31,8 +31,15 @@ describe('Cloudflare Worker routing', () => {
     await handleRequest(request, env);
 
     const rewritten = assetFetch.mock.calls[0][0];
-    expect(new URL(rewritten.url).pathname).toBe('/warning-shell');
+    expect(new URL(rewritten.url).pathname).toBe('/warning-shell/');
     expect(new URL(rewritten.url).search).toBe('?from=map');
+  });
+
+  it('maps the admin and console URLs to their built HTML entry points', async () => {
+    const { env, assetFetch } = createEnv();
+    await handleRequest(new Request('https://navarea.example/console'), env);
+
+    expect(new URL(assetFetch.mock.calls[0][0].url).pathname).toBe('/console.html');
   });
 
   it('proxies API requests and preserves the bearer token', async () => {

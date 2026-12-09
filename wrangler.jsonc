@@ -13,9 +13,9 @@
       "/sources/",
       "/navarea/*/warning/*",
       "/admin",
-      "/admin/*",
+      "/admin/",
       "/console",
-      "/console/*"
+      "/console/"
     ]
   },
   "vars": {
