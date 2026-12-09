@@ -39,6 +39,7 @@ The committed `wrangler.jsonc` defines the Worker entry point, static asset dire
 - `/navarea/:region/warning/:slug` → the generated `warning-shell` asset while the browser URL remains unchanged.
 - `/sources` → permanent redirect to `/?tab=sources`.
 - `/admin` and `/console` retain their static entry points and receive `noindex` and frame-denial headers.
+- `public/_headers` preserves the existing site-wide security headers for static assets. The Worker applies the same headers to API and redirect responses.
 
 ## Local verification
 

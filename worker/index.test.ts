@@ -22,6 +22,7 @@ describe('Cloudflare Worker routing', () => {
 
     expect(response.status).toBe(301);
     expect(response.headers.get('location')).toBe('https://navarea.example/?tab=sources');
+    expect(response.headers.get('x-content-type-options')).toBe('nosniff');
     expect(assetFetch).not.toHaveBeenCalled();
   });
 
@@ -42,7 +43,7 @@ describe('Cloudflare Worker routing', () => {
     expect(new URL(assetFetch.mock.calls[0][0].url).pathname).toBe('/console.html');
   });
 
-  it('proxies API requests and preserves the bearer token', async () => {
+  it('proxies API requests and preserves the bearer token and security headers', async () => {
     const fetchMock = vi.fn(async () => new Response('ok', { status: 200 }));
     vi.stubGlobal('fetch', fetchMock);
     const { env } = createEnv();
@@ -56,6 +57,7 @@ describe('Cloudflare Worker routing', () => {
     expect(target.toString()).toBe('https://helmwarning.vercel.app/api/admin/verify');
     expect(new Headers(init.headers).get('authorization')).toBe('Bearer test-token');
     expect(response.headers.get('cache-control')).toBe('no-store');
+    expect(response.headers.get('x-content-type-options')).toBe('nosniff');
   });
 
   it.each([

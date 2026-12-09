@@ -1,5 +1,11 @@
 const DEFAULT_API_ORIGIN = 'https://helmwarning.vercel.app';
 
+const SECURITY_HEADERS = {
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+};
+
 const HOP_BY_HOP_HEADERS = [
   'connection',
   'keep-alive',
@@ -63,7 +69,10 @@ async function proxyApiRequest(request: Request, env: WorkerEnv): Promise<Respon
       throw new Error('API_ORIGIN must be an HTTPS origin without credentials.');
     }
   } catch {
-    return Response.json({ error: 'API origin is not configured correctly.' }, { status: 500 });
+    return addHeaders(
+      Response.json({ error: 'API origin is not configured correctly.' }, { status: 500 }),
+      SECURITY_HEADERS,
+    );
   }
 
   const incomingUrl = new URL(request.url);
@@ -93,9 +102,15 @@ async function proxyApiRequest(request: Request, env: WorkerEnv): Promise<Respon
   try {
     const upstream = await fetch(targetUrl, init);
     const isTileRequest = incomingUrl.pathname.startsWith('/api/tiles');
-    return addHeaders(upstream, isTileRequest ? {} : { 'Cache-Control': 'no-store' });
+    return addHeaders(upstream, {
+      ...SECURITY_HEADERS,
+      ...(isTileRequest ? {} : { 'Cache-Control': 'no-store' }),
+    });
   } catch {
-    return Response.json({ error: 'The application API is temporarily unavailable.' }, { status: 502 });
+    return addHeaders(
+      Response.json({ error: 'The application API is temporarily unavailable.' }, { status: 502 }),
+      SECURITY_HEADERS,
+    );
   }
 }
 
@@ -104,7 +119,7 @@ export async function handleRequest(request: Request, env: WorkerEnv): Promise<R
   const pathname = url.pathname;
 
   if (pathname === '/sources' || pathname === '/sources/') {
-    return Response.redirect(new URL('/?tab=sources', url), 301);
+    return addHeaders(Response.redirect(new URL('/?tab=sources', url), 301), SECURITY_HEADERS);
   }
 
   if (/^\/navarea\/[^/]+\/warning\/[^/]+\/?$/.test(pathname)) {
@@ -119,6 +134,7 @@ export async function handleRequest(request: Request, env: WorkerEnv): Promise<R
     const assetUrl = new URL(isAdminShell ? '/admin.html' : '/console.html', url);
     const response = await env.ASSETS.fetch(new Request(assetUrl, request));
     return addHeaders(response, {
+      ...SECURITY_HEADERS,
       'X-Frame-Options': 'DENY',
       'X-Robots-Tag': 'noindex, nofollow, noarchive',
     });
