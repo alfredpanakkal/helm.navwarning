@@ -64,7 +64,7 @@ describe('Cloudflare Worker API runtime', () => {
   });
 
   it('rewrites tile paths to the local tile handler', async () => {
-    const fetchMock = vi.fn(async () => new Response('tile', { status: 200 }));
+    const fetchMock = vi.fn(async (..._args: any[]) => new Response('tile', { status: 200 }));
     vi.stubGlobal('fetch', fetchMock);
     const { env } = createEnv();
     const response = await dispatchApiRequest(new Request('https://navarea.example/api/tiles/osm/4/8/6'), env);
