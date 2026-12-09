@@ -145,6 +145,12 @@ async function installPublicApiMock(page: Page, state: PublicApiState, options: 
 
 async function readPublicSnapshot(page: Page) {
   return page.evaluate(async () => {
+    // Do not create the database while inspecting it: opening a missing DB
+    // creates an empty version-1 database and can race the app's schema setup.
+    const databases = await indexedDB.databases();
+    if (!databases.some((database) => database.name === 'helm-warning-public-cache')) {
+      return null;
+    }
     const db = await new Promise<IDBDatabase | null>((resolve) => {
       const request = indexedDB.open('helm-warning-public-cache');
       request.onsuccess = () => resolve(request.result);
