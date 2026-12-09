@@ -123,7 +123,7 @@ export async function handleRequest(request: Request, env: WorkerEnv): Promise<R
   }
 
   if (/^\/navarea\/[^/]+\/warning\/[^/]+\/?$/.test(pathname)) {
-    const assetUrl = new URL('/warning-shell/', url);
+    const assetUrl = new URL('/warning-shell', url);
     assetUrl.search = url.search;
     return env.ASSETS.fetch(new Request(assetUrl, request));
   }

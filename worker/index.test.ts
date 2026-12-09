@@ -32,7 +32,7 @@ describe('Cloudflare Worker routing', () => {
     await handleRequest(request, env);
 
     const rewritten = assetFetch.mock.calls[0][0];
-    expect(new URL(rewritten.url).pathname).toBe('/warning-shell/');
+    expect(new URL(rewritten.url).pathname).toBe('/warning-shell');
     expect(new URL(rewritten.url).search).toBe('?from=map');
   });
 
