@@ -1105,8 +1105,8 @@ test.describe('public NAVAREA snapshot cache', () => {
     await expect(page.locator('#mapSettingsPopover')).toContainText('OpenStreetMap in Light Mode and CARTO Dark Matter in Dark Mode');
 
     const baseMapUrl = () => page.evaluate(() => {
-      const map = (window as any).map;
-      if (!map) return null;
+      const map = (window as any).hwMap;
+      if (!map || typeof map.eachLayer !== 'function') return null;
       let url: string | null = null;
       map.eachLayer((layer: any) => {
         if (typeof layer?._url === 'string' && (
@@ -1150,7 +1150,7 @@ test.describe('public NAVAREA snapshot cache', () => {
 
     await page.evaluate(() => (window as any).selectBaseMap('osm'));
     const osmBaseMapUrl = () => page.evaluate(() => {
-      const map = (window as any).map;
+      const map = (window as any).hwMap;
       let url: string | null = null;
       map?.eachLayer((layer: any) => {
         if (typeof layer?._url === 'string' && layer._url.includes('/api/tiles/osm/')) url = layer._url;
