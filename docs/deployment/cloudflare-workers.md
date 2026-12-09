@@ -1,58 +1,78 @@
 # Cloudflare Workers deployment
 
-This repository can be deployed as a Cloudflare Worker with Static Assets. The Worker serves the Vite build from `dist/` and forwards the existing server-side API to the current Vercel deployment.
+The production application runs entirely on Cloudflare Workers with Static Assets. No Vercel project or API origin is required.
 
-## Architecture
+## Runtime architecture
 
-- **Static site:** `npm run build:cloudflare` generates the NAVAREA pages and builds the existing multi-entry Vite site into `dist/`.
-- **Worker:** `worker/index.ts` handles the routes that need server-side routing.
-- **API compatibility:** `/api/*` is forwarded to `API_ORIGIN` (default: `https://helmwarning.vercel.app`). This preserves the existing Vercel API handlers, Supabase admin authorization, warning-edit audit requirements, and tile proxy without porting Node-specific handlers into the Workers runtime.
-- **Data and ingestion:** Supabase and the separate Helm.Warning.Backend ingestion pipeline are unchanged.
-- **Vercel:** Keep the existing deployment active. It remains the API origin and a rollback path.
+- **Static assets:** Vite builds the public portal, admin shell, console shell, NAVAREA regional pages, warning-detail pages and sitemap into `dist/`.
+- **API runtime:** `worker/index.ts` dispatches the nine production API routes directly to their existing handler logic. It adapts Fetch requests to the application API request/response contract; it does not proxy to another hosting provider.
+- **Database and authentication:** Supabase Postgres/PostGIS and Supabase Auth remain external managed services. Server-only operations use the Supabase secret/service-role key through Worker bindings.
+- **AI diagnostics:** The admin Gemini diagnostic uses the server-side `GEMINI_API_KEY` binding.
+- **Map tiles:** CARTO, OSM and OpenSeaMap requests are served by the Worker tile handler.
+- **Ingestion:** The separate `Helm.Warning.Backend` repository and its GitHub Actions ingestion workflows remain unchanged. This frontend Worker does not replace that pipeline.
 
-This is a hybrid hosting migration, not a claim that the Vercel API has been ported to Workers.
+## Workers Builds settings
 
-## Workers Builds setup
-
-Create a Worker using **Workers Builds** and connect `alfredpanakkal/helm.navwarning`.
+Connect `alfredpanakkal/helm.navwarning` to Workers Builds.
 
 | Setting | Value |
 | --- | --- |
 | Production branch | `main` |
-| Root directory | repository root |
+| Root directory | repository root (`/`) |
 | Build command | `npm run build:cloudflare` |
 | Deploy command | `npx wrangler@4 deploy` |
 
-The committed `wrangler.jsonc` defines the Worker entry point, static asset directory, worker-first routes, API origin, and observability settings. The build deliberately does not bundle `server.ts`; that Express server is not part of the Cloudflare runtime.
+The Worker name in `wrangler.jsonc` is `helm-navwarning`. The config enables `nodejs_compat` for the existing Supabase SDK, crypto, Buffer and Gemini SDK dependencies.
 
-## Environment and secrets
+## Required Worker secrets
 
-- `API_ORIGIN` is a non-secret Worker variable. The committed default points to the verified Vercel origin. Override it in the Worker settings if the API origin changes.
-- If you want NAVAREA pages regenerated from the live database during each build, set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` as **build-time** variables. The generator retains its existing snapshot fallback when live reads are unavailable.
-- Keep `SUPABASE_SECRET_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`, and other server credentials in the existing Vercel project. They are not needed by this Worker because API requests are proxied to Vercel.
-- The browser continues to use the existing Supabase publishable key. Never place a Supabase secret/service-role key in a `VITE_*` variable or Worker source.
+Configure these in Workers & Pages → helm-navwarning → Settings → Variables and Secrets. Use encrypted **secrets** for all values below:
 
-## Routes preserved
+- `SUPABASE_URL`: project URL.
+- `SUPABASE_SECRET_KEY` or `SUPABASE_SERVICE_ROLE_KEY`: server-only Supabase secret/service-role key. Required for privileged sync and admin-table fallback checks.
+- `GEMINI_API_KEY`: required for the admin Gemini connectivity diagnostic.
+- `CARTO_API_KEY`: required if the CARTO tile provider is enabled.
 
-- `/api/*` → existing Vercel API, preserving method, query string, request body, and authorization headers.
-- `/api/tiles/carto/:style/:z/:x/:y`, `/api/tiles/osm/:z/:x/:y`, and `/api/tiles/openseamap/:z/:x/:y` → the existing consolidated `/api/tiles` handler with the same query parameters as the Vercel rewrites.
-- `/navarea/:region/warning/:slug` → the generated `warning-shell` asset while the browser URL remains unchanged.
-- `/sources` → permanent redirect to `/?tab=sources`.
-- `/admin` and `/console` retain their static entry points and receive `noindex` and frame-denial headers.
-- `public/_headers` preserves the existing site-wide security headers for static assets. The Worker applies the same headers to API and redirect responses.
+Never use a Supabase secret/service-role key in a `VITE_*` variable or browser bundle.
 
-## Local verification
+## Build-time variables
 
-```sh
-npm ci
-npm run build:cloudflare
-npm run lint
-npm test
-npx wrangler@4 dev
-```
+Configure these as Workers Builds build variables:
 
-Check the public home page, a generated NAVAREA page, a warning deep link, `/api/admin/verify` (expected 401 without a token), and each tile provider route. Confirm that API responses come from the configured Vercel origin.
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_PUBLISHABLE_KEY`
 
-## Important limitation
+The repository has public publishable-key fallbacks for the existing project, but setting the build variables explicitly is recommended. The publishable key is intended for browser use and must be protected by Supabase RLS.
 
-The Worker does not remove the Vercel API dependency. Porting the API handlers later requires an explicit runtime migration: several currently read `process.env`, use Node APIs, and depend on the Vercel request/response contract. Do not copy service-role credentials into the Worker as a shortcut.
+## API routes hosted directly by the Worker
+
+- `POST /api/admin/login`
+- `POST /api/admin/test-gemini`
+- `GET /api/admin/verify`
+- `GET /api/admin/warning-audit`
+- `POST|PATCH /api/admin/warning-edit`
+- `GET /api/pipeline/runs`
+- `GET /api/supabase/status`
+- `POST /api/supabase/sync`
+- `GET /api/tiles` plus existing CARTO, OSM and OpenSeaMap URL rewrites
+
+Unknown `/api/*` paths return a local 404. There is no `API_ORIGIN`, Vercel rewrite, or cross-provider API proxy.
+
+## Security and data integrity
+
+- Admin authorization still validates the live Supabase access token and checks immutable `app_metadata` roles (or the existing protected `admin_users` fallback).
+- Warning edits retain the current field whitelist, optimistic locking, immutable raw-text rule, geometry conversion, lineage rules and mandatory audit write behaviour.
+- Server credentials are read from Worker bindings and never emitted to client-side Vite variables.
+- API responses are `no-store`; tile caching retains the existing one-day cache and stale-while-revalidate policy.
+- Admin and console shells remain `noindex` and deny framing.
+- The Worker does not run the scraper/ingestion pipeline.
+
+## Verification before moving production traffic
+
+1. Run `bun install --frozen-lockfile`, `npm run lint`, `npm test`, and `npm run build:cloudflare`.
+2. Configure all required Worker secrets and build variables.
+3. Test public pages, warning deep links, admin login/verify, warning edit with audit history, pipeline ledger, Supabase status/sync, and each tile provider.
+4. Test missing/invalid admin tokens and confirm failed audit writes still fail warning edits.
+5. Attach `navarea.helmology.com` to this Worker only after preview tests pass.
+
+Keep the previous Vercel deployment available as a rollback only during cutover. Once Cloudflare production deployment and domain are verified, Vercel is no longer required by this repository.

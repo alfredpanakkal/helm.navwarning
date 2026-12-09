@@ -5,11 +5,12 @@
  * Restricted strictly to authenticated Admins via Supabase Auth (app_metadata.role === 'admin').
  */
 
-import type { VercelRequest, VercelResponse } from '@vercel/node';
+import type { ApiRequest, ApiResponse } from '../types.js';
 import { GoogleGenAI } from '@google/genai';
 import { verifyAdminRequest } from '../../server/auth.js';
+import { getRuntimeEnv } from '../../server/runtimeEnv.js';
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
+export default async function handler(req: ApiRequest, res: ApiResponse) {
   // CORS Headers
   res.setHeader('Access-Control-Allow-Credentials', 'true');
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -41,7 +42,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   try {
-    const apiKey = (process.env.GEMINI_API_KEY || '').trim();
+    const apiKey = (getRuntimeEnv('GEMINI_API_KEY') || '').trim();
     if (!apiKey) {
       return res.status(503).json({
         success: false,

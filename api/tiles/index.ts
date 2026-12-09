@@ -15,7 +15,8 @@
  * osm.ts, openseamap.ts), which this file replaces.
  */
 
-import type { VercelRequest, VercelResponse } from '@vercel/node';
+import type { ApiRequest, ApiResponse } from '../types.js';
+import { getRuntimeEnv } from '../../server/runtimeEnv.js';
 
 const ALLOWED_TILE_STYLES = ['voyager', 'dark_all', 'light_all'] as const;
 type TileStyle = typeof ALLOWED_TILE_STYLES[number];
@@ -28,7 +29,7 @@ const UPSTREAM_UA_HEADERS = {
   'Accept': 'image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8',
 };
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
+export default async function handler(req: ApiRequest, res: ApiResponse) {
   // CORS Headers
   res.setHeader('Access-Control-Allow-Credentials', 'true');
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -100,7 +101,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         });
       }
 
-      const rawApiKey = process.env.CARTO_API_KEY;
+      const rawApiKey = getRuntimeEnv('CARTO_API_KEY');
       const apiKey = (rawApiKey && rawApiKey.trim().length > 0) ? rawApiKey.trim() : null;
       if (!apiKey) {
         // Fail closed: never fall back to a hardcoded key committed in source.

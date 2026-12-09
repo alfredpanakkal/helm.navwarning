@@ -1,4 +1,13 @@
-const DEFAULT_API_ORIGIN = 'https://helmwarning.vercel.app';
+import loginHandler from '../api/admin/login.js';
+import geminiHandler from '../api/admin/test-gemini.js';
+import verifyHandler from '../api/admin/verify.js';
+import auditHandler from '../api/admin/warning-audit.js';
+import editHandler from '../api/admin/warning-edit.js';
+import pipelineRunsHandler from '../api/pipeline/runs.js';
+import supabaseStatusHandler from '../api/supabase/status.js';
+import supabaseSyncHandler from '../api/supabase/sync.js';
+import tilesHandler from '../api/tiles/index.js';
+import { setRuntimeEnvironment } from '../server/runtimeEnv.js';
 
 const SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
@@ -6,24 +15,37 @@ const SECURITY_HEADERS = {
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
 };
 
-const HOP_BY_HOP_HEADERS = [
-  'connection',
-  'keep-alive',
-  'proxy-authenticate',
-  'proxy-authorization',
-  'te',
-  'trailer',
-  'transfer-encoding',
-  'upgrade',
-  'host',
-  'content-length',
-];
-
 export interface WorkerEnv {
-  ASSETS: {
-    fetch(request: Request): Promise<Response>;
-  };
-  API_ORIGIN?: string;
+  ASSETS: { fetch(request: Request): Promise<Response> };
+  SUPABASE_URL?: string;
+  SUPABASE_SECRET_KEY?: string;
+  SUPABASE_SERVICE_ROLE_KEY?: string;
+  SUPABASE_PUBLISHABLE_KEY?: string;
+  SUPABASE_ANON_KEY?: string;
+  VITE_SUPABASE_URL?: string;
+  VITE_SUPABASE_PUBLISHABLE_KEY?: string;
+  GEMINI_API_KEY?: string;
+  CARTO_API_KEY?: string;
+}
+
+type ApiHandler = (request: any, response: any) => Promise<unknown> | unknown;
+
+const API_HANDLERS: Record<string, ApiHandler> = {
+  '/api/admin/login': loginHandler,
+  '/api/admin/test-gemini': geminiHandler,
+  '/api/admin/verify': verifyHandler,
+  '/api/admin/warning-audit': auditHandler,
+  '/api/admin/warning-edit': editHandler,
+  '/api/pipeline/runs': pipelineRunsHandler,
+  '/api/supabase/status': supabaseStatusHandler,
+  '/api/supabase/sync': supabaseSyncHandler,
+  '/api/tiles': tilesHandler,
+};
+
+function addHeaders(response: Response, values: Record<string, string>): Response {
+  const headers = new Headers(response.headers);
+  for (const [name, value] of Object.entries(values)) headers.set(name, value);
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
 
 function rewriteTileUrl(url: URL): URL {
@@ -47,70 +69,98 @@ function rewriteTileUrl(url: URL): URL {
     rewritten.searchParams.set('x', match![2]);
     rewritten.searchParams.set('y', match![3]);
   }
-
   return rewritten;
 }
 
-function addHeaders(response: Response, values: Record<string, string>): Response {
-  const headers = new Headers(response.headers);
-  for (const [name, value] of Object.entries(values)) headers.set(name, value);
-  return new Response(response.body, {
-    status: response.status,
-    statusText: response.statusText,
-    headers,
-  });
+function queryRecord(url: URL): Record<string, string | string[]> {
+  const query: Record<string, string | string[]> = {};
+  for (const key of new Set(url.searchParams.keys())) {
+    const values = url.searchParams.getAll(key);
+    query[key] = values.length > 1 ? values : values[0] ?? '';
+  }
+  return query;
 }
 
-async function proxyApiRequest(request: Request, env: WorkerEnv): Promise<Response> {
-  let apiOrigin: URL;
-  try {
-    apiOrigin = new URL(env.API_ORIGIN || DEFAULT_API_ORIGIN);
-    if (apiOrigin.protocol !== 'https:' || apiOrigin.username || apiOrigin.password) {
-      throw new Error('API_ORIGIN must be an HTTPS origin without credentials.');
-    }
-  } catch {
-    return addHeaders(
-      Response.json({ error: 'API origin is not configured correctly.' }, { status: 500 }),
-      SECURITY_HEADERS,
-    );
-  }
-
-  const incomingUrl = new URL(request.url);
-  const targetUrl = rewriteTileUrl(incomingUrl);
-  targetUrl.protocol = apiOrigin.protocol;
-  targetUrl.host = apiOrigin.host;
-  targetUrl.username = '';
-  targetUrl.password = '';
-
-  const headers = new Headers(request.headers);
-  for (const name of HOP_BY_HOP_HEADERS) headers.delete(name);
-  headers.set('x-forwarded-host', incomingUrl.host);
-  headers.set('x-forwarded-proto', incomingUrl.protocol.replace(':', ''));
-
-  const clientIp = request.headers.get('cf-connecting-ip');
-  if (clientIp) headers.set('x-forwarded-for', clientIp);
-
-  const init: RequestInit = {
-    method: request.method,
-    headers,
-    redirect: 'manual',
-  };
+async function createApiRequest(request: Request, url: URL) {
+  let body: unknown;
   if (request.method !== 'GET' && request.method !== 'HEAD') {
-    init.body = request.body;
+    const raw = await request.text();
+    if (raw) {
+      if ((request.headers.get('content-type') || '').includes('application/json')) {
+        try { body = JSON.parse(raw); }
+        catch { throw new SyntaxError('Request body must contain valid JSON.'); }
+      } else {
+        body = raw;
+      }
+    }
+  }
+  const headers: Record<string, string> = {};
+  request.headers.forEach((value, key) => { headers[key.toLowerCase()] = value; });
+  return { method: request.method, headers, body, query: queryRecord(url), url: url.pathname + url.search };
+}
+
+function createApiResponse() {
+  let statusCode = 200;
+  let body: BodyInit | null = null;
+  let completed = false;
+  const headers = new Headers();
+  const toBody = (value: unknown): BodyInit | null => {
+    if (value == null) return null;
+    if (typeof value === 'string' || value instanceof ArrayBuffer || ArrayBuffer.isView(value)) return value as BodyInit;
+    return String(value);
+  };
+  const response = {
+    setHeader(name: string, value: string | number | readonly string[]) {
+      headers.set(name, Array.isArray(value) ? value.join(', ') : String(value));
+      return response;
+    },
+    status(code: number) { statusCode = code; return response; },
+    json(value: unknown) {
+      headers.set('Content-Type', 'application/json; charset=utf-8');
+      body = JSON.stringify(value);
+      completed = true;
+      return response;
+    },
+    send(value?: unknown) { body = toBody(value); completed = true; return response; },
+    end(value?: unknown) { body = toBody(value); completed = true; return response; },
+    toResponse() {
+      if (!completed) { statusCode = 204; body = null; }
+      if (statusCode === 204 || statusCode === 304) body = null;
+      return new Response(body, { status: statusCode, headers });
+    },
+  };
+  return response;
+}
+
+export async function dispatchApiRequest(
+  request: Request,
+  env: WorkerEnv,
+  handlers: Record<string, ApiHandler> = API_HANDLERS,
+): Promise<Response> {
+  const routedUrl = rewriteTileUrl(new URL(request.url));
+  const route = routedUrl.pathname.replace(/\/$/, '') || '/';
+  const handler = handlers[route];
+  if (!handler) {
+    return addHeaders(Response.json({ error: 'API route not found.', code: 'NOT_FOUND' }, { status: 404 }), SECURITY_HEADERS);
   }
 
   try {
-    const upstream = await fetch(targetUrl, init);
-    const isTileRequest = incomingUrl.pathname.startsWith('/api/tiles');
-    return addHeaders(upstream, {
+    setRuntimeEnvironment(env as unknown as Record<string, unknown>);
+    const apiRequest = await createApiRequest(request, routedUrl);
+    const apiResponse = createApiResponse();
+    await handler(apiRequest, apiResponse);
+    return addHeaders(apiResponse.toResponse(), {
       ...SECURITY_HEADERS,
-      ...(isTileRequest ? {} : { 'Cache-Control': 'no-store' }),
+      'Cache-Control': route === '/api/tiles'
+        ? 'public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800'
+        : 'no-store',
     });
-  } catch {
-    return addHeaders(
-      Response.json({ error: 'The application API is temporarily unavailable.' }, { status: 502 }),
-      SECURITY_HEADERS,
-    );
+  } catch (error) {
+    if (error instanceof SyntaxError) {
+      return addHeaders(Response.json({ error: error.message, code: 'INVALID_JSON' }, { status: 400 }), SECURITY_HEADERS);
+    }
+    console.error('[Worker API] Handler failed:', error);
+    return addHeaders(Response.json({ error: 'The application API is temporarily unavailable.' }, { status: 500 }), SECURITY_HEADERS);
   }
 }
 
@@ -121,11 +171,10 @@ export async function handleRequest(request: Request, env: WorkerEnv): Promise<R
   if (pathname === '/sources' || pathname === '/sources/') {
     return addHeaders(Response.redirect(new URL('/?tab=sources', url), 301), SECURITY_HEADERS);
   }
-
   if (/^\/navarea\/[^/]+\/warning\/[^/]+\/?$/.test(pathname)) {
     const assetUrl = new URL('/warning-shell', url);
     assetUrl.search = url.search;
-    return env.ASSETS.fetch(new Request(assetUrl, request));
+    return addHeaders(await env.ASSETS.fetch(new Request(assetUrl, request)), SECURITY_HEADERS);
   }
 
   const isAdminShell = pathname === '/admin' || pathname === '/admin/';
@@ -139,16 +188,10 @@ export async function handleRequest(request: Request, env: WorkerEnv): Promise<R
       'X-Robots-Tag': 'noindex, nofollow, noarchive',
     });
   }
-
-  if (pathname === '/api' || pathname.startsWith('/api/')) {
-    return proxyApiRequest(request, env);
-  }
-
-  return env.ASSETS.fetch(request);
+  if (pathname === '/api' || pathname.startsWith('/api/')) return dispatchApiRequest(request, env);
+  return addHeaders(await env.ASSETS.fetch(request), SECURITY_HEADERS);
 }
 
 export default {
-  fetch(request: Request, env: WorkerEnv): Promise<Response> {
-    return handleRequest(request, env);
-  },
+  fetch(request: Request, env: WorkerEnv): Promise<Response> { return handleRequest(request, env); },
 };
