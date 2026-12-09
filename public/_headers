@@ -10,3 +10,6 @@
 /console.html
   X-Frame-Options: DENY
   X-Robots-Tag: noindex, nofollow, noarchive
+
+/navarea/:id/warnings.json
+  Cache-Control: public, max-age=0, s-maxage=300, stale-while-revalidate=3600
