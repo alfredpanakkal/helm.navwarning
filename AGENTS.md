@@ -62,12 +62,16 @@
 
 ## 3. Hard conventions
 
-### Serverless imports (PR #29)
-`"type": "module"` means Vercel functions run as Node ESM: **every relative
-import in any file reachable from `api/` MUST use explicit `.js`
-specifiers** (e.g. `'../lib/supabaseClient.js'`). Extensionless imports
-throw ERR_MODULE_NOT_FOUND at module load and 500 every request — this
-silently killed the daily cron once.
+### Cloudflare Worker API runtime
+Production API handlers in `api/` are imported and dispatched by
+`worker/index.ts`; they are not deployed as separate serverless functions.
+Use the shared `ApiRequest` / `ApiResponse` contract in `api/types.ts`
+and register every production API route in the Worker handler map. Keep
+explicit `.js` relative import specifiers for the ESM TypeScript build.
+Worker secrets are read through `server/runtimeEnv.ts`; never read Cloudflare
+bindings from `process.env` in a Worker handler and never expose server
+secrets through `VITE_*` variables. Add any new runtime binding to
+`WorkerEnv` and document it in `docs/deployment/cloudflare-workers.md`.
 
 ### z-index (PR #65)
 Never introduce magic z values. Use the CSS token scale in `index.css`:
@@ -87,12 +91,13 @@ Unknown/missing statuses render an amber NEEDS_REVIEW_CONFIG badge, never a
 green fallback. Empty-state copy only renders when data is actually loaded;
 skeletons (`LoadingSkeletonRows`, role="status") cover the initial fetch.
 
-### Serverless function budget (Vercel Hobby)
-The Hobby plan caps serverless functions at **12**; only `api/*.ts` files
-count. The three tile proxies (carto/osm/openseamap) were consolidated into
-one `/api/tiles` function when a 13th function broke deployment
-(PR #29-era fix). **Do not add a new `api/*.ts` file without consolidating
-an existing one or upgrading the plan.**
+### Production hosting
+Production runs on Cloudflare Workers with Static Assets. Wrangler configuration
+lives in `wrangler.jsonc`; Worker routing and direct API dispatch live in
+`worker/index.ts`. `npm run build` is the Cloudflare production build.
+The Express `server.ts` runtime remains for local development only and is not
+part of the production build. Supabase and the separate
+`Helm.Warning.Backend` ingestion workflows remain external services.
 
 ### Console UX audit series (PRs #62–#67, all merged)
 16-issue audit fixed in 6 PRs: routing/deep-links, loading truth, dialog &

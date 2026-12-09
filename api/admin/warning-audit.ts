@@ -1,5 +1,5 @@
 /**
- * Vercel Serverless Function: Admin Warning Audit History (Phase E4)
+ * Cloudflare Worker API handler: Admin Warning Audit History (Phase E4)
  *
  * Reads nav_warning_audits rows for one warning (by uuid or canonical_id).
  * Admin-guarded via verifyAdminRequest — audit trails never leak to the

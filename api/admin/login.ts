@@ -1,5 +1,5 @@
 /**
- * Vercel Serverless Function: Admin Login Endpoint
+ * Cloudflare Worker API handler: Admin Login Endpoint
  *
  * Authenticates administrators via Supabase Auth credentials (email & password).
  * Validates that the account holds unalterable app_metadata.role === 'admin'.

@@ -1,18 +1,15 @@
 /**
- * Vercel Serverless Function: Unified Basemap/Overlay Tile Proxy
+ * Cloudflare Worker API handler: Unified Basemap/Overlay Tile Proxy
  *
  * Serves CARTO, OpenStreetMap and OpenSeaMap tiles from a single function so
- * the project stays within the Vercel Hobby plan limit of 12 Serverless
- * Functions per deployment (adding api/pipeline/runs.ts alongside the three
- * per-provider proxies made this the 13th function and failed the build).
+ * the Worker exposes one consolidated route for all three tile providers.
  * All public routes are preserved by vercel.json rewrites:
  *
  *   /api/tiles/carto/:style/:z/:x/:y -> /api/tiles?provider=carto&style=...&z=...&x=...&y=...
  *   /api/tiles/osm/:z/:x/:y          -> /api/tiles?provider=osm&z=...&x=...&y=...
  *   /api/tiles/openseamap/:z/:x/:y   -> /api/tiles?provider=openseamap&z=...&x=...&y=...
  *
- * Behavior is identical to the previous per-provider functions (carto.ts,
- * osm.ts, openseamap.ts), which this file replaces.
+ * The public tile URL shapes remain compatible with existing map layers.
  */
 
 import type { ApiRequest, ApiResponse } from '../types.js';

@@ -1,5 +1,5 @@
 /**
- * Vercel Serverless Function: Admin Warning Editor
+ * Cloudflare Worker API handler: Admin Warning Editor
  *
  * Fully-editable admin (Phase E1): field-level PATCH for a nav_warning,
  * including classification, temporal, lifecycle and geometry changes plus

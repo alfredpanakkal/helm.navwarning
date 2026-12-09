@@ -2,7 +2,7 @@
  * Reusable Server-Side Administrative Authorization Middleware
  *
  * Enforces strict authentication and role verification using Supabase Auth.
- * Used by server.ts (Express) and api/admin/*.ts (Vercel Serverless Functions).
+ * Used by the local Express runtime and Cloudflare Worker API handlers.
  *
  * Security Guarantees:
  * 1. Reads 'Authorization: Bearer <token>' header only.

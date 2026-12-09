@@ -14,15 +14,20 @@
 - Auth: Supabase Auth; admin = `app_metadata.role` ∈ {admin, superadmin}
   or `is_admin`. Server boundary: `server/auth.ts` `verifyAdminRequest`
   (fail-closed, Bearer JWT). All `api/admin/*` functions use it.
-- On Vercel only `api/*.ts` are serverless functions; `server.ts` Express
-  routes (~30) exist only in the self-hosted/dev runtime and 404 in
-  production. Frontend reads Supabase directly via PostgREST.
-- `vercel.json`: cleanUrls, `/about` + `/sources` 301 → `/?tab=info`,
-  tile rewrites (carto + osm + openseamap through the single `/api/tiles`
-  function), noindex headers on `/admin` and `/console`. The daily
-  `/api/scrape-navwarn` cron was removed with the legacy frontend
-  scraper (PR #82; ingestion is backend-driven).
-- Sitemap: `public/sitemap.xml` is regenerated on every build (Vercel)
+- Production hosting is Cloudflare Workers with Static Assets. `worker/index.ts`
+  dispatches the production API handlers directly; `api/*.ts` are application
+  handlers, not separately deployed functions. `wrangler.jsonc` owns routing,
+  assets and Node compatibility. The Express `server.ts` runtime remains
+  local-development only. Frontend reads Supabase directly via PostgREST.
+- The Worker implements the previous clean-URL, sources redirect, warning
+  detail shell, admin/console entry points and CARTO/OSM/OpenSeaMap tile routes.
+  Server-only Supabase, Gemini and CARTO credentials are Cloudflare Worker
+  secrets; never put service-role credentials in Vite variables.
+- The daily `/api/scrape-navwarn` cron was removed with the legacy frontend
+  scraper (PR #82); ingestion remains backend-driven in the separate
+  Helm.Warning.Backend repository and its GitHub Actions.
+
+- Sitemap: `public/sitemap.xml` is regenerated on every Cloudflare build
   with every public route — `/`, `/?tab=info` (`/about` and `/sources`
   301 here since PRs #100/#101), the 21 regional pages
   (`/navarea/I`…`/navarea/XXI`) and one URL per active warning detail

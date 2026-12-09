@@ -1,5 +1,5 @@
 /**
- * Vercel Serverless Function: Admin Verification Endpoint
+ * Cloudflare Worker API handler: Admin Verification Endpoint
  *
  * Verifies that the client possesses a valid Supabase Auth Bearer token
  * and that the user's unalterable app_metadata contains role === 'admin'.

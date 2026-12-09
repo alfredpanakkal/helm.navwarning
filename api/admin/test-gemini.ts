@@ -1,5 +1,5 @@
 /**
- * Vercel Serverless Function: Admin Gemini Diagnostic
+ * Cloudflare Worker API handler: Admin Gemini Diagnostic
  *
  * Verifies connectivity to the Gemini model using the server-side GEMINI_API_KEY.
  * Restricted strictly to authenticated Admins via Supabase Auth (app_metadata.role === 'admin').

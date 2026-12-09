@@ -1,5 +1,5 @@
 /**
- * Vercel Serverless Function: Pipeline Run Ledger Reader
+ * Cloudflare Worker API handler: Pipeline Run Ledger Reader
  *
  * GET /api/pipeline/runs?limit=50&source_id=...&status=...
  * Admin-guarded via verifyAdminRequest. Reads the pipeline_runs ledger
