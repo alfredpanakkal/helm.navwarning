@@ -385,9 +385,8 @@ describe('Warning detail pages', () => {
     for (const path of PUBLIC_CONTENT_PATHS) {
       expect(xml).toContain('<loc>' + SITE_URL + path + '</loc>');
     }
-    const vercel = JSON.parse(readFileSync(new URL('../../vercel.json', import.meta.url), 'utf8'));
-    expect(vercel.cleanUrls).toBe(true);
-    expect(vercel.trailingSlash).toBe(false);
+    const wrangler = JSON.parse(readFileSync(new URL('../../wrangler.jsonc', import.meta.url), 'utf8'));
+    expect(wrangler.assets.html_handling).toBe('drop-trailing-slash');
     expect(xml.match(/<loc>/g) || []).toHaveLength(31);
     const robots = readFileSync(new URL('../../public/robots.txt', import.meta.url), 'utf8');
     expect(robots).toContain('Sitemap: ' + SITE_URL + '/sitemap.xml');
