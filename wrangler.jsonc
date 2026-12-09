@@ -1,0 +1,30 @@
+{
+  "name": "navarea-helmology",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-09",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "none",
+    "run_worker_first": [
+      "/api",
+      "/api/*",
+      "/sources",
+      "/sources/",
+      "/navarea/*/warning/*",
+      "/admin",
+      "/admin/*",
+      "/console",
+      "/console/*"
+    ]
+  },
+  "vars": {
+    "API_ORIGIN": "https://helmwarning.vercel.app"
+  },
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  }
+}
