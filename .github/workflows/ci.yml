@@ -7,6 +7,21 @@ on:
     branches: [main]
 
 jobs:
+  verify-bun-lockfile:
+    name: Verify Bun frozen lockfile (Cloudflare)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Bun 1.4.4
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+
+      - name: Install dependencies with frozen lockfile
+        run: bun install --frozen-lockfile
+
   verify-applet:
     name: Verify Node & TypeScript Build
     runs-on: ubuntu-latest
@@ -52,4 +67,4 @@ jobs:
           E2E_ADMIN_EMAIL: ${{ secrets.E2E_ADMIN_EMAIL }}
           E2E_ADMIN_PASSWORD: ${{ secrets.E2E_ADMIN_PASSWORD }}
           VITE_SUPABASE_URL: https://ocqpfbkuiomzhbxxvemi.supabase.co
-          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_mBu1kjX8d36QSDlgvNudvw_cztVRegR
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
