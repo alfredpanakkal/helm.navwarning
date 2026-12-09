@@ -10,6 +10,9 @@ coverage/
 test-results/
 playwright-report/
 .superpowers/
+.wrangler/
+.dev.vars
+.dev.vars.*
 
 # Generated per deploy from the live database (scripts/navarea-pages/)
 public/navarea/*/warning/
