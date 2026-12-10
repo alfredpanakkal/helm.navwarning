@@ -1,13 +1,18 @@
-let workerEnvironment: Record<string, unknown> | null = null;
+import { AsyncLocalStorage } from 'node:async_hooks';
 
-/** Install the current Worker bindings for server modules shared with local Node development. */
-export function setRuntimeEnvironment(environment: Record<string, unknown>): void {
-  workerEnvironment = environment;
+const workerEnvironment = new AsyncLocalStorage<Record<string, unknown>>();
+
+/** Run one Worker request with its own bindings, isolated from concurrent requests. */
+export function runWithRuntimeEnvironment<T>(
+  environment: Record<string, unknown>,
+  callback: () => T,
+): T {
+  return workerEnvironment.run(environment, callback);
 }
 
-/** Read Cloudflare bindings first, then process.env for local Node development. */
+/** Read the current request's Worker bindings, then process.env for local Node development. */
 export function getRuntimeEnv(name: string): string | undefined {
-  const bound = workerEnvironment?.[name];
+  const bound = workerEnvironment.getStore()?.[name];
   if (typeof bound === 'string' && bound.length > 0) return bound;
   if (typeof process !== 'undefined' && process.env) {
     const local = process.env[name];
