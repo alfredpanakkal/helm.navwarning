@@ -39,7 +39,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     if (!client) {
       return res.status(400).json({
         error:
-          'Supabase URL or API Key is missing in Cloudflare Worker secrets. Please set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY or SUPABASE_ANON_KEY in Vercel Environment Variables.',
+          'Supabase URL or API Key is missing in Cloudflare Worker secrets. Please set SUPABASE_URL and SUPABASE_SECRET_KEY or SUPABASE_SERVICE_ROLE_KEY in Cloudflare Worker secrets.',
       });
     }
 
