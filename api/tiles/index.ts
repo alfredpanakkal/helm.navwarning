@@ -3,7 +3,7 @@
  *
  * Serves CARTO, OpenStreetMap and OpenSeaMap tiles from a single function so
  * the Worker exposes one consolidated route for all three tile providers.
- * All public routes are preserved by vercel.json rewrites:
+ * The Worker rewrites the existing public tile URL shapes locally:
  *
  *   /api/tiles/carto/:style/:z/:x/:y -> /api/tiles?provider=carto&style=...&z=...&x=...&y=...
  *   /api/tiles/osm/:z/:x/:y          -> /api/tiles?provider=osm&z=...&x=...&y=...
