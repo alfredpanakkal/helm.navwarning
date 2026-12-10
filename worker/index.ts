@@ -7,7 +7,7 @@ import pipelineRunsHandler from '../api/pipeline/runs.js';
 import supabaseStatusHandler from '../api/supabase/status.js';
 import supabaseSyncHandler from '../api/supabase/sync.js';
 import tilesHandler from '../api/tiles/index.js';
-import { setRuntimeEnvironment } from '../server/runtimeEnv.js';
+import { runWithRuntimeEnvironment } from '../server/runtimeEnv.js';
 
 const SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
@@ -145,11 +145,16 @@ export async function dispatchApiRequest(
   }
 
   try {
-    setRuntimeEnvironment(env as unknown as Record<string, unknown>);
-    const apiRequest = await createApiRequest(request, routedUrl);
-    const apiResponse = createApiResponse();
-    await handler(apiRequest, apiResponse);
-    return addHeaders(apiResponse.toResponse(), {
+    const apiResponse = await runWithRuntimeEnvironment(
+      env as unknown as Record<string, unknown>,
+      async () => {
+        const apiRequest = await createApiRequest(request, routedUrl);
+        const response = createApiResponse();
+        await handler(apiRequest, response);
+        return response.toResponse();
+      },
+    );
+    return addHeaders(apiResponse, {
       ...SECURITY_HEADERS,
       'Cache-Control': route === '/api/tiles'
         ? 'public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800'
