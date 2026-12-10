@@ -7,7 +7,7 @@ import pipelineRunsHandler from '../api/pipeline/runs.js';
 import supabaseStatusHandler from '../api/supabase/status.js';
 import supabaseSyncHandler from '../api/supabase/sync.js';
 import tilesHandler from '../api/tiles/index.js';
-import { runWithRuntimeEnvironment } from '../server/runtimeEnv.js';
+import { runWithRuntimeEnvironment } from '../server/workerRuntimeEnv.js';
 
 const SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
