@@ -1,14 +1,14 @@
 /**
- * Vercel Serverless Function: Admin Verification Endpoint
+ * Cloudflare Worker API handler: Admin Verification Endpoint
  *
  * Verifies that the client possesses a valid Supabase Auth Bearer token
  * and that the user's unalterable app_metadata contains role === 'admin'.
  */
 
-import type { VercelRequest, VercelResponse } from '@vercel/node';
+import type { ApiRequest, ApiResponse } from '../types.js';
 import { verifyAdminRequest } from '../../server/auth.js';
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
+export default async function handler(req: ApiRequest, res: ApiResponse) {
   res.setHeader('Access-Control-Allow-Credentials', 'true');
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS,POST');

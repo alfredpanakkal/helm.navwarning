@@ -1,4 +1,4 @@
-import type { VercelRequest, VercelResponse } from '@vercel/node';
+import type { ApiRequest, ApiResponse } from '../types.js';
 import {
   getSupabaseClient,
   syncWarningsToSupabase,
@@ -9,7 +9,7 @@ import {
 import { INITIAL_SOURCES_REGISTRY, INITIAL_WARNINGS, INITIAL_GENERATIONS, INITIAL_ARTIFACTS } from '../../src/data/sourcesRegistry.js';
 import { verifyAdminRequest } from '../../server/auth.js';
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
+export default async function handler(req: ApiRequest, res: ApiResponse) {
   res.setHeader('Access-Control-Allow-Credentials', 'true');
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS,POST');
@@ -39,7 +39,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (!client) {
       return res.status(400).json({
         error:
-          'Supabase URL or API Key is missing in Vercel environment variables. Please set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY or SUPABASE_ANON_KEY in Vercel Environment Variables.',
+          'Supabase URL or API Key is missing in Cloudflare Worker secrets. Please set SUPABASE_URL and SUPABASE_SECRET_KEY or SUPABASE_SERVICE_ROLE_KEY in Cloudflare Worker secrets.',
       });
     }
 

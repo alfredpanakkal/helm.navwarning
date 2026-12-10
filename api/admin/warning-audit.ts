@@ -1,16 +1,16 @@
 /**
- * Vercel Serverless Function: Admin Warning Audit History (Phase E4)
+ * Cloudflare Worker API handler: Admin Warning Audit History (Phase E4)
  *
  * Reads nav_warning_audits rows for one warning (by uuid or canonical_id).
  * Admin-guarded via verifyAdminRequest — audit trails never leak to the
  * publishable/anon audience.
  */
 
-import type { VercelRequest, VercelResponse } from '@vercel/node';
+import type { ApiRequest, ApiResponse } from '../types.js';
 import { getSupabaseClient } from '../../src/lib/supabaseServer.js';
 import { verifyAdminRequest } from '../../server/auth.js';
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
+export default async function handler(req: ApiRequest, res: ApiResponse) {
   res.setHeader('Access-Control-Allow-Credentials', 'true');
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS');

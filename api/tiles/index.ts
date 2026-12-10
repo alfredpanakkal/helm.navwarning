@@ -1,21 +1,19 @@
 /**
- * Vercel Serverless Function: Unified Basemap/Overlay Tile Proxy
+ * Cloudflare Worker API handler: Unified Basemap/Overlay Tile Proxy
  *
  * Serves CARTO, OpenStreetMap and OpenSeaMap tiles from a single function so
- * the project stays within the Vercel Hobby plan limit of 12 Serverless
- * Functions per deployment (adding api/pipeline/runs.ts alongside the three
- * per-provider proxies made this the 13th function and failed the build).
- * All public routes are preserved by vercel.json rewrites:
+ * the Worker exposes one consolidated route for all three tile providers.
+ * The Worker rewrites the existing public tile URL shapes locally:
  *
  *   /api/tiles/carto/:style/:z/:x/:y -> /api/tiles?provider=carto&style=...&z=...&x=...&y=...
  *   /api/tiles/osm/:z/:x/:y          -> /api/tiles?provider=osm&z=...&x=...&y=...
  *   /api/tiles/openseamap/:z/:x/:y   -> /api/tiles?provider=openseamap&z=...&x=...&y=...
  *
- * Behavior is identical to the previous per-provider functions (carto.ts,
- * osm.ts, openseamap.ts), which this file replaces.
+ * The public tile URL shapes remain compatible with existing map layers.
  */
 
-import type { VercelRequest, VercelResponse } from '@vercel/node';
+import type { ApiRequest, ApiResponse } from '../types.js';
+import { getRuntimeEnv } from '../../server/runtimeEnv.js';
 
 const ALLOWED_TILE_STYLES = ['voyager', 'dark_all', 'light_all'] as const;
 type TileStyle = typeof ALLOWED_TILE_STYLES[number];
@@ -28,7 +26,7 @@ const UPSTREAM_UA_HEADERS = {
   'Accept': 'image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8',
 };
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
+export default async function handler(req: ApiRequest, res: ApiResponse) {
   // CORS Headers
   res.setHeader('Access-Control-Allow-Credentials', 'true');
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -100,7 +98,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         });
       }
 
-      const rawApiKey = process.env.CARTO_API_KEY;
+      const rawApiKey = getRuntimeEnv('CARTO_API_KEY');
       const apiKey = (rawApiKey && rawApiKey.trim().length > 0) ? rawApiKey.trim() : null;
       if (!apiKey) {
         // Fail closed: never fall back to a hardcoded key committed in source.

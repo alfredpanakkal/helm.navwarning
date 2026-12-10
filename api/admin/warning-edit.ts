@@ -1,5 +1,5 @@
 /**
- * Vercel Serverless Function: Admin Warning Editor
+ * Cloudflare Worker API handler: Admin Warning Editor
  *
  * Fully-editable admin (Phase E1): field-level PATCH for a nav_warning,
  * including classification, temporal, lifecycle and geometry changes plus
@@ -18,7 +18,7 @@
  * 6. NAVAREA moves record DB-enforced lineage via nav_warnings.superseded_by.
  */
 
-import type { VercelRequest, VercelResponse } from '@vercel/node';
+import type { ApiRequest, ApiResponse } from '../types.js';
 import { getSupabaseClient } from '../../src/lib/supabaseServer.js';
 import { verifyAdminRequest } from '../../server/auth.js';
 import { ALLOWED_STATUS, ALLOWED_QUALITY, ALLOWED_TIERS, ALLOWED_CATEGORIES } from '../../src/lib/adminContract.js';
@@ -98,7 +98,7 @@ async function writeAuditRow(
   }
 }
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
+export default async function handler(req: ApiRequest, res: ApiResponse) {
   res.setHeader('Access-Control-Allow-Credentials', 'true');
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS,POST,PATCH');

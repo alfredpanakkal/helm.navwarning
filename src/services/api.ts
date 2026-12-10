@@ -535,33 +535,12 @@ export async function adminLogin(
 export async function adminLogout(): Promise<void> {
   try {
     const { supabase } = await import('../lib/supabaseClient');
-
-    // /api/admin/logout exists in the dev Express runtime only (404 on
-    // Vercel). It must receive the live Supabase session token — the
-    // storage copy is gone — and it must be captured BEFORE signOut,
-    // which invalidates the session.
-    let token: string | null = null;
-    if (supabase) {
-      try {
-        const { data: { session } } = await supabase.auth.getSession();
-        token = session?.access_token ?? null;
-      } catch {}
-      await supabase.auth.signOut().catch(() => {});
-    }
-    if (token) {
-      await fetch('/api/admin/logout', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-        },
-      }).catch(() => {});
-    }
+    if (supabase) await supabase.auth.signOut();
   } finally {
     if (typeof window !== 'undefined') {
       sessionStorage.removeItem('helm_admin_token');
       localStorage.removeItem('helm_admin_passcode');
     }
-    // Shared machines must not keep unsaved edits after sign-out.
     clearAllDrafts();
   }
 }

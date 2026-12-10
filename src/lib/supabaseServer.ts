@@ -1,4 +1,5 @@
 import crypto from 'crypto';
+import { getRuntimeEnv } from '../../server/runtimeEnv.js';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { NavWarning, SourceRegistryItem, IngestionGeneration, RawArtifact } from '../types.js';
 import { geojsonToEwkt } from './geojsonToEwkt.js';
@@ -8,15 +9,15 @@ let lastUsedUrl = '';
 let lastUsedKey = '';
 
 export function getSupabaseClient(): SupabaseClient | null {
-  const url = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
+  const url = getRuntimeEnv('SUPABASE_URL') || getRuntimeEnv('VITE_SUPABASE_URL');
   const key =
-    process.env.SUPABASE_SECRET_KEY ||
-    process.env.SUPABASE_SERVICE_ROLE_KEY ||
-    process.env.SUPABASE_PUBLISHABLE_KEY ||
-    process.env.SUPABASE_ANON_KEY ||
-    process.env.SUPABASE_KEY ||
-    process.env.VITE_SUPABASE_ANON_KEY ||
-    process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+    getRuntimeEnv('SUPABASE_SECRET_KEY') ||
+    getRuntimeEnv('SUPABASE_SERVICE_ROLE_KEY') ||
+    getRuntimeEnv('SUPABASE_PUBLISHABLE_KEY') ||
+    getRuntimeEnv('SUPABASE_ANON_KEY') ||
+    getRuntimeEnv('SUPABASE_KEY') ||
+    getRuntimeEnv('VITE_SUPABASE_ANON_KEY') ||
+    getRuntimeEnv('VITE_SUPABASE_PUBLISHABLE_KEY');
 
   if (!url || !key) {
     supabaseClient = null;
@@ -57,7 +58,7 @@ export async function checkSupabaseHealth(): Promise<{
   if (!client) {
     return {
       connected: false,
-      url: process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || null,
+      url: getRuntimeEnv('SUPABASE_URL') || getRuntimeEnv('VITE_SUPABASE_URL') || null,
       counts: { warnings: 0, geometries: 0, rawMessages: 0 },
       error: 'Supabase URL or Key not configured in environment variables',
     };
@@ -91,7 +92,7 @@ export async function checkSupabaseHealth(): Promise<{
 
     return {
       connected: isConnected,
-      url: process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || null,
+      url: getRuntimeEnv('SUPABASE_URL') || getRuntimeEnv('VITE_SUPABASE_URL') || null,
       counts: {
         warnings: warnRes.count || 0,
         geometries: geomRes.count || 0,
@@ -103,7 +104,7 @@ export async function checkSupabaseHealth(): Promise<{
   } catch (err: any) {
     return {
       connected: false,
-      url: process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || null,
+      url: getRuntimeEnv('SUPABASE_URL') || getRuntimeEnv('VITE_SUPABASE_URL') || null,
       counts: { warnings: 0, geometries: 0, rawMessages: 0 },
       error: err.message || String(err),
     };

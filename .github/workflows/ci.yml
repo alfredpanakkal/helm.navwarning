@@ -47,6 +47,9 @@ jobs:
       - name: Build complete production application
         run: npm run build
 
+      - name: Validate Cloudflare Worker bundle
+        run: npx wrangler@4 deploy --dry-run
+
       - name: Validate generated sitemap against prerendered pages
         run: node scripts/navarea-pages/validate-sitemap.mjs
 

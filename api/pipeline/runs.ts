@@ -1,5 +1,5 @@
 /**
- * Vercel Serverless Function: Pipeline Run Ledger Reader
+ * Cloudflare Worker API handler: Pipeline Run Ledger Reader
  *
  * GET /api/pipeline/runs?limit=50&source_id=...&status=...
  * Admin-guarded via verifyAdminRequest. Reads the pipeline_runs ledger
@@ -7,11 +7,11 @@
  * source child run, including stage errors and per-stage counts.
  */
 
-import type { VercelRequest, VercelResponse } from '@vercel/node';
+import type { ApiRequest, ApiResponse } from '../types.js';
 import { getSupabaseClient } from '../../src/lib/supabaseServer.js';
 import { verifyAdminRequest } from '../../server/auth.js';
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
+export default async function handler(req: ApiRequest, res: ApiResponse) {
   res.setHeader('Access-Control-Allow-Credentials', 'true');
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS');
