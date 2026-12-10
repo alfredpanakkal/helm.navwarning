@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { dispatchApiRequest, handleRequest, type WorkerEnv } from './index';
+import { getRuntimeEnv } from '../server/runtimeEnv';
 
 function createEnv() {
   const assetFetch = vi.fn(async (_request: Request) => new Response('asset'));
@@ -89,6 +90,31 @@ describe('Cloudflare Worker API runtime', () => {
     }), env);
     expect(response.status).toBe(400);
     await expect(response.json()).resolves.toMatchObject({ code: 'INVALID_JSON' });
+  });
+
+  it('isolates Worker bindings across concurrent API requests', async () => {
+    const handler = async (_req: any, res: any) => {
+      await Promise.resolve();
+      res.status(200).json({ url: getRuntimeEnv('SUPABASE_URL') });
+    };
+    const firstEnv = { ...createEnv().env, SUPABASE_URL: 'https://first.supabase.co' };
+    const secondEnv = { ...createEnv().env, SUPABASE_URL: 'https://second.supabase.co' };
+
+    const [first, second] = await Promise.all([
+      dispatchApiRequest(
+        new Request('https://navarea.example/api/test'),
+        firstEnv,
+        { '/api/test': handler },
+      ),
+      dispatchApiRequest(
+        new Request('https://navarea.example/api/test'),
+        secondEnv,
+        { '/api/test': handler },
+      ),
+    ]);
+
+    await expect(first.json()).resolves.toEqual({ url: 'https://first.supabase.co' });
+    await expect(second.json()).resolves.toEqual({ url: 'https://second.supabase.co' });
   });
 
   it('adapts JSON bodies, query parameters and handler responses', async () => {
