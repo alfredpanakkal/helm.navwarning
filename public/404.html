@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FAFAF7">
+  <meta name="robots" content="noindex, follow">
+  <title>Uncharted waters · HELM.WARNING</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/assets/css/tokens.css">
+  <script>
+    (function () {
+      try {
+        var theme = localStorage.getItem('hw-theme') || 'system';
+        if (theme === 'system') theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        if (['light', 'dark', 'night'].includes(theme)) document.documentElement.dataset.theme = theme;
+      } catch (_) {}
+    })();
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    html { min-height: 100%; background: var(--canvas, #FAFAF7); }
+    body {
+      min-height: 100svh; margin: 0; padding: max(28px, env(safe-area-inset-top)) 22px max(28px, env(safe-area-inset-bottom));
+      display: grid; place-items: center; color: var(--ink-primary, #1D211E);
+      background: var(--canvas, #FAFAF7); font-family: var(--font-family-base, Inter, sans-serif);
+      -webkit-font-smoothing: antialiased;
+    }
+    main { width: min(100%, 680px); text-align: center; }
+    .brand { display: inline-flex; align-items: center; gap: 9px; color: var(--ink-secondary); text-decoration: none; font-size: 12px; letter-spacing: .11em; font-weight: 500; }
+    .brand img { width: 25px; height: 25px; }
+    .chart { width: min(100%, 520px); height: auto; display: block; margin: 34px auto 26px; overflow: visible; }
+    .code { color: var(--accent); font: 500 12px/1.4 var(--font-mono); letter-spacing: .13em; }
+    h1 { margin: 12px 0 13px; font-size: clamp(2rem, 7vw, 3.35rem); line-height: 1.08; letter-spacing: -.045em; font-weight: 500; }
+    p { max-width: 44ch; margin: 0 auto; color: var(--ink-secondary); font-size: 15px; line-height: 1.7; }
+    .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 28px; }
+    .action { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0 18px; border: 1px solid var(--border-input); border-radius: var(--radius-btn); color: var(--ink-primary); text-decoration: none; font-size: 13px; font-weight: 500; transition: background-color .12s ease, border-color .12s ease; }
+    .action.primary { color: var(--canvas); background: var(--accent); border-color: var(--accent); }
+    .action:hover { background: var(--surface-subtle); }
+    .action.primary:hover { filter: brightness(1.08); }
+    .action:focus-visible, .brand:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    .foot { margin-top: 48px; color: var(--ink-tertiary); font-size: 11px; letter-spacing: .025em; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="brand" href="/" aria-label="HELM.WARNING home">
+      <img src="/favicon.svg" alt="">
+      <span>HELM.WARNING</span>
+    </a>
+
+    <svg class="chart" viewBox="0 0 520 300" role="img" aria-labelledby="chart-title chart-desc" xmlns="http://www.w3.org/2000/svg">
+      <title id="chart-title">A route ending beyond the chart</title>
+      <desc id="chart-desc">A simplified nautical chart with depth contours, a compass rose and a dashed route that ends at an uncharted position.</desc>
+      <g fill="none" stroke="var(--accent)" stroke-opacity=".19" stroke-width="1.2">
+        <path d="M18 76C89 18 150 40 202 82s112 50 166 8 100-43 137-8"/>
+        <path d="M7 102c78-52 137-38 194 4s111 57 174 13 104-39 138-10"/>
+        <path d="M5 208c65-37 121-29 174 6s114 47 175 9 112-30 157 2"/>
+        <path d="M25 237c62-30 112-23 160 8s111 37 166 5 105-25 144 0"/>
+        <path d="M87 14c-14 43-9 73 18 102s36 60 15 103"/>
+        <path d="M421 19c-23 43-22 78 3 109s34 60 15 103"/>
+      </g>
+      <g fill="none" stroke="var(--ink-tertiary)" stroke-opacity=".32" stroke-width="1">
+        <path d="M30 151c54-21 97-19 132 8s82 31 121 9 88-22 135 3 65 21 82 16"/>
+        <path d="M49 174c49-17 85-14 117 8s77 25 112 7 80-18 119 3 61 18 83 13"/>
+      </g>
+      <g transform="translate(94 142)" fill="none" stroke="var(--ink-secondary)" stroke-width="1.3">
+        <circle r="31" stroke-opacity=".4"/>
+        <circle r="23" stroke-opacity=".3" stroke-dasharray="2 5"/>
+        <path d="M0-42V-27M0 27V42M-42 0h15M27 0h15"/>
+        <path d="M0-19 6 0 0 19-6 0Z" fill="var(--accent)" fill-opacity=".15" stroke="var(--accent)"/>
+        <path d="m0-19 0 19 6 0Z" fill="var(--accent)" fill-opacity=".55" stroke="none"/>
+      </g>
+      <g fill="var(--ink-tertiary)" font-family="var(--font-mono)" font-size="8" letter-spacing="1.5">
+        <text x="94" y="91" text-anchor="middle">N</text>
+        <text x="94" y="201" text-anchor="middle">S</text>
+        <text x="39" y="145" text-anchor="middle">W</text>
+        <text x="149" y="145" text-anchor="middle">E</text>
+      </g>
+      <path d="M128 151C171 113 208 126 242 155s48 41 78 14 41-40 72-21" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 7"/>
+      <circle cx="128" cy="151" r="4.5" fill="var(--accent)"/>
+      <circle cx="392" cy="148" r="20" fill="var(--canvas)" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="3 4"/>
+      <path d="M383 139l18 18m0-18-18 18" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round"/>
+      <g fill="var(--ink-tertiary)" font-family="var(--font-mono)" font-size="8" letter-spacing="1.2">
+        <text x="128" y="174" text-anchor="middle">LAST FIX</text>
+        <text x="392" y="181" text-anchor="middle">UNKNOWN</text>
+        <text x="260" y="278" text-anchor="middle">POSITION NOT FOUND ON THIS CHART</text>
+      </g>
+    </svg>
+
+    <div class="code">ERROR · 404</div>
+    <h1>You've wandered into uncharted waters.</h1>
+    <p>This position isn't on our chart. The address may be out of date, or the page may have moved.</p>
+    <div class="actions">
+      <a class="action primary" href="/">Return to the chart</a>
+      <a class="action" href="/?tab=sources">Browse NAVAREA sources</a>
+    </div>
+    <div class="foot">Check official navigational warnings before making passage decisions.</div>
+  </main>
+</body>
+</html>
