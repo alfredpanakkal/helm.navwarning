@@ -799,18 +799,19 @@ if (workspace && panel && content && toggleButton) {
     });
 
     const corridorSamples: { lat: number; lon: number }[] = [];
+    let corridorComplete = true;
     route.waypoints.forEach((waypoint, index) => {
       if (index === 0) {
         corridorSamples.push({ lat: waypoint.position.lat, lon: chartLongitudes[index] });
         return;
       }
       const leg = calculation.legs[index - 1];
-      if (leg?.status !== 'ok') return;
+      if (leg?.status !== 'ok') { corridorComplete = false; return; }
       const previous = route.waypoints[index - 1];
       const samples = buildRhumbPath(previous.position, waypoint.position, chartLongitudes[index - 1], chartLongitudes[index], leg.distanceNm ?? 0);
       corridorSamples.push(...samples.map(([lat, lon]) => ({ lat, lon })).slice(corridorSamples.length ? 1 : 0));
     });
-    const corridor = buildRouteCorridor(corridorSamples, route.warningRangeNm);
+    const corridor = corridorComplete ? buildRouteCorridor(corridorSamples, route.warningRangeNm) : { port: [], starboard: [], polygon: [] };
     if (corridor.polygon.length) {
       L.polygon(corridor.polygon.map((point) => [point.lat, point.lon] as [number, number]), {
         color: '#0E7490', weight: 1.5, opacity: 0.9, fillColor: '#06B6D4', fillOpacity: 0.09, interactive: false,
