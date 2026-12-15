@@ -2,6 +2,7 @@ import { supabase } from '../../lib/supabaseClient';
 import {
   addWaypoint,
   assessRouteWarnings,
+  buildRouteAssessmentCoordinates,
   calculateRoute,
   exportRouteCsv,
   exportRouteGeoJson,
@@ -94,7 +95,12 @@ if (workspace && panel && content && toggleButton) {
       assessmentError = supabase ? '' : 'Indexed warning search is unavailable. No assessment was run.';
       return;
     }
-    const key = JSON.stringify([route.id, route.warningRangeNm, route.waypoints.map((w) => [w.position.lon, w.position.lat]), warningSnapshot.savedAt]);
+    const routeCoordinates = buildRouteAssessmentCoordinates(route);
+    if (!routeCoordinates) {
+      assessmentError = 'This route cannot be safely sampled for indexed warning search. No assessment was run.';
+      return;
+    }
+    const key = JSON.stringify([route.id, route.warningRangeNm, routeCoordinates, warningSnapshot.savedAt]);
     if (pendingAssessmentKey === key) return;
     pendingAssessmentKey = key;
     assessmentFailedKey = '';
@@ -103,7 +109,7 @@ if (workspace && panel && content && toggleButton) {
     void (async () => {
       try {
         const { data, error } = await supabase.rpc('find_route_warning_candidates', {
-          p_route_coordinates: route.waypoints.map((waypoint) => [waypoint.position.lon, waypoint.position.lat]),
+          p_route_coordinates: routeCoordinates,
           p_range_nm: route.warningRangeNm,
         });
         if (requestId !== assessmentRequestId || key !== pendingAssessmentKey) return;
