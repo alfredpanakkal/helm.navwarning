@@ -196,6 +196,33 @@ describe('Voyage Planner warning geometry assessment', () => {
     expect(result.results[0].validTo).toBe('2020-01-01T00:00:00Z');
   });
 
+  it('assesses a warning on the second leg after a sharp route turn', () => {
+    const value = route([0, 0], [5, 0]);
+    value.waypoints.push({
+      id: 'wp-3',
+      name: 'Turn',
+      position: { lat: 5, lon: 0 },
+    });
+    const result = assessRouteWarnings(value, [
+      warning({ feature_type: 'POINT', geojson_blob: { type: 'Point', coordinates: [0, 2.5] } }),
+    ]);
+    expect(result.intersectsCount).toBe(1);
+    expect(result.results[0].nearestLegIndex).toBe(2);
+  });
+
+  it('assesses closely spaced waypoints and a high-latitude multi-leg route', () => {
+    const value = route([0, 89.8], [0.0001, 89.8]);
+    value.waypoints.push({
+      id: 'wp-3',
+      name: 'High latitude finish',
+      position: { lat: 89.81, lon: 0.0002 },
+    });
+    const result = assessRouteWarnings(value, [
+      warning({ feature_type: 'POINT', geojson_blob: { type: 'Point', coordinates: [0.00015, 89.805] } }),
+    ]);
+    expect(result.intersectsCount).toBe(1);
+  });
+
   it('returns not-ready when the route has fewer than two waypoints', () => {
     const value = route([0, 0], [0, 0]);
     value.waypoints = [value.waypoints[0]];

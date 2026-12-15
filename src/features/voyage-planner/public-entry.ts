@@ -86,6 +86,7 @@ if (workspace && panel && content && toggleButton) {
   } | null = null;
 
   let pendingAssessmentKey = '';
+  let assessmentFailedKey = '';
   let assessmentError = '';
   let assessmentRequestId = 0;
   function requestRouteAssessment(route: VoyageRoute): void {
@@ -96,6 +97,7 @@ if (workspace && panel && content && toggleButton) {
     const key = JSON.stringify([route.id, route.warningRangeNm, route.waypoints.map((w) => [w.position.lon, w.position.lat]), warningSnapshot.savedAt]);
     if (pendingAssessmentKey === key) return;
     pendingAssessmentKey = key;
+    assessmentFailedKey = '';
     assessmentError = '';
     const requestId = ++assessmentRequestId;
     void (async () => {
@@ -112,9 +114,12 @@ if (workspace && panel && content && toggleButton) {
           warnings: warningSnapshot?.warnings ?? [],
           result: assessRouteWarnings(route, candidates),
         };
+        pendingAssessmentKey = '';
         render();
       } catch (error) {
-        if (requestId !== assessmentRequestId) return;
+        if (requestId !== assessmentRequestId || key !== pendingAssessmentKey) return;
+        pendingAssessmentKey = '';
+        assessmentFailedKey = key;
         assessmentError = error instanceof Error ? 'Indexed warning search failed: ' + error.message : 'Indexed warning search failed.';
         render();
       }
@@ -207,6 +212,13 @@ if (workspace && panel && content && toggleButton) {
   function printRouteReport(route: VoyageRoute): void {
     const calculation = calculateRoute(route);
     const assessment = warningAssessmentCache?.route === route ? warningAssessmentCache.result : null;
+    if (route.waypoints.length >= 2 && !assessment) {
+      notice = assessmentError
+        ? 'The warning assessment failed. Retry it before generating the route report.'
+        : 'The warning assessment is still running. Wait for it to finish before generating the route report.';
+      render();
+      return;
+    }
     const popup = window.open('', '_blank');
     if (!popup) { notice = 'Allow pop-ups to print the route report.'; render(); return; }
     const coordinates: Array<[number, number]> = [];
@@ -232,7 +244,7 @@ if (workspace && panel && content && toggleButton) {
       return '<tr><td>' + (index + 1) + '</td><td>' + escapeHtml(waypoint.name) + '</td><td>' + escapeHtml(formatLatitude(waypoint.position.lat)) + '</td><td>' + escapeHtml(formatLongitude(waypoint.position.lon)) + '</td><td>' + (index === 0 ? '—' : leg?.distanceNm === null || !leg ? 'Not calculated' : leg.distanceNm.toFixed(2) + ' NM') + '</td><td>' + (index === 0 ? '—' : displayCourse(leg?.courseDeg ?? null)) + '</td></tr>';
     }).join('');
     const warningRows = assessment?.results.map((item) => '<tr><td>' + escapeHtml(item.warningId) + '</td><td>' + escapeHtml(item.navarea) + '</td><td>' + escapeHtml(item.severity) + '</td><td>' + (item.status === 'INTERSECTS' ? 'Intersects' : item.status === 'WITHIN_RANGE' ? 'Nearby' : 'Not assessed') + '</td><td>' + escapeHtml(warningValidityLabel(item.validFrom, item.validTo)) + '</td></tr>').join('') ?? '';
-    const report = '<!doctype html><html><head><meta charset="utf-8"><title>' + escapeHtml(route.name) + ' — Route Report</title><style>body{font:13px Arial,sans-serif;color:#17212b;margin:28px}h1{font-size:22px;margin:0 0 6px}h2{font-size:15px;margin:22px 0 8px}p{color:#52606d;line-height:1.5}.meta{display:flex;gap:24px;margin:14px 0}.meta strong{display:block;font-size:18px;color:#17212b}svg{width:100%;height:210px;border:1px solid #d7dee5;border-radius:8px}svg polyline{fill:none;stroke:#28724f;stroke-width:3}svg circle{fill:#28724f;stroke:white;stroke-width:2}svg text{font:11px Arial;fill:#17212b}table{width:100%;border-collapse:collapse;font-size:11px}th,td{text-align:left;padding:7px;border-bottom:1px solid #d7dee5;vertical-align:top}th{background:#f2f5f7}footer{margin-top:24px;padding-top:10px;border-top:1px solid #d7dee5;font-size:10px;color:#52606d}@media print{body{margin:12mm}h2{break-after:avoid}tr{break-inside:avoid}}</style></head><body><h1>' + escapeHtml(route.name) + '</h1><p>Helm.Warning route summary · Generated ' + escapeHtml(new Date().toISOString()) + '</p><div class="meta"><div><strong>' + calculation.totalDistanceNm.toFixed(1) + ' NM</strong>Total route distance</div><div><strong>' + route.waypoints.length + '</strong>Waypoints</div><div><strong>' + (assessment?.examinedWarnings ?? '—') + '</strong>Warnings examined</div></div><h2>Route shape</h2><p>Schematic only; not a navigational chart and not to scale.</p><svg viewBox="0 0 600 200" role="img" aria-label="Schematic route connecting numbered waypoints"><polyline points="' + sketchPoints + '"/>' + sketchMarkers + '</svg><h2>Waypoints and legs</h2><table><thead><tr><th>#</th><th>Waypoint</th><th>Latitude</th><th>Longitude</th><th>Leg distance</th><th>Course</th></tr></thead><tbody>' + waypointRows + '</tbody></table><h2>NAVAREA warning assessment</h2>' + (assessment ? '<p>' + assessment.intersectsCount + ' intersecting · ' + assessment.withinRangeCount + ' nearby · ' + assessment.notAssessedCount + ' not assessed · Search distance ' + assessment.rangeNm + ' NM</p><table><thead><tr><th>Warning</th><th>NAVAREA</th><th>Severity</th><th>Route relation</th><th>Validity</th></tr></thead><tbody>' + (warningRows || '<tr><td colspan="5">No warning results.</td></tr>') + '</tbody></table>' : '<p>Warning data unavailable; no assessment was performed.</p>') + '<footer>Decision-support information only. This report is not an ECDIS output, safety clearance or substitute for official navigational warnings, approved charts and publications, or the Master\'s judgement. Warning data may be delayed, incomplete or unavailable. Validity is compared with the current date only, not estimated passage time.</footer></body></html>';
+    const report = '<!doctype html><html><head><meta charset="utf-8"><title>' + escapeHtml(route.name) + ' — Route Report</title><style>body{font:13px Arial,sans-serif;color:#17212b;margin:28px}h1{font-size:22px;margin:0 0 6px}h2{font-size:15px;margin:22px 0 8px}p{color:#52606d;line-height:1.5}.meta{display:flex;gap:24px;margin:14px 0}.meta strong{display:block;font-size:18px;color:#17212b}svg{width:100%;height:210px;border:1px solid #d7dee5;border-radius:8px}svg polyline{fill:none;stroke:#28724f;stroke-width:3}svg circle{fill:#28724f;stroke:white;stroke-width:2}svg text{font:11px Arial;fill:#17212b}table{width:100%;border-collapse:collapse;font-size:11px}th,td{text-align:left;padding:7px;border-bottom:1px solid #d7dee5;vertical-align:top}th{background:#f2f5f7}footer{margin-top:24px;padding-top:10px;border-top:1px solid #d7dee5;font-size:10px;color:#52606d}@media print{body{margin:12mm}h2{break-after:avoid}tr{break-inside:avoid}}</style></head><body><h1>' + escapeHtml(route.name) + '</h1><p>Helm.Warning route summary · Generated ' + escapeHtml(new Date().toISOString()) + '</p><div class="meta"><div><strong>' + calculation.totalDistanceNm.toFixed(1) + ' NM</strong>Total route distance</div><div><strong>' + route.waypoints.length + '</strong>Waypoints</div><div><strong>' + (assessment?.examinedWarnings ?? '—') + '</strong>Candidate warnings returned</div></div><h2>Route shape</h2><p>Schematic only; not a navigational chart and not to scale.</p><svg viewBox="0 0 600 200" role="img" aria-label="Schematic route connecting numbered waypoints"><polyline points="' + sketchPoints + '"/>' + sketchMarkers + '</svg><h2>Waypoints and legs</h2><table><thead><tr><th>#</th><th>Waypoint</th><th>Latitude</th><th>Longitude</th><th>Leg distance</th><th>Course</th></tr></thead><tbody>' + waypointRows + '</tbody></table><h2>NAVAREA warning assessment</h2>' + (assessment ? '<p>' + assessment.intersectsCount + ' intersecting · ' + assessment.withinRangeCount + ' nearby · ' + assessment.notAssessedCount + ' not assessed · Search distance ' + assessment.rangeNm + ' NM</p><table><thead><tr><th>Warning</th><th>NAVAREA</th><th>Severity</th><th>Route relation</th><th>Validity</th></tr></thead><tbody>' + (warningRows || '<tr><td colspan="5">No warning results.</td></tr>') + '</tbody></table>' : '<p>Warning assessment was not completed; no candidate results are included.</p>') + '<footer>Decision-support information only. This report is not an ECDIS output, safety clearance or substitute for official navigational warnings, approved charts and publications, or the Master\'s judgement. Warning data may be delayed, incomplete or unavailable. Validity is compared with the current date only, not estimated passage time.</footer></body></html>';
     popup.document.open(); popup.document.write(report); popup.document.close();
     let printed = false;
     const printOnce = () => {
@@ -345,8 +357,13 @@ if (workspace && panel && content && toggleButton) {
 
     if (!warningAssessmentCache || warningAssessmentCache.route !== route
       || warningAssessmentCache.warnings !== warningSnapshot.warnings) {
-      requestRouteAssessment(route);
-      return '<section class="voyage-planner-section voyage-assessment"><div class="voyage-planner-section-title"><strong>NAVAREA warning assessment</strong><span>±' + route.warningRangeNm + ' NM each side (' + (route.warningRangeNm * 2) + ' NM total)</span></div><p class="voyage-planner-disclaimer">' + escapeHtml(assessmentError || 'Searching indexed warning geometries…') + '</p></section>';
+      const key = JSON.stringify([route.id, route.warningRangeNm, route.waypoints.map((w) => [w.position.lon, w.position.lat]), warningSnapshot.savedAt]);
+      if (assessmentFailedKey !== key) requestRouteAssessment(route);
+      const retry = assessmentFailedKey === key
+        ? '<button type="button" class="voyage-planner-btn" data-action="retry-assessment">Retry warning search</button>'
+        : '';
+      const message = assessmentError || 'Searching indexed warning geometries…';
+      return '<section class="voyage-planner-section voyage-assessment"><div class="voyage-planner-section-title"><strong>NAVAREA warning assessment</strong><span>±' + route.warningRangeNm + ' NM each side (' + (route.warningRangeNm * 2) + ' NM total)</span></div><p class="voyage-planner-disclaimer" role="status">' + escapeHtml(message) + '</p>' + retry + '</section>';
     }
     const assessment = warningAssessmentCache.result;
     const freshness = warningSnapshot.cached
@@ -395,12 +412,13 @@ if (workspace && panel && content && toggleButton) {
         ? '<p class="voyage-planner-disclaimer">No assessed warning geometry intersects the route or falls within ±' + assessment.rangeNm + ' NM each side (' + (assessment.rangeNm * 2) + ' NM total corridor width). This is not a safety clearance.</p>'
         : '';
     const summary = '<div class="voyage-assessment-counts"><span>Intersects <strong>' + assessment.intersectsCount + '</strong></span><span>Within range <strong>' + assessment.withinRangeCount + '</strong></span><span>Not assessed <strong>' + assessment.notAssessedCount + '</strong></span></div>';
+    const coverageNotice = '<p class="voyage-assessment-notice is-warning">Indexed search returned ' + assessment.examinedWarnings + ' candidate warning record(s). Counts cover these returned candidates only, not the full public warning dataset. No result does not establish that the route is clear.</p>';
     const routeNotice = assessment.reason
       ? '<p class="voyage-assessment-notice is-warning">' + escapeHtml(assessment.reason) + '</p>'
       : '';
 
     return '<section class="voyage-planner-section voyage-assessment"><div class="voyage-planner-section-title"><strong>NAVAREA warning assessment</strong><span>' + '±' + assessment.rangeNm + ' NM each side (' + (assessment.rangeNm * 2) + ' NM total) · ' + assessment.assessedWarnings + '/' + assessment.examinedWarnings + ' assessed</span></div>' +
-      freshness + textNotice + routeNotice + summary + empty + '<div class="voyage-assessment-list">' + rows + '</div>' +
+      freshness + textNotice + coverageNotice + routeNotice + summary + empty + '<div class="voyage-assessment-list">' + rows + '</div>' +
       '<p class="voyage-planner-disclaimer">Rhumb-line route approximation; proximity sampled at 0.5 NM intervals. Only supported geometry that passes the public Tier A quality gate is assessed. Not a certified ECDIS.</p>' +
       validityNotice + '</section>';
   }
@@ -924,7 +942,16 @@ if (workspace && panel && content && toggleButton) {
     const action = target.dataset.action;
     const route = activeRoute();
 
-    if (action === 'create-route') {
+    if (action === 'retry-assessment' && route) {
+      const key = warningSnapshot
+        ? JSON.stringify([route.id, route.warningRangeNm, route.waypoints.map((w) => [w.position.lon, w.position.lat]), warningSnapshot.savedAt])
+        : '';
+      assessmentFailedKey = '';
+      assessmentError = '';
+      if (pendingAssessmentKey === key) pendingAssessmentKey = '';
+      requestRouteAssessment(route);
+      render();
+    } else if (action === 'create-route') {
       createNewRoute();
     } else if (route && action === 'export-geojson') {
       downloadRouteExport(route, 'geojson');
