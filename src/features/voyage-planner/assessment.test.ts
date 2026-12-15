@@ -201,10 +201,10 @@ describe('Voyage Planner warning geometry assessment', () => {
     value.waypoints.push({
       id: 'wp-3',
       name: 'Turn',
-      position: { lat: 5, lon: 0 },
+      position: { lat: 5, lon: 5 },
     });
     const result = assessRouteWarnings(value, [
-      warning({ feature_type: 'POINT', geojson_blob: { type: 'Point', coordinates: [2.5, 2.5] } }),
+      warning({ feature_type: 'POINT', geojson_blob: { type: 'Point', coordinates: [5, 2.5] } }),
     ]);
     expect(result.intersectsCount).toBe(1);
     expect(result.results[0].nearestLegIndex).toBe(2);
