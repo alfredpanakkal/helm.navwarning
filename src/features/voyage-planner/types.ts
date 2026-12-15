@@ -83,6 +83,7 @@ export interface OperationContext {
 }
 
 export const MAX_WAYPOINTS = 30;
+export const MAX_STORED_WAYPOINTS = 200;
 export const MIN_SPEED_KN = 0;
 export const MAX_SPEED_KN = 50;
 export const MIN_WARNING_RANGE_NM = 1;
