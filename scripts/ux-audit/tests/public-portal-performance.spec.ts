@@ -74,7 +74,7 @@ async function installPublicApiMock(page: Page, state: PublicApiState, options: 
     const request = route.request();
     const corsHeaders = {
       'access-control-allow-origin': '*',
-      'access-control-allow-methods': 'GET, HEAD, OPTIONS',
+      'access-control-allow-methods': 'GET, HEAD, POST, OPTIONS',
       'access-control-allow-headers': 'authorization, apikey, content-type, x-client-info, accept-profile, content-profile, range, range-unit, prefer',
       'access-control-expose-headers': 'content-range',
     };
@@ -89,7 +89,54 @@ async function installPublicApiMock(page: Page, state: PublicApiState, options: 
       return;
     }
 
-    const table = new URL(request.url()).pathname.split('/').pop();
+    const requestUrl = new URL(request.url());
+    if (requestUrl.pathname.endsWith('/rpc/find_route_warning_candidates')) {
+      if (state.delayMs > 0) {
+        await new Promise((resolve) => setTimeout(resolve, state.delayMs));
+      }
+      // Mirror the RPC's grouped warning shape so the browser tests exercise
+      // the same client assessment path as the indexed database function.
+      const candidates = new Map<string, Row>();
+      for (const row of state.spatialRows) {
+        const key = String(row.warning_id ?? row.id ?? row.canonical_id ?? 'unknown');
+        const existing = candidates.get(key);
+        const geometry = {
+          feature_type: row.feature_type,
+          buffer_nm: row.buffer_nm,
+          corridor_half_width_nm: row.corridor_half_width_nm,
+          zone_label: row.zone_label,
+          geojson_blob: row.geojson_blob,
+        };
+        if (existing) {
+          (existing.geometries as Row[]).push(geometry);
+        } else {
+          candidates.set(key, {
+            id: row.warning_id ?? row.id,
+            warning_id: row.canonical_id ?? row.warning_id,
+            canonical_id: row.canonical_id,
+            navarea: row.navarea,
+            title: row.title,
+            severity: row.severity,
+            status: row.status,
+            data_quality: row.data_quality,
+            triage_tier: row.triage_tier,
+            qa_flags: row.qa_flags,
+            valid_from: row.valid_from,
+            valid_to: row.valid_to,
+            geometries: [geometry],
+          });
+        }
+      }
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: corsHeaders,
+        body: JSON.stringify([...candidates.values()]),
+      });
+      return;
+    }
+
+    const table = requestUrl.pathname.split('/').pop();
     const delayMs = table === 'nav_warnings' ? (state.textDelayMs ?? state.delayMs) : state.delayMs;
     if (delayMs > 0) {
       await new Promise((resolve) => setTimeout(resolve, delayMs));
