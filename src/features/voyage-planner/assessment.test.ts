@@ -68,7 +68,9 @@ describe('Voyage Planner warning geometry assessment', () => {
     expect(coordinates![0]).toEqual([179, 0]);
     expect(coordinates![coordinates!.length - 1]).toEqual([-179, 0]);
     for (let index = 1; index < coordinates!.length; index += 1) {
-      expect(Math.abs(coordinates![index][0] - coordinates![index - 1][0])).toBeLessThan(180);
+      const longitudeDelta = coordinates![index][0] - coordinates![index - 1][0];
+      const wrappedDelta = ((longitudeDelta + 540) % 360) - 180;
+      expect(Math.abs(wrappedDelta)).toBeLessThan(0.01);
     }
   });
 
