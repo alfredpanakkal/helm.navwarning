@@ -98,24 +98,27 @@ if (workspace && panel && content && toggleButton) {
     pendingAssessmentKey = key;
     assessmentError = '';
     const requestId = ++assessmentRequestId;
-    supabase.rpc('find_route_warning_candidates', {
-      p_route_coordinates: route.waypoints.map((waypoint) => [waypoint.position.lon, waypoint.position.lat]),
-      p_range_nm: route.warningRangeNm,
-    }).then(({ data, error }) => {
-      if (requestId !== assessmentRequestId || key !== pendingAssessmentKey) return;
-      if (error) throw error;
-      const candidates = (data ?? []) as WarningAssessmentWarningInput[];
-      warningAssessmentCache = {
-        route,
-        warnings: warningSnapshot?.warnings ?? [],
-        result: assessRouteWarnings(route, candidates),
-      };
-      render();
-    }).catch((error: unknown) => {
-      if (requestId !== assessmentRequestId) return;
-      assessmentError = error instanceof Error ? 'Indexed warning search failed: ' + error.message : 'Indexed warning search failed.';
-      render();
-    });
+    void (async () => {
+      try {
+        const { data, error } = await supabase.rpc('find_route_warning_candidates', {
+          p_route_coordinates: route.waypoints.map((waypoint) => [waypoint.position.lon, waypoint.position.lat]),
+          p_range_nm: route.warningRangeNm,
+        });
+        if (requestId !== assessmentRequestId || key !== pendingAssessmentKey) return;
+        if (error) throw error;
+        const candidates = (data ?? []) as WarningAssessmentWarningInput[];
+        warningAssessmentCache = {
+          route,
+          warnings: warningSnapshot?.warnings ?? [],
+          result: assessRouteWarnings(route, candidates),
+        };
+        render();
+      } catch (error) {
+        if (requestId !== assessmentRequestId) return;
+        assessmentError = error instanceof Error ? 'Indexed warning search failed: ' + error.message : 'Indexed warning search failed.';
+        render();
+      }
+    })();
   }
 
   try {
