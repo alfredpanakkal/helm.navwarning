@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { assessRouteWarnings, type WarningAssessmentWarningInput } from './assessment';
+import { assessRouteWarnings, buildRouteAssessmentCoordinates, type WarningAssessmentWarningInput } from './assessment';
 import type { VoyageRoute } from './types';
 
 const route = (from: [number, number], to: [number, number], warningRangeNm = 10): VoyageRoute => ({
@@ -47,6 +47,31 @@ const warning = (
 });
 
 describe('Voyage Planner warning geometry assessment', () => {
+  it('exports the exact assessment samples with bounded spacing', () => {
+    const coordinates = buildRouteAssessmentCoordinates(route([0, 0], [10, 0]));
+    expect(coordinates).not.toBeNull();
+    expect(coordinates!.length).toBeGreaterThan(1000);
+    expect(coordinates![0]).toEqual([0, 0]);
+    expect(coordinates![coordinates!.length - 1]).toEqual([10, 0]);
+    for (let index = 1; index < coordinates!.length; index += 1) {
+      const [previousLon, previousLat] = coordinates![index - 1];
+      const [longitude, latitude] = coordinates![index];
+      const deltaLat = (latitude - previousLat) * 60;
+      const deltaLon = (longitude - previousLon) * 60 * Math.cos(((latitude + previousLat) / 2) * Math.PI / 180);
+      expect(Math.hypot(deltaLat, deltaLon)).toBeLessThanOrEqual(0.501);
+    }
+  });
+
+  it('normalizes antimeridian samples without creating a long longitude jump', () => {
+    const coordinates = buildRouteAssessmentCoordinates(route([179, 0], [-179, 0]));
+    expect(coordinates).not.toBeNull();
+    expect(coordinates![0]).toEqual([179, 0]);
+    expect(coordinates![coordinates!.length - 1]).toEqual([-179, 0]);
+    for (let index = 1; index < coordinates!.length; index += 1) {
+      expect(Math.abs(coordinates![index][0] - coordinates![index - 1][0])).toBeLessThan(180);
+    }
+  });
+
   it('detects a point buffer intersecting a rhumb route', () => {
     const result = assessRouteWarnings(route([0, 0], [10, 0]), [
       warning({ feature_type: 'POINT', buffer_nm: 1, geojson_blob: { type: 'Point', coordinates: [5, 0] } }),
