@@ -8,7 +8,10 @@ interface AssessmentRequest {
   warnings: WarningAssessmentWarningInput[];
 }
 
-const workerScope = self as unknown as DedicatedWorkerGlobalScope;
+const workerScope = self as unknown as {
+  addEventListener(type: string, listener: (event: MessageEvent<AssessmentRequest>) => void): void;
+  postMessage(message: unknown): void;
+};
 workerScope.addEventListener('message', (event: MessageEvent<AssessmentRequest>) => {
   const { requestId, route, warnings } = event.data;
   try {
