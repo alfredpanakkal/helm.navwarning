@@ -769,6 +769,29 @@ if (workspace && panel && content && toggleButton) {
     const route = activeRoute();
     if (!route) return;
     const calculation = calculateRoute(route);
+    const assessment = warningAssessmentCache?.route === route ? warningAssessmentCache.result : null;
+    const relevantWarningIds = new Set(
+      assessment?.results
+        .filter((item) => item.status === 'INTERSECTS' || item.status === 'WITHIN_RANGE')
+        .map((item) => item.warningId) ?? [],
+    );
+    if (relevantWarningIds.size && warningSnapshot) {
+      warningSnapshot.warnings.forEach((warning) => {
+        const warningId = warning.canonical_id || warning.warning_id || warning.id || '';
+        if (!relevantWarningIds.has(warningId)) return;
+        warning.geometries?.forEach((geometry) => {
+          if (!geometry.geojson_blob || typeof geometry.geojson_blob !== 'object') return;
+          try {
+            L.geoJSON(geometry.geojson_blob as import('geojson').GeoJsonObject, {
+              style: { color: '#D97706', weight: 2.5, opacity: 0.95, fillColor: '#F59E0B', fillOpacity: 0.08 },
+              pointToLayer: (_feature, latlng) => L.circleMarker(latlng, {
+                radius: 8, color: '#D97706', weight: 2.5, fillColor: '#F59E0B', fillOpacity: 0.65,
+              }),
+            }).addTo(routeLayer!);
+          } catch { /* Unsupported zones remain visible in the assessment list as unassessed. */ }
+        });
+      });
+    }
     const chartLongitudes: number[] = [];
     route.waypoints.forEach((waypoint, index) => {
       const longitude = wrapLongitudeForChart(waypoint.position.lon);
