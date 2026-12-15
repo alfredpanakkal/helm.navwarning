@@ -1,3 +1,4 @@
+import { supabase } from '../../lib/supabaseClient';
 import {
   addWaypoint,
   assessRouteWarnings,
@@ -83,6 +84,39 @@ if (workspace && panel && content && toggleButton) {
     warnings: WarningAssessmentWarningInput[];
     result: RouteWarningAssessment;
   } | null = null;
+
+  let pendingAssessmentKey = '';
+  let assessmentError = '';
+  let assessmentRequestId = 0;
+  function requestRouteAssessment(route: VoyageRoute): void {
+    if (!warningSnapshot?.available || route.waypoints.length < 2 || !supabase) {
+      assessmentError = supabase ? '' : 'Indexed warning search is unavailable. No assessment was run.';
+      return;
+    }
+    const key = JSON.stringify([route.id, route.warningRangeNm, route.waypoints.map((w) => [w.position.lon, w.position.lat]), warningSnapshot.savedAt]);
+    if (pendingAssessmentKey === key) return;
+    pendingAssessmentKey = key;
+    assessmentError = '';
+    const requestId = ++assessmentRequestId;
+    supabase.rpc('find_route_warning_candidates', {
+      p_route_coordinates: route.waypoints.map((waypoint) => [waypoint.position.lon, waypoint.position.lat]),
+      p_range_nm: route.warningRangeNm,
+    }).then(({ data, error }) => {
+      if (requestId !== assessmentRequestId || key !== pendingAssessmentKey) return;
+      if (error) throw error;
+      const candidates = (data ?? []) as WarningAssessmentWarningInput[];
+      warningAssessmentCache = {
+        route,
+        warnings: warningSnapshot?.warnings ?? [],
+        result: assessRouteWarnings(route, candidates),
+      };
+      render();
+    }).catch((error: unknown) => {
+      if (requestId !== assessmentRequestId) return;
+      assessmentError = error instanceof Error ? 'Indexed warning search failed: ' + error.message : 'Indexed warning search failed.';
+      render();
+    });
+  }
 
   try {
     storage = window.localStorage;
@@ -304,11 +338,8 @@ if (workspace && panel && content && toggleButton) {
 
     if (!warningAssessmentCache || warningAssessmentCache.route !== route
       || warningAssessmentCache.warnings !== warningSnapshot.warnings) {
-      warningAssessmentCache = {
-        route,
-        warnings: warningSnapshot.warnings,
-        result: assessRouteWarnings(route, warningSnapshot.warnings),
-      };
+      requestRouteAssessment(route);
+      return '<section class="voyage-planner-section voyage-assessment"><div class="voyage-planner-section-title"><strong>NAVAREA warning assessment</strong><span>±' + route.warningRangeNm + ' NM each side (' + (route.warningRangeNm * 2) + ' NM total)</span></div><p class="voyage-planner-disclaimer">' + escapeHtml(assessmentError || 'Searching indexed warning geometries…') + '</p></section>';
     }
     const assessment = warningAssessmentCache.result;
     const freshness = warningSnapshot.cached
