@@ -203,7 +203,7 @@ if (workspace && panel && content && toggleButton) {
 
   function printRouteReport(route: VoyageRoute): void {
     const calculation = calculateRoute(route);
-    const assessment = warningSnapshot?.available ? assessRouteWarnings(route, warningSnapshot.warnings) : null;
+    const assessment = warningAssessmentCache?.route === route ? warningAssessmentCache.result : null;
     const popup = window.open('', '_blank');
     if (!popup) { notice = 'Allow pop-ups to print the route report.'; render(); return; }
     const coordinates: Array<[number, number]> = [];
@@ -332,6 +332,10 @@ if (workspace && panel && content && toggleButton) {
   }
 
   function renderWarningAssessment(route: VoyageRoute): string {
+    if (route.waypoints.length < 2) {
+      return '<section class="voyage-planner-section voyage-assessment"><div class="voyage-planner-section-title"><strong>NAVAREA warning assessment</strong></div><p class="voyage-planner-disclaimer">Add at least two waypoints to assess the route corridor.</p></section>';
+    }
+
     if (!warningSnapshot || !warningSnapshot.available) {
       return '<section class="voyage-planner-section voyage-assessment"><div class="voyage-planner-section-title"><strong>NAVAREA warning assessment</strong></div><p class="voyage-planner-disclaimer">Waiting for the public Tier A warning dataset. Geometry assessment is unavailable until the dataset loads.</p></section>';
     }
@@ -695,10 +699,7 @@ if (workspace && panel && content && toggleButton) {
       (routes.length > 1 ? '<details class="voyage-route-comparison"><summary>Compare saved routes (' + routes.length + ')</summary><div class="voyage-route-comparison-list">' +
         routes.map((item) => {
           const otherCalculation = calculateRoute(item);
-          const otherAssessment = warningSnapshot?.available ? assessRouteWarnings(item, warningSnapshot.warnings) : null;
-          const warningCount = otherAssessment
-            ? otherAssessment.intersectsCount + ' intersecting · ' + otherAssessment.withinRangeCount + ' nearby · ' + otherAssessment.notAssessedCount + ' unassessed'
-            : 'Not assessed';
+          const warningCount = item.id === route.id ? 'Assessment shown for selected route' : 'Select route to assess';
           return '<button type="button" class="voyage-route-comparison-row' + (item.id === route.id ? ' is-current' : '') + '" data-action="select-comparison-route" data-id="' + escapeHtml(item.id) + '"><strong>' + escapeHtml(item.name) + (item.id === route.id ? ' · Current' : '') + '</strong><span>' + otherCalculation.totalDistanceNm.toFixed(1) + ' NM · ' + item.waypoints.length + ' waypoints</span><span>' + escapeHtml(warningCount) + '</span></button>';
         }).join('') + '</div></details>' : '') +
       '<section class="voyage-planner-section"><div class="voyage-planner-section-title"><strong>Export route</strong><span>Local files only</span></div>' +
