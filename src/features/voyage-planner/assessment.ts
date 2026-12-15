@@ -485,6 +485,34 @@ function notAssessedResult(
   };
 }
 
+/**
+ * Returns the exact <= 0.5 NM rhumb samples used by local assessment in
+ * [longitude, latitude] order for the indexed candidate RPC.
+ * Longitudes are normalized for PostGIS geography while preserving short
+ * antimeridian crossings between adjacent samples.
+ */
+export function buildRouteAssessmentCoordinates(route: VoyageRoute): Array<[number, number]> | null {
+  if (route.waypoints.length < 2) return null;
+  const built = buildLegPaths(route);
+  if (built.reason || built.legs.length !== route.waypoints.length - 1
+    || built.legs.some((leg) => leg.unassessedReason)) return null;
+
+  const coordinates: Array<[number, number]> = [];
+  for (const leg of built.legs) {
+    for (const [longitude, latitude] of leg.samples) {
+      const normalizedLongitude = ((longitude + 180) % 360 + 360) % 360 - 180;
+      const coordinate: [number, number] = [normalizedLongitude, latitude];
+      const previous = coordinates[coordinates.length - 1];
+      if (!previous || previous[0] !== coordinate[0] || previous[1] !== coordinate[1]) {
+        coordinates.push(coordinate);
+      }
+    }
+  }
+
+  if (coordinates.length === 1) coordinates.push([...coordinates[0]]);
+  return coordinates.length >= 2 ? coordinates : null;
+}
+
 export function assessRouteWarnings(
   route: VoyageRoute,
   warnings: WarningAssessmentWarningInput[],
