@@ -1,5 +1,6 @@
 import { assessRouteWarnings } from './assessment';
-import type { VoyageRoute, WarningAssessmentWarningInput } from './assessment';
+import type { WarningAssessmentWarningInput } from './assessment';
+import type { VoyageRoute } from './types';
 
 interface AssessmentRequest {
   requestId: number;
