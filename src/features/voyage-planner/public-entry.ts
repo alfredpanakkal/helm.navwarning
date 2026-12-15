@@ -20,6 +20,7 @@ import {
   voyageRouteSchema,
   wrapLongitudeForChart,
   DEFAULT_WARNING_RANGE_NM,
+  buildRouteCorridor,
   type StorageLike,
   type VoyageRoute,
   type RouteWarningAssessment,
@@ -649,7 +650,7 @@ if (workspace && panel && content && toggleButton) {
       (draftRoute ? '' : '<div class="voyage-planner-actions"><button class="voyage-planner-btn is-primary" type="button" data-action="edit-route"' + (storageBlocked ? ' disabled' : '') + '>Edit saved route</button></div>') +
       '<form data-form="route-settings"><div class="voyage-planner-fields">' + (draftRoute ? '' : selector) +
       '<div class="voyage-planner-field is-wide"><label for="voyageRouteName">Route name</label><input id="voyageRouteName" name="name" maxlength="80" required value="' + escapeHtml(route.name) + '"' + (storageBlocked || !draftRoute ? ' disabled' : '') + '></div>' +
-      '<div class="voyage-planner-field"><label for="voyageWarningRange">Warning search distance (NM)</label><input id="voyageWarningRange" name="warningRangeNm" type="number" min="1" max="100" step="1" required value="' + route.warningRangeNm + '"' + (storageBlocked || !draftRoute ? ' disabled' : '') + '></div>' +
+      '<div class="voyage-planner-field"><label for="voyageWarningRange">Search distance (NM each side)</label><input id="voyageWarningRange" name="warningRangeNm" type="number" min="1" max="100" step="1" required value="' + route.warningRangeNm + '"' + (storageBlocked || !draftRoute ? ' disabled' : '') + '></div>' +
       '</div><div class="voyage-planner-actions"><button class="voyage-planner-btn" type="submit"' + (storageBlocked || !draftRoute ? ' disabled' : '') + '>Update draft settings</button></div></form>' +
       (draftRoute ? '<div class="voyage-planner-actions"><button class="voyage-planner-btn is-primary" type="button" data-action="save-route"' + (storageBlocked || addMode ? ' disabled' : '') + '>Save completed route</button></div>' : '') +
       '<div class="voyage-planner-actions voyage-route-management">' +
@@ -738,6 +739,31 @@ if (workspace && panel && content && toggleButton) {
       const longitude = wrapLongitudeForChart(waypoint.position.lon);
       chartLongitudes[index] = index === 0 ? longitude : nearestLongitude(longitude, chartLongitudes[index - 1]);
     });
+
+    const corridorSamples: { lat: number; lon: number }[] = [];
+    route.waypoints.forEach((waypoint, index) => {
+      if (index === 0) {
+        corridorSamples.push({ lat: waypoint.position.lat, lon: chartLongitudes[index] });
+        return;
+      }
+      const leg = calculation.legs[index - 1];
+      if (leg?.status !== 'ok') return;
+      const previous = route.waypoints[index - 1];
+      const samples = buildRhumbPath(previous.position, waypoint.position, chartLongitudes[index - 1], chartLongitudes[index], leg.distanceNm ?? 0);
+      corridorSamples.push(...samples.map(([lat, lon]) => ({ lat, lon })).slice(corridorSamples.length ? 1 : 0));
+    });
+    const corridor = buildRouteCorridor(corridorSamples, route.warningRangeNm);
+    if (corridor.polygon.length) {
+      L.polygon(corridor.polygon.map((point) => [point.lat, point.lon] as [number, number]), {
+        color: '#0E7490', weight: 1.5, opacity: 0.9, fillColor: '#06B6D4', fillOpacity: 0.09, interactive: false,
+      }).addTo(routeLayer);
+      L.polyline(corridor.port.map((point) => [point.lat, point.lon] as [number, number]), {
+        color: '#06B6D4', weight: 2, opacity: 0.95, interactive: false,
+      }).addTo(routeLayer);
+      L.polyline(corridor.starboard.map((point) => [point.lat, point.lon] as [number, number]), {
+        color: '#06B6D4', weight: 2, opacity: 0.95, interactive: false,
+      }).addTo(routeLayer);
+    }
 
     route.waypoints.forEach((waypoint, index) => {
       if (index > 0 && calculation.legs[index - 1]?.status === 'ok') {
