@@ -204,7 +204,7 @@ describe('Voyage Planner warning geometry assessment', () => {
       position: { lat: 5, lon: 0 },
     });
     const result = assessRouteWarnings(value, [
-      warning({ feature_type: 'POINT', geojson_blob: { type: 'Point', coordinates: [0, 2.5] } }),
+      warning({ feature_type: 'POINT', geojson_blob: { type: 'Point', coordinates: [2.5, 2.5] } }),
     ]);
     expect(result.intersectsCount).toBe(1);
     expect(result.results[0].nearestLegIndex).toBe(2);

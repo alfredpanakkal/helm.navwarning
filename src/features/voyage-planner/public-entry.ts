@@ -211,7 +211,7 @@ if (workspace && panel && content && toggleButton) {
 
   function printRouteReport(route: VoyageRoute): void {
     const calculation = calculateRoute(route);
-    const assessment = warningAssessmentCache?.route === route ? warningAssessmentCache.result : null;
+    const assessment = warningAssessmentCache?.route === route && warningAssessmentCache.warnings === warningSnapshot?.warnings ? warningAssessmentCache.result : null;
     if (route.waypoints.length >= 2 && !assessment) {
       notice = assessmentError
         ? 'The warning assessment failed. Retry it before generating the route report.'
