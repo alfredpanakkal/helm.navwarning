@@ -354,14 +354,14 @@ if (workspace && panel && content && toggleButton) {
     const empty = assessment.examinedWarnings === 0
       ? '<p class="voyage-planner-disclaimer">No warning records were loaded. A route assessment cannot be made.</p>'
       : assessment.results.length === 0
-        ? '<p class="voyage-planner-disclaimer">No assessed warning geometry intersects the route or falls within ' + assessment.rangeNm + ' NM. This is not a safety clearance.</p>'
+        ? '<p class="voyage-planner-disclaimer">No assessed warning geometry intersects the route or falls within ±' + assessment.rangeNm + ' NM each side (' + (assessment.rangeNm * 2) + ' NM total corridor width). This is not a safety clearance.</p>'
         : '';
     const summary = '<div class="voyage-assessment-counts"><span>Intersects <strong>' + assessment.intersectsCount + '</strong></span><span>Within range <strong>' + assessment.withinRangeCount + '</strong></span><span>Not assessed <strong>' + assessment.notAssessedCount + '</strong></span></div>';
     const routeNotice = assessment.reason
       ? '<p class="voyage-assessment-notice is-warning">' + escapeHtml(assessment.reason) + '</p>'
       : '';
 
-    return '<section class="voyage-planner-section voyage-assessment"><div class="voyage-planner-section-title"><strong>NAVAREA warning assessment</strong><span>' + assessment.rangeNm + ' NM · ' + assessment.assessedWarnings + '/' + assessment.examinedWarnings + ' assessed</span></div>' +
+    return '<section class="voyage-planner-section voyage-assessment"><div class="voyage-planner-section-title"><strong>NAVAREA warning assessment</strong><span>' + '±' + assessment.rangeNm + ' NM each side (' + (assessment.rangeNm * 2) + ' NM total) · ' + assessment.assessedWarnings + '/' + assessment.examinedWarnings + ' assessed</span></div>' +
       freshness + textNotice + routeNotice + summary + empty + '<div class="voyage-assessment-list">' + rows + '</div>' +
       '<p class="voyage-planner-disclaimer">Rhumb-line route approximation; proximity sampled at 0.5 NM intervals. Only supported geometry that passes the public Tier A quality gate is assessed. Not a certified ECDIS.</p>' +
       validityNotice + '</section>';
