@@ -19,6 +19,7 @@
       "/console/"
     ]
   },
+  "previews": {},
   "observability": {
     "enabled": true,
     "traces": {
