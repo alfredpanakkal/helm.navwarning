@@ -41,7 +41,7 @@ function getMetaContent(html, name) {
   return { value: content ? content[1] : '', count: matches.length };
 }
 
-export function validateIndexablePage({ url, fetchUrl, status, responseUrl, headers, html }) {
+export function validateIndexablePage({ url, fetchUrl = url, status, responseUrl, headers, html }) {
   const issues = [];
   const expectedResponseUrl = fetchUrl || url;
   if (status !== 200) issues.push('HTTP status must be 200; received ' + status);
