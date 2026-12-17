@@ -60,3 +60,63 @@ Workflow: GitHub Actions run `50120127150` (PR #253 head `5a237395b303d75be9278e
 - Created `build/integration` from current `main`.
 - Captured baseline and phase status above.
 - First incomplete phase: Phase 1.
+
+
+## Phase execution updates — 2026-12-18
+
+### Phase 1 — Cloudflare warning-page routing: Partial
+- PR: https://github.com/alfredpanakkal/helm.navwarning/pull/253
+- Branch: `fix/warning-detail-static-routing`
+- Changed: `worker/index.ts`, `worker/index.test.ts`, `.github/workflows/ci.yml`, `scripts/navarea-pages/worker-preview-smoke.mjs`.
+- CI run #1131: dependency installs, TypeScript, Vitest, production build, Wrangler dry-run, sitemap validator and local Cloudflare Worker runtime smoke all passed; public Playwright group passed; authenticated console browser group was still running at last check.
+- Local Worker smoke verifies a real prerendered warning route returns HTTP 200, self-canonical and `index, follow`; a missing warning route returns the intentional noindex shell.
+- **Remote preview blocker:** Cloudflare Workers Builds is connected to this repository, but its current trigger `branch_includes` contains only `main`. There is no hosted PR preview for `build/integration`. Enabling or changing Cloudflare build trigger/Preview configuration is an environment-setting change and is not authorised by the stop rules. No Cloudflare settings were changed.
+- Status remains Partial until all CI jobs finish and the required hosted preview gate is resolved.
+
+### Phase 2 — SEO directives and URL policy: Partial
+- PR: https://github.com/alfredpanakkal/helm.navwarning/pull/254
+- Branch: `seo/phase2-indexing-policy`
+- Added `seoPolicy.mjs`, tests and CI validation for sitemap declaration, public crawlability and X-Robots-Tag boundaries.
+- Run #1113 passed the complete original workflow including SEO-policy validation and Playwright groups.
+- Latest run #1138 includes the local Worker smoke; typecheck, tests, build, Wrangler, sitemap, local Worker smoke and SEO-policy validation passed. Playwright was still running at last check.
+- Branch temporarily carries the identical Phase 1 Worker fix until PR #253 is merged, so the smoke test exercises the intended behaviour.
+
+### Phase 3 — Sitemap and warning discovery: Partial
+- PR: https://github.com/alfredpanakkal/helm.navwarning/pull/255
+- Branch: `seo/phase3-sitemap-inventory`
+- Added reverse inventory checks: all 21 regions, all public manual/guide paths and all generated warning detail pages must be represented in the sitemap; each warning detail must have HTML, a heading, bulletin section and record details.
+- Run #1116 passed dependency installs, TypeScript, Vitest, production build, Wrangler, sitemap validator and both Playwright groups.
+- No production data or sitemap eligibility rules changed.
+
+### Phase 4 — Warning detail content safety: Partial
+- PR: https://github.com/alfredpanakkal/helm.navwarning/pull/256
+- Branch: `fix/phase4-warning-page-escaping`
+- Fixed unsafe interpolation of warning identifiers into HTML title/social metadata and breadcrumb JSON-LD. JSON-LD is now serialized from an object and escapes script-sensitive characters.
+- Added hostile-identifier regression test.
+- Run #1121 passed dependency installs, TypeScript, Vitest, production build, Wrangler, sitemap validation and both Playwright groups.
+- No warning records or parser behaviour changed.
+
+### Phase 5 — Structured data and Dataset rights: Partial
+- PR: https://github.com/alfredpanakkal/helm.navwarning/pull/257
+- Branch: `seo/phase5-structured-data`
+- Added strict JSON-LD parsing and a build-time validator for all sitemap pages.
+- Added Dataset `conditionsOfAccess` and `usageInfo`, plus a source-rights explanation on About.
+- Dataset `license` remains intentionally omitted: the software license does not cover third-party bulletin text and source-specific reuse terms have not been established.
+- Run #1130 passed typecheck, Vitest, production build (including structured-data validation), Wrangler and sitemap validation; authenticated browser group was still running at last check.
+- First run #1128 found two test-fixture mismatches; both were corrected and re-run in #1130.
+
+### Phase 6 — Production verification and Google recovery: Partial
+- PR: https://github.com/alfredpanakkal/helm.navwarning/pull/258
+- Branch: `seo/phase6-production-recovery`
+- Added read-only `npm run seo:production-audit` and `docs/SEO_RECOVERY_RUNBOOK.md`.
+- Audit checks robots/sitemap, all sitemap URL responses, canonical and robots metadata, X-Robots-Tag headers, warning content and dynamic fallback.
+- First run #1137 found TypeScript inference required `fetchUrl`; helper now defaults it to canonical URL. Corrected run #1139 is in progress.
+- Search Console's private affected URL samples are not accessible through this repository integration; the runbook records the remaining URL Inspection and Validate Fix steps.
+
+## Merge and release gate
+- All phase PRs target `build/integration`; none have been merged yet.
+- The user's release instructions require a hosted preview deployment before phase PR merge.
+- Cloudflare Workers Builds currently triggers only for `main`; a remote PR preview is not available.
+- A local Wrangler Worker preview smoke is now part of CI and has passed for Phase 1 and Phase 2, but it is not a hosted Cloudflare Preview deployment.
+- Enabling a hosted preview requires changing Cloudflare build trigger or Preview environment configuration. This is blocked pending explicit approval because the user stop list forbids unapproved environment-setting changes.
+- No production deployment, database migration, security rule change, DNS/domain change or Cloudflare environment mutation has been performed.
