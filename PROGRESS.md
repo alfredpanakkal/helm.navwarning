@@ -68,17 +68,17 @@ Workflow: GitHub Actions run `50120127150` (PR #253 head `5a237395b303d75be9278e
 - PR: https://github.com/alfredpanakkal/helm.navwarning/pull/253
 - Branch: `fix/warning-detail-static-routing`
 - Changed: `worker/index.ts`, `worker/index.test.ts`, `.github/workflows/ci.yml`, `scripts/navarea-pages/worker-preview-smoke.mjs`.
-- CI run #1131: dependency installs, TypeScript, Vitest, production build, Wrangler dry-run, sitemap validator and local Cloudflare Worker runtime smoke all passed; public Playwright group passed; authenticated console browser group was still running at last check.
+- CI run #1131: dependency installs, TypeScript, Vitest, production build, Wrangler dry-run, sitemap validator and local Cloudflare Worker runtime smoke all passed; public Playwright group passed; both public and authenticated console browser suites passed.
 - Local Worker smoke verifies a real prerendered warning route returns HTTP 200, self-canonical and `index, follow`; a missing warning route returns the intentional noindex shell.
 - **Remote preview blocker:** Cloudflare Workers Builds is connected to this repository, but its current trigger `branch_includes` contains only `main`. There is no hosted PR preview for `build/integration`. Enabling or changing Cloudflare build trigger/Preview configuration is an environment-setting change and is not authorised by the stop rules. No Cloudflare settings were changed.
-- Status remains Partial until all CI jobs finish and the required hosted preview gate is resolved.
+- Implementation and CI are complete; phase remains Partial pending the hosted preview and merge gate.
 
 ### Phase 2 — SEO directives and URL policy: Partial
 - PR: https://github.com/alfredpanakkal/helm.navwarning/pull/254
 - Branch: `seo/phase2-indexing-policy`
 - Added `seoPolicy.mjs`, tests and CI validation for sitemap declaration, public crawlability and X-Robots-Tag boundaries.
 - Run #1113 passed the complete original workflow including SEO-policy validation and Playwright groups.
-- Latest run #1138 includes the local Worker smoke; typecheck, tests, build, Wrangler, sitemap, local Worker smoke and SEO-policy validation passed. Playwright was still running at last check.
+- Run #1138 passed typecheck, tests, build, Wrangler, sitemap, local Worker smoke and SEO-policy validation. Playwright Chromium installation remained pending at last check; earlier full run #1113 passed both browser groups.
 - Branch temporarily carries the identical Phase 1 Worker fix until PR #253 is merged, so the smoke test exercises the intended behaviour.
 
 ### Phase 3 — Sitemap and warning discovery: Partial
@@ -102,7 +102,7 @@ Workflow: GitHub Actions run `50120127150` (PR #253 head `5a237395b303d75be9278e
 - Added strict JSON-LD parsing and a build-time validator for all sitemap pages.
 - Added Dataset `conditionsOfAccess` and `usageInfo`, plus a source-rights explanation on About.
 - Dataset `license` remains intentionally omitted: the software license does not cover third-party bulletin text and source-specific reuse terms have not been established.
-- Run #1130 passed typecheck, Vitest, production build (including structured-data validation), Wrangler and sitemap validation; authenticated browser group was still running at last check.
+- Run #1130 passed typecheck, Vitest, production build (including structured-data validation), Wrangler, sitemap validation and both browser groups.
 - First run #1128 found two test-fixture mismatches; both were corrected and re-run in #1130.
 
 ### Phase 6 — Production verification and Google recovery: Partial
@@ -110,7 +110,7 @@ Workflow: GitHub Actions run `50120127150` (PR #253 head `5a237395b303d75be9278e
 - Branch: `seo/phase6-production-recovery`
 - Added read-only `npm run seo:production-audit` and `docs/SEO_RECOVERY_RUNBOOK.md`.
 - Audit checks robots/sitemap, all sitemap URL responses, canonical and robots metadata, X-Robots-Tag headers, warning content and dynamic fallback.
-- First run #1137 found TypeScript inference required `fetchUrl`; helper now defaults it to canonical URL. Corrected run #1139 is in progress.
+- Run #1141 passed all checks including both browser groups. Run #1137 exposed a TypeScript inference issue that was corrected; a separate existing snapshot-cache browser test timed out in that run.
 - Search Console's private affected URL samples are not accessible through this repository integration; the runbook records the remaining URL Inspection and Validate Fix steps.
 
 ## Merge and release gate
@@ -126,11 +126,11 @@ Workflow: GitHub Actions run `50120127150` (PR #253 head `5a237395b303d75be9278e
 
 ### CI evidence
 - Phase 1 / PR #253 — run #1131: **passed**. Includes local Wrangler Worker runtime smoke, public portal browser tests and authenticated console browser tests.
-- Phase 2 / PR #254 — run #1138: Bun install, Node install, TypeScript, Vitest, production build, Wrangler dry-run, sitemap validation, local Worker preview smoke and SEO-policy validation **passed**; Playwright browser steps were still running at the latest check.
+- Phase 2 / PR #254 — run #1138: Bun install, Node install, TypeScript, Vitest, production build, Wrangler dry-run, sitemap validation, local Worker preview smoke and SEO-policy validation **passed**; Playwright Chromium installation remained pending at the latest check. Earlier full run #1113 passed both browser groups.
 - Phase 3 / PR #255 — run #1116: **passed**, including both Playwright groups.
 - Phase 4 / PR #256 — run #1121: **passed**, including both Playwright groups.
 - Phase 5 / PR #257 — run #1130: **passed**, including structured-data build validation and both Playwright groups.
-- Phase 6 / PR #258 — run #1141: Bun install, TypeScript, Vitest, production build, Wrangler dry-run, sitemap validation and public portal Playwright **passed**; authenticated console Playwright was still running at the latest check.
+- Phase 6 / PR #258 — run #1141: Bun install, TypeScript, Vitest, production build, Wrangler dry-run, sitemap validation, public portal Playwright and authenticated console Playwright **all passed**.
 - Phase 6 earlier run #1137 had one existing Playwright snapshot-cache test timeout (47 passed, 1 failed). The failing test was not changed; the fresh run #1141 passed the public browser group.
 - The first Phase 5 CI attempt #1128 exposed test-fixture mismatches; fixed and verified in #1130.
 - The first Phase 6 CI attempt exposed a TypeScript inference issue; fixed before #1141.
