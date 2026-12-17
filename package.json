@@ -17,7 +17,8 @@
     "ux:capture": "tsx scripts/ux-audit/capture.ts",
     "ux:capture:live": "tsx scripts/ux-audit/capture.ts --live",
     "ux:smoke": "playwright test",
-    "generate:navarea": "node scripts/navarea-pages/generate-navarea-pages.mjs"
+    "generate:navarea": "node scripts/navarea-pages/generate-navarea-pages.mjs",
+    "seo:production-audit": "node scripts/navarea-pages/production-seo-audit.mjs"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
