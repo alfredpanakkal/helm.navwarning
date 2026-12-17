@@ -21,7 +21,7 @@ describe('public structured data', () => {
 
     expect(about).toContain('id="data-licensing"');
     expect(about).toContain('does not grant a blanket license');
-    expect(about).toContain('original issuing authorities');
+    expect(about).toContain('issuing authority or source');
   });
 
   it('rejects malformed JSON-LD rather than silently ignoring it', () => {
