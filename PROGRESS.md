@@ -120,3 +120,34 @@ Workflow: GitHub Actions run `50120127150` (PR #253 head `5a237395b303d75be9278e
 - A local Wrangler Worker preview smoke is now part of CI and has passed for Phase 1 and Phase 2, but it is not a hosted Cloudflare Preview deployment.
 - Enabling a hosted preview requires changing Cloudflare build trigger or Preview environment configuration. This is blocked pending explicit approval because the user stop list forbids unapproved environment-setting changes.
 - No production deployment, database migration, security rule change, DNS/domain change or Cloudflare environment mutation has been performed.
+
+
+## Final verification snapshot — 2026-12-18
+
+### CI evidence
+- Phase 1 / PR #253 — run #1131: **passed**. Includes local Wrangler Worker runtime smoke, public portal browser tests and authenticated console browser tests.
+- Phase 2 / PR #254 — run #1138: Bun install, Node install, TypeScript, Vitest, production build, Wrangler dry-run, sitemap validation, local Worker preview smoke and SEO-policy validation **passed**; Playwright browser steps were still running at the latest check.
+- Phase 3 / PR #255 — run #1116: **passed**, including both Playwright groups.
+- Phase 4 / PR #256 — run #1121: **passed**, including both Playwright groups.
+- Phase 5 / PR #257 — run #1130: **passed**, including structured-data build validation and both Playwright groups.
+- Phase 6 / PR #258 — run #1141: Bun install, TypeScript, Vitest, production build, Wrangler dry-run, sitemap validation and public portal Playwright **passed**; authenticated console Playwright was still running at the latest check.
+- Phase 6 earlier run #1137 had one existing Playwright snapshot-cache test timeout (47 passed, 1 failed). The failing test was not changed; the fresh run #1141 passed the public browser group.
+- The first Phase 5 CI attempt #1128 exposed test-fixture mismatches; fixed and verified in #1130.
+- The first Phase 6 CI attempt exposed a TypeScript inference issue; fixed before #1141.
+
+### Whole-codebase review
+- Added `REVIEW_FINDINGS.md` to `build/integration`.
+- Fixed findings in PRs #253, #256 and #258 as recorded there.
+- Major F-003 remains open: active admin console AI import functions call Express-only API endpoints not registered in the production Worker. Resolving this requires a separate API migration/auth contract phase and is outside the approved SEO plan.
+- Minor CORS wildcard + credentials configuration remains for a separate compatibility/security review.
+- Dataset `license` remains intentionally omitted pending source-rights evidence.
+- No independent reviewer/subagent, `/code-review`, or `/security-review` tool was available. The repository security-and-hardening skill and a read-only whole-codebase review were used instead.
+- No local shell was available; installs, lint/typecheck, tests, build and Worker preview verification were executed by GitHub Actions. No npm dependency audit was run.
+
+### Release gate
+- All six phase PRs are open and target `build/integration`; none have been merged.
+- PRs have no outstanding GitHub review threads/comments.
+- The local Wrangler preview smoke passed. A hosted Cloudflare Preview is not available because the connected Workers Builds trigger includes only `main`.
+- Enabling a hosted preview for `build/integration` requires a Cloudflare build-trigger/Preview environment change. This is explicitly blocked pending user approval under the stop rules.
+- No final PR from `build/integration` to `main` has been opened because phase PRs cannot be merged under the required hosted-preview gate.
+- No main-branch changes or production deployments were made.
