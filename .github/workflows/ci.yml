@@ -2,9 +2,9 @@ name: CI & Pipeline Verification
 
 on:
   push:
-    branches: [main]
+    branches: [main, build/integration]
   pull_request:
-    branches: [main]
+    branches: [main, build/integration]
 
 jobs:
   verify-bun-lockfile:
