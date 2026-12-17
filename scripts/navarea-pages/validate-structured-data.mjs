@@ -57,7 +57,7 @@ const aboutPath = path.join(root, 'public', 'about.html');
 const aboutHtml = fs.readFileSync(aboutPath, 'utf8');
 assert.match(aboutHtml, /id="data-licensing"/, 'About page must expose the data reuse notice');
 assert.match(aboutHtml, /does not grant a blanket license/i, 'About page must avoid implying a blanket data license');
-assert.match(aboutHtml, /original issuing authority/i, 'About page must attribute third-party source rights');
+assert.match(aboutHtml, /issuing authority or source/i, 'About page must attribute third-party source rights');
 
 console.log('Structured-data validation passed: ' + urls.length +
   ' sitemap pages contain valid schema.org JSON-LD; Dataset rights metadata is source-aware.');
