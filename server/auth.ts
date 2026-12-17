@@ -53,7 +53,7 @@ function extractBearerToken(req: { headers: Record<string, any> }): string | nul
 
 /**
  * Verifies a request against Supabase Auth and checks for unalterable admin privileges.
- * Shared by both Express middleware and Vercel serverless function handlers.
+ * Shared by Express development middleware and Cloudflare Worker API handlers.
  */
 export async function verifyAdminRequest(req: { headers: Record<string, any> }): Promise<AuthVerificationResult> {
   // Step 1: Extract Bearer token from headers
