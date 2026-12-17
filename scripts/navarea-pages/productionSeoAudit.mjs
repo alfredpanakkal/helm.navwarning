@@ -32,7 +32,10 @@ function readHeader(headers, name) {
 
 function getMetaContent(html, name) {
   const matches = Array.from(String(html || '').matchAll(/<meta\b[^>]*>/gi), (match) => match[0])
-    .filter((tag) => new RegExp('\\bname=["\\']' + name + '["\\']', 'i').test(tag));
+    .filter((tag) => {
+      const match = tag.match(/\bname=["']([^"']+)["']/i);
+      return match && match[1].toLowerCase() === name.toLowerCase();
+    });
   if (matches.length !== 1) return { value: '', count: matches.length };
   const content = matches[0].match(/\bcontent=["']([^"']*)["']/i);
   return { value: content ? content[1] : '', count: matches.length };
