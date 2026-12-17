@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "tsx server.ts",
     "build": "npm run build:cloudflare",
-    "build:cloudflare": "npm run generate:navarea && node scripts/build-vite.mjs",
+    "build:cloudflare": "npm run generate:navarea && node scripts/build-vite.mjs && node scripts/navarea-pages/validate-structured-data.mjs",
     "deploy:cloudflare": "npm run build:cloudflare && npx wrangler@4 deploy",
     "start": "npx wrangler@4 dev",
     "clean": "rm -rf dist server.js",
