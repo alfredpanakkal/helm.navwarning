@@ -213,7 +213,7 @@ export function buildPageHtml(r) {
     '<meta charset="UTF-8">',
     '<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">',
     '<meta name="theme-color" content="#FAFAF7">',
-    '<title>' + title + '</title>',
+    '<title>' + escapeHtml(title) + '</title>',
     '<meta name="description" content="' + description + '">',
     '<link rel="canonical" href="' + url + '">',
     '<meta name="robots" content="index, follow">',
@@ -221,12 +221,12 @@ export function buildPageHtml(r) {
     '<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">',
     '<meta property="og:type" content="website">',
     '<meta property="og:site_name" content="Helm.Warning">',
-    '<meta property="og:title" content="' + title + '">',
+    '<meta property="og:title" content="' + escapeHtml(title) + '">',
     '<meta property="og:description" content="' + description + '">',
     '<meta property="og:url" content="' + url + '">',
     '<meta property="og:image" content="' + SITE_URL + '/og-preview.png">',
     '<meta name="twitter:card" content="summary_large_image">',
-    '<meta name="twitter:title" content="' + title + '">',
+    '<meta name="twitter:title" content="' + escapeHtml(title) + '">',
     '<meta name="twitter:description" content="' + description + '">',
     '<script type="application/ld+json">' + jsonLd + '</' + 'script>',
     '<link rel="stylesheet" href="/assets/css/tokens.css">',
@@ -338,6 +338,14 @@ function escapeHtml(v) {
     .split('"').join('&quot;');
 }
 
+
+function safeJsonLd(value) {
+  return JSON.stringify(value)
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/&/g, '\\u0026');
+}
+
 function fmtDate(iso) {
   if (!iso) return null;
   const d = new Date(iso);
@@ -429,10 +437,15 @@ export function buildWarningPageHtml(r, w) {
   const title = idText + ' | HELM.WARNING';
   const descTitle = String(w.title || idText);
   const description = descTitle + ': NAVAREA ' + r.id + ' navigational warning (' + r.shortLabel + '). Original bulletin text when available, status and validity as held by HELM.WARNING.';
-  const jsonLd = '{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[' +
-    '{"@type":"ListItem","position":1,"name":"Home","item":"' + SITE_URL + '/"},' +
-    '{"@type":"ListItem","position":2,"name":"NAVAREA ' + r.id + '","item":"' + SITE_URL + canonicalPath(r.id) + '"},' +
-    '{"@type":"ListItem","position":3,"name":"' + idText + '","item":"' + url + '"}]}';
+  const jsonLd = safeJsonLd({
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL + '/' },
+      { '@type': 'ListItem', position: 2, name: 'NAVAREA ' + r.id, item: SITE_URL + canonicalPath(r.id) },
+      { '@type': 'ListItem', position: 3, name: idText, item: url }
+    ]
+  });
   const issued = fmtDate(w.issued_at);
   const validFrom = fmtDate(w.valid_from);
   const validTo = fmtDate(w.valid_to);
