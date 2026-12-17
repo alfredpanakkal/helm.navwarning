@@ -1,0 +1,63 @@
+import { describe, expect, it } from 'vitest';
+import { parseSitemapUrls, validateIndexablePage } from './productionSeoAudit.mjs';
+
+describe('production SEO audit helpers', () => {
+  it('parses unique canonical URLs from the production sitemap', () => {
+    const xml = [
+      '<urlset>',
+      '<url><loc>https://navarea.helmology.com/</loc></url>',
+      '<url><loc>https://navarea.helmology.com/navarea/IV/warning/1157-21</loc></url>',
+      '</urlset>'
+    ].join('');
+
+    expect(parseSitemapUrls(xml, 'https://navarea.helmology.com')).toEqual([
+      'https://navarea.helmology.com/',
+      'https://navarea.helmology.com/navarea/IV/warning/1157-21'
+    ]);
+  });
+
+  it('rejects duplicate, foreign-origin and query-string sitemap URLs', () => {
+    const xml = [
+      '<url><loc>https://navarea.helmology.com/</loc></url>',
+      '<url><loc>https://navarea.helmology.com/</loc></url>',
+      '<url><loc>https://other.example/page</loc></url>',
+      '<url><loc>https://navarea.helmology.com/navarea/IV?source=test</loc></url>'
+    ].join('');
+
+    expect(() => parseSitemapUrls(xml, 'https://navarea.helmology.com')).toThrow(/duplicate|origin|query/i);
+  });
+
+  it('accepts an indexable warning response with a self-canonical', () => {
+    const url = 'https://navarea.helmology.com/navarea/IV/warning/1157-21';
+    const html = [
+      '<link rel="canonical" href="' + url + '">',
+      '<meta name="robots" content="index, follow">',
+      '<h2>Original bulletin text</h2>',
+      '<h2>Warning record details</h2>'
+    ].join('');
+
+    expect(validateIndexablePage({
+      url,
+      status: 200,
+      responseUrl: url,
+      headers: new Headers({ 'content-type': 'text/html; charset=utf-8' }),
+      html
+    })).toEqual([]);
+  });
+
+  it('detects noindex headers, wrong canonicals and missing warning content', () => {
+    const url = 'https://navarea.helmology.com/navarea/IV/warning/1157-21';
+    const issues = validateIndexablePage({
+      url,
+      status: 200,
+      responseUrl: url,
+      headers: new Headers({
+        'content-type': 'text/html',
+        'x-robots-tag': 'noindex, follow'
+      }),
+      html: '<link rel="canonical" href="https://navarea.helmology.com/navarea/IV">'
+    });
+
+    expect(issues.join(' ')).toMatch(/X-Robots-Tag|canonical|robots|bulletin|record/i);
+  });
+});
