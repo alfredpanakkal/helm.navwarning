@@ -1,0 +1,33 @@
+# Whole-Codebase Review Findings
+
+Review scope: repository architecture, Worker routing, public warning-page rendering, SEO generation, admin API boundaries, client API call sites, security-sensitive utilities, package/runtime configuration and contributor documentation.
+
+Review method: read-only source review and repository-wide code searches, supplemented by GitHub Actions verification. No independent subagent or separate-session reviewer and no `/code-review` or `/security-review` command is available in this environment; this review was performed directly using the repository's `security-and-hardening` guidance.
+
+## Findings
+
+| ID | Severity | File / line | Problem | Fix / decision | Status |
+|---|---|---|---|---|---|
+| F-001 | Critical | `worker/index.ts:179-183` | Every warning-detail URL was rewritten to the intentionally noindex `/warning-shell`, even when prerendered HTML existed. This broke direct warning pages and caused Google to see noindex. | Serve the generated asset first; use the noindex shell only on asset 404. Added Worker regression tests and a local Wrangler runtime smoke test. | Fixed in [PR #253](https://github.com/alfredpanakkal/helm.navwarning/pull/253); awaiting release gate. |
+| F-002 | Major | `scripts/navarea-pages/navareaConfig.mjs:429-456` | Untrusted `canonical_id` text was interpolated into HTML title/social metadata and breadcrumb JSON-LD. A malformed identifier could inject markup or terminate the JSON-LD script element. | Escape title metadata; serialize JSON-LD from an object and escape script-sensitive characters. Added hostile-identifier regression test. | Fixed in [PR #256](https://github.com/alfredpanakkal/helm.navwarning/pull/256); awaiting release gate. |
+| F-003 | Major | `worker/index.ts:33-45,143-146`; `src/services/api.ts:934-1023`; `src/components/CsvUploaderView.tsx:611,747` | The production Worker dispatch table does not include the AI ingestion endpoints called by the admin console, including `/api/pipeline/parse-markdown`, `/api/pipeline/bulk-ingest-ai` and `/api/pipeline/bulk-audit-ai`. Unknown API paths return 404. The legacy implementations are in the Express-only `server.ts`, not Worker API modules. The Markdown AI flow falls back to deterministic parsing; bulk AI ingestion reports an error. | Requires a separate backend-migration phase: port the required handlers to Worker API modules, define the admin authorization/token contract, add rate limiting, register routes and add end-to-end tests. Not changed here because it expands the approved SEO/warning-page plan and changes the production API/auth surface. | Open — scope expansion; schedule as a separate approved phase. |
+| F-004 | Minor | `api/admin/login.ts:13-14` and other `api/*` handlers | Several API handlers set `Access-Control-Allow-Origin: *` together with `Access-Control-Allow-Credentials: true`. Browsers reject this combination for credentialed cross-origin requests; same-origin calls are unaffected. | Do not reflect arbitrary request origins. Review the actual allowed client origins and remove or replace the credentialed wildcard in a dedicated CORS compatibility change. | Open — separate CORS review; no CORS policy changed in this plan. |
+| F-005 | Minor | `index.html:87-94` | Dataset structured data has no `license` property. The dataset aggregates third-party bulletin content with source-specific reuse terms; the repository software license does not license those bulletins. | Add source-aware `conditionsOfAccess` and `usageInfo`, and document source terms on About. Do not invent a blanket license. | Intentionally open until source rights are established; addressed in [PR #257](https://github.com/alfredpanakkal/helm.navwarning/pull/257). |
+| F-006 | Minor | `AGENTS.md`, `README.md`, `DESIGN.md`, `server/auth.ts`, `public/assets/js/navarea-page.js` | Contributor docs and comments still described Vercel as the production host after the migration to Cloudflare Workers. | Update hosting/runtime descriptions to Cloudflare Workers + Static Assets and identify `vercel.json` as legacy metadata. | Fixed in [PR #258](https://github.com/alfredpanakkal/helm.navwarning/pull/258); awaiting release gate. |
+| F-007 | Release blocker | Cloudflare Workers Builds trigger for `helm-navwarning` | The connected Workers Builds trigger currently includes only `main`; no hosted PR Preview deployment is available for `build/integration`. | Local Wrangler Worker preview smoke coverage now runs in CI. Enabling hosted PR previews requires changing Cloudflare build-trigger/Preview configuration. | Blocked pending explicit approval; no Cloudflare environment setting changed. |
+| F-008 | Verification gap | Google Search Console | Private affected-URL samples for the `noindex` and alternate-canonical reports are not available in this repository context. | Use `docs/SEO_RECOVERY_RUNBOOK.md` to inspect the exact affected URLs, validate the live response, compare user/Google canonicals and request validation after deployment. | Open — requires Search Console URL export or connected access. |
+
+## Security review notes
+
+- The warning-detail client hydration code escapes dynamic text before assigning generated markup to `innerHTML`; its region identifier is constrained by a fixed NAVAREA regex.
+- Regional warning rendering escapes warning IDs, titles, bulletin text and metadata; generated detail links require a numeric warning/year suffix.
+- The Leaflet `dangerouslySetInnerHTML` use renders SVG from the fixed `PRIMARY_SYMBOLS` mapping, not user/database content.
+- The public map badge uses a numeric warning count and a fixed freshness label.
+- Worker admin mutations call the shared server-side admin verifier; the Worker API dispatches only registered handlers and returns 404 for unknown routes.
+- `server/ssrfGuard.ts` contains a permissive empty-allowlist branch, but repository-wide call-site search found no caller of `safeFetch` outside that utility. Treat it as dormant code, not an active production SSRF path; review before reusing it.
+- No database schema, RLS, production secrets, CORS settings, rate limits, DNS, or Cloudflare deployment settings were changed.
+- Package-manager security audit was not run in this environment; no claim is made that dependency vulnerabilities were checked.
+
+## Review assessment
+
+No Critical or Major finding within the approved SEO/warning-page implementation remains unfixed in its respective PR. F-003 is a separate Major production API migration gap and remains open because resolving it changes the approved plan's scope and security contract. The hosted Preview gate (F-007) also remains blocked by Cloudflare configuration that cannot be changed without approval.
