@@ -402,3 +402,26 @@ describe('Warning detail pages', () => {
   });
 });
 
+
+
+describe('Warning detail HTML injection safety', () => {
+  it('escapes warning identifiers in document metadata and serializes breadcrumb JSON-LD safely', () => {
+    const hostileId = 'NAVAREA IV <script>alert(1)</script> 1157/21';
+    const html = buildWarningPageHtml(NAVAREA_REGIONS[3], {
+      canonical_id: hostileId,
+      navarea: 'NA IV',
+      status: 'active',
+      title: 'Test warning',
+      raw_text: 'Original bulletin text'
+    });
+
+    expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt; 1157/21 | HELM.WARNING');
+    expect(html).not.toContain('<title>' + hostileId);
+    expect(html).not.toContain('</script><script>alert(1)</script>');
+
+    const jsonLdMatch = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+    expect(jsonLdMatch).not.toBeNull();
+    const jsonLd = JSON.parse(jsonLdMatch[1]);
+    expect(jsonLd.itemListElement[2].name).toBe(hostileId);
+  });
+});
