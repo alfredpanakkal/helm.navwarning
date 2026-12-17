@@ -53,6 +53,9 @@ jobs:
       - name: Validate generated sitemap against prerendered pages
         run: node scripts/navarea-pages/validate-sitemap.mjs
 
+      - name: Smoke-test warning routes in local Cloudflare Worker preview
+        run: node scripts/navarea-pages/worker-preview-smoke.mjs
+
       - name: Validate public SEO indexing policy
         run: node scripts/navarea-pages/validate-seo-policy.mjs
 
