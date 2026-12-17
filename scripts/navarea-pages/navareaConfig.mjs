@@ -749,7 +749,7 @@ export function buildAboutPageHtml() {
     '',
     '  <section id="data-licensing" aria-labelledby="data-licensing-heading">',
     '    <h2 id="data-licensing-heading">Data licensing and reuse</h2>',
-    '    <p>HELM.WARNING is a convenience index and does not grant a blanket license to reproduce or redistribute original bulletin text. Source terms and reuse requirements vary by coordinator. Original bulletin text and source material remain subject to the rights and conditions of the issuing authority or source. Check the linked coordinator source and its terms before reusing or redistributing content. The HELM.WARNING software license does not apply to third-party warning content.</p>',
+    '    <p>HELM.WARNING is a convenience index and does not grant a blanket license to reproduce or redistribute original bulletin text. Source terms and reuse requirements vary by coordinator. Original bulletin text and source material are subject to the rights and reuse terms set by the issuing authority or source. Check the linked coordinator source and its terms before reusing or redistributing content. The HELM.WARNING software license does not apply to third-party warning content.</p>',
     '  </section>',
     '',
     '  <section id="source-registry" aria-labelledby="source-registry-heading">',
