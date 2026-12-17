@@ -151,3 +151,14 @@ Workflow: GitHub Actions run `50120127150` (PR #253 head `5a237395b303d75be9278e
 - Enabling a hosted preview for `build/integration` requires a Cloudflare build-trigger/Preview environment change. This is explicitly blocked pending user approval under the stop rules.
 - No final PR from `build/integration` to `main` has been opened because phase PRs cannot be merged under the required hosted-preview gate.
 - No main-branch changes or production deployments were made.
+
+
+## Final CI correction — 2026-12-18
+
+- Phase 1 / PR #253: run #1131 completed successfully, including local Worker preview smoke and both browser suites.
+- Phase 2 / PR #254: run #1138 passed dependency installation, TypeScript, Vitest, production build, Wrangler validation, sitemap validation, local Worker preview smoke and SEO policy validation. The Playwright Chromium installation step remained in progress at the last check. Earlier full run #1113 passed both browser suites; the newer run adds the Worker preview smoke.
+- Phase 3 / PR #255: run #1116 completed successfully.
+- Phase 4 / PR #256: run #1121 completed successfully.
+- Phase 5 / PR #257: run #1130 completed successfully.
+- Phase 6 / PR #258: run #1141 completed successfully, including both browser suites.
+- All six PRs remain drafts. No PR has been merged because the required hosted Cloudflare Preview for `build/integration` is not configured and changing the Workers Builds trigger is a stop-list environment change.
