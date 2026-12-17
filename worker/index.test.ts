@@ -22,11 +22,23 @@ describe('Cloudflare Worker static routing', () => {
     expect(assetFetch).not.toHaveBeenCalled();
   });
 
-  it('serves warning deep links from the warning shell', async () => {
+  it('serves a prerendered warning detail page before considering the noindex shell', async () => {
     const { env, assetFetch } = createEnv();
-    await handleRequest(new Request('https://navarea.example/navarea/III/warning/abc-123?from=map'), env);
-    expect(new URL(assetFetch.mock.calls[0][0].url).pathname).toBe('/warning-shell');
-    expect(new URL(assetFetch.mock.calls[0][0].url).search).toBe('?from=map');
+    const response = await handleRequest(new Request('https://navarea.example/navarea/III/warning/123-26?from=map'), env);
+    expect(response.status).toBe(200);
+    expect(new URL(assetFetch.mock.calls[0][0].url).pathname).toBe('/navarea/III/warning/123-26');
+    expect(assetFetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('uses the noindex warning shell only when a static warning page is missing', async () => {
+    const { env, assetFetch } = createEnv();
+    assetFetch.mockResolvedValueOnce(new Response('not found', { status: 404 }));
+    const response = await handleRequest(new Request('https://navarea.example/navarea/III/warning/123-26?from=map'), env);
+    expect(response.status).toBe(200);
+    expect(new URL(assetFetch.mock.calls[0][0].url).pathname).toBe('/navarea/III/warning/123-26');
+    expect(new URL(assetFetch.mock.calls[1][0].url).pathname).toBe('/warning-shell');
+    expect(new URL(assetFetch.mock.calls[1][0].url).search).toBe('?from=map');
+    expect(assetFetch).toHaveBeenCalledTimes(2);
   });
 
   it('maps admin and console URLs to their built HTML entry points with noindex headers', async () => {
