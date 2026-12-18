@@ -20,7 +20,7 @@ The first task is an audit and specification exercise. Do not begin by restoring
 
 - Keep the existing automated warning ingestion pipeline.
 - Keep the existing manual warning paste/ingestion workflow.
-- Keep the deterministic parser as the primary parsing mechanism.
+- Keep the existing backend parser precedence and its fail-closed validation unchanged during this phase. The current backend is Gemini-first for configured regions, with the deterministic rule parser as fallback; NAVAREA II is explicitly rule-first. The public map and warning detail views do not invoke AI.
 - Keep existing geometry validation and human-verification controls.
 - Keep the existing parsing-audit workflow, including its `audit_only`, `propose_corrections`, and `apply_approved` modes.
 - Allow Claude and ChatGPT to perform optional batch analysis using their existing Supabase connections and the same version-controlled instructions.
@@ -266,3 +266,6 @@ The formal evidence-backed disposition is in `docs/ai/ROUTE_DECISION_MATRIX.md`.
 - **KEEP:** backend ingestion, manual queue/workflow, deterministic parser, parsing audit and approval/apply pipeline; frontend deterministic Markdown and structured file import; Worker `/api/supabase/sync`; admin Gemini connectivity diagnostic.
 - **P3.7 safeguards:** remove direct browser table-write fallback, make the atomic `upsert_nav_warning` RPC fail closed, remove non-atomic geometry fallback and duplicate import persistence. Add regression tests before implementation.
 - No direct AI production writes, new model API integration, new admin AI UI, migration or production RLS change is authorised by this plan.
+
+
+- Do not remove or replace the backend's existing Gemini ingestion parser/API key in this phase. It runs during ingestion, not when a user views a warning. Replacing ingestion-time Gemini with external Claude/ChatGPT batch processing is a separate decision after the read-only pilot and a safe proposal-write path are established.
