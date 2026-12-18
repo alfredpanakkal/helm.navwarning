@@ -12,7 +12,7 @@ import { getRuntimeEnv } from '../../server/runtimeEnv.js';
 
 export default async function handler(req: ApiRequest, res: ApiResponse) {
   // CORS Headers
-  res.setHeader('Access-Control-Allow-Credentials', 'true');
+  // Bearer-token APIs do not use browser cookies; omit credentialed CORS.
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS,POST');
   res.setHeader(
