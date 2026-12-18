@@ -98,3 +98,6 @@ Every AI report should carry:
 - Outcome and reason for every warning.
 
 If the source hash cannot be computed, mark it unavailable. Never invent a hash. Reprocess only when the source hash or record `updated_at` changes, or when a human explicitly requests a re-review.
+
+
+For batch selection, retry and resume rules, see [SUPABASE_BATCH_OPERATIONS.md](SUPABASE_BATCH_OPERATIONS.md). For the approval-gated least-privilege design, see [WRITE_GATE_DESIGN.md](WRITE_GATE_DESIGN.md).
