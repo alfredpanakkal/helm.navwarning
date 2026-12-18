@@ -1611,6 +1611,7 @@ test.describe('public NAVAREA snapshot cache', () => {
 
     await page.locator('#voyagePlannerContent [data-action="create-route"]').click();
     await page.locator('#voyageRouteName').fill('Indian Ocean passage');
+    await page.locator('#voyageWarningRange').fill('10');
     await page.locator('form[data-form="route-settings"] button[type="submit"]').click();
     await page.evaluate(() => {
       const browser = window as any;
