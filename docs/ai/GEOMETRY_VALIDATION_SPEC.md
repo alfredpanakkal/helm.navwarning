@@ -84,3 +84,6 @@ The AI may return a read-only geometry assessment with:
 - `human_review_required`: boolean.
 
 It must not return a database geometry payload for application. Geometry changes remain outside the current proposal allowlist and must use the existing deterministic/backend and human-verification workflow.
+
+
+The backend's current model adapter maps GeoJSON `Point`/`MultiPoint` to `POINT`; `LineString`/`MultiLineString` to `LINE` unless explicit corridor metadata selects `CORRIDOR`; and `Polygon`/`MultiPolygon` to `POLYGON` unless explicit sweep or bounding-box metadata selects `SWEEP_ARC` or `BOUNDING_BOX`. This mapping is implemented in `shared/models.py` and must not be recreated or overridden by an AI operator.
