@@ -247,4 +247,4 @@ Workflow: GitHub Actions run `50120127150` (PR #253 head `5a237395b303d75be9278e
 - Sitemap validation passed with 727 unique, prerendered, canonical and indexable URLs; all 696 generated warning pages are listed.
 - Hosted Preview build `cd3c7637-0482-49f2-8fc1-b42566cd35d3` succeeded. Preview URL: https://seo-phase3-sitemap-inventory-helm-navwarning.alfredpanakkal.workers.dev
 - Fetched the hosted preview sitemap, a generated warning-detail page and robots.txt; expected content was present.
-- **Phase 4 started:** existing PR #256, branch `fix/warning-detail-static-routing`.
+- **Phase 4 started:** existing PR #256, branch `fix/phase4-warning-page-escaping`. (Corrected the branch label from the prior note.)
