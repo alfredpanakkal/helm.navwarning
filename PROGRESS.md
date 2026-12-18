@@ -310,3 +310,18 @@ The original six-phase SEO plan is implemented, but the whole-codebase review st
 - The existing Express handlers require authenticated admin access, Gemini API calls, request-size limits and AI rate limiting. The current Worker has no configured Cloudflare rate-limiting binding for these endpoints.
 - Ruling: do not expose the AI endpoints without a production-grade rate limiter; an isolate-local in-memory limiter is not reliable across Worker isolates. Provisioning/configuring a Cloudflare rate-limiting binding is an environment/security setting change, which is on the explicit stop list.
 - Code port and route registration are deferred until the required rate-limiting binding can be approved and provisioned. No secret was accessed and no production environment setting was changed.
+
+
+## Final integration review — 2026-12-18
+
+- Final PR: [#262](https://github.com/alfredpanakkal/helm.navwarning/pull/262), `build/integration` → `main`; open and not merged.
+- Integration compare at PR creation: 24 commits ahead, 0 behind; `main` remains untouched.
+- Final PR CI:
+  - PR run #1181 (Actions run `50288507099`): Bun frozen-lockfile and Node verification both passed.
+  - Integration push run #1180 (Actions run `50288434134`): Bun frozen-lockfile and Node verification both passed.
+  - Node verification includes TypeScript, Vitest (49 test files; 493 passed; one expected failure), production build, Cloudflare Worker bundle, sitemap validation, Worker route smoke, SEO policy validation, public portal browser tests and authenticated console reflow/accessibility tests.
+- Final Cloudflare Preview deployed at `https://41e818a3-helm-navwarning.alfredpanakkal.workers.dev`. Fetched and verified robots.txt, sitemap.xml, homepage, generated warning detail `/navarea/II/warning/340-26`, and About page source-rights/safety content.
+- Final diff reviewed against the approved plan and `REVIEW_FINDINGS.md`. No independent reviewer/subagent or `/code-review` / `/security-review` tool was available; author-side review only. No local shell/worktree was available.
+- F-003 remains the only open Major code finding. It requires a production-grade Cloudflare rate-limiting binding before safely exposing the three AI-ingestion Worker routes. Provisioning that binding changes Cloudflare environment/security settings and was not performed under the explicit stop rule.
+- Operational items still pending: run `npm run seo:production-audit` end-to-end against a trusted preview/production origin; perform Search Console URL Inspection and Validate Fix using the private affected-URL samples; verify live production warning data after release.
+- **Release status: Awaiting disposition of F-003 and operational verification.** PR #262 has passing CI and hosted preview evidence but has not been merged to `main`.
