@@ -18,8 +18,8 @@ The production audit is read-only. It checks:
 - `robots.txt` is reachable and declares the canonical sitemap.
 - `sitemap.xml` contains unique URLs on `https://navarea.helmology.com`.
 - Every sitemap URL returns HTTP 200 HTML.
-- Each indexable page has exactly one self-referencing canonical and `index, follow`.
-- No public sitemap page has an `X-Robots-Tag: noindex` header.
+- Each indexable page has exactly one self-referencing canonical and robots metadata that explicitly permits `index` and `follow`, without `noindex` or `nofollow`. Other valid directives (for example, `max-image-preview:large`) are allowed.
+- On production, no public sitemap page has an `X-Robots-Tag: noindex` or `nofollow` header.
 - Warning detail pages contain their bulletin and record-details sections.
 - A non-prerendered warning URL still uses the intentional noindex shell.
 
@@ -29,6 +29,8 @@ For a Cloudflare Preview URL, run the same audit against that host while retaini
 SEO_AUDIT_FETCH_ORIGIN=https://<preview-host> npm run seo:production-audit
 ```
 
+Cloudflare Workers Preview responses intentionally include an `X-Robots-Tag: noindex` response header to prevent preview URLs from being indexed. In preview mode, the audit requires that header to remain present, while still requiring the HTML robots meta to permit indexing/following and every canonical to point to the production URL. In production mode, the same response header is rejected. Do not remove preview noindex protection to make the audit pass.
+
 Do not run the audit against a production deployment until the approved release is live.
 
 ## 2. Release verification
@@ -37,7 +39,7 @@ After the approved integration is merged and the normal Cloudflare deployment co
 
 1. Open the production homepage and confirm the live map loads.
 2. Open at least one generated warning-detail URL from the sitemap.
-3. Confirm the original bulletin, metadata, canonical and `index, follow` directive are present.
+3. Confirm the original bulletin, metadata, canonical and indexable robots directives are present.
 4. Open a deliberately unknown warning URL and confirm the dynamic shell appears with `noindex, follow`.
 5. Open all 21 regional pages and check that warning links resolve.
 6. Run `npm run seo:production-audit` from a trusted checkout.
@@ -56,8 +58,8 @@ For each affected URL:
 1. Open URL Inspection.
 2. Test the live URL.
 3. Confirm Google receives HTTP 200.
-4. Confirm the rendered/source HTML contains `index, follow`.
-5. Confirm no HTTP `X-Robots-Tag: noindex` header is present.
+4. Confirm the rendered/source HTML contains indexable robots directives (`index` and `follow`).
+5. Confirm no HTTP `X-Robots-Tag: noindex` or `nofollow` header is present.
 6. Confirm the canonical is the exact warning URL.
 7. After representative URLs pass, select **Validate fix** in the Page indexing report.
 
