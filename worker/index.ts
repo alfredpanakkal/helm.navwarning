@@ -177,9 +177,16 @@ export async function handleRequest(request: Request, env: WorkerEnv): Promise<R
     return addHeaders(Response.redirect(new URL('/?tab=sources', url), 301), SECURITY_HEADERS);
   }
   if (/^\/navarea\/[^/]+\/warning\/[^/]+\/?$/.test(pathname)) {
-    const assetUrl = new URL('/warning-shell', url);
-    assetUrl.search = url.search;
-    return addHeaders(await env.ASSETS.fetch(new Request(assetUrl, request)), SECURITY_HEADERS);
+    // Prefer the prerendered warning page. Only use the noindex shell when
+    // the requested warning was added after the last deployment (or is absent).
+    const staticResponse = await env.ASSETS.fetch(request);
+    if (staticResponse.status !== 404) {
+      return addHeaders(staticResponse, SECURITY_HEADERS);
+    }
+
+    const shellUrl = new URL('/warning-shell', url);
+    shellUrl.search = url.search;
+    return addHeaders(await env.ASSETS.fetch(new Request(shellUrl, request)), SECURITY_HEADERS);
   }
 
   const isAdminShell = pathname === '/admin' || pathname === '/admin/';

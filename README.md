@@ -9,7 +9,7 @@
 
 **Global NAVAREA maritime safety information, chart visualisation and voyage route planning.**
 
-[![Live App](https://img.shields.io/badge/Live-navarea.helmology.com-00C7B7?style=for-the-badge&logo=vercel&logoColor=white)](https://navarea.helmology.com)
+[![Live App](https://img.shields.io/badge/Live-navarea.helmology.com-00C7B7?style=for-the-badge&logo=cloudflare&logoColor=white)](https://navarea.helmology.com)
 [![CI](https://github.com/alfredpanakkal/helm.navwarning/actions/workflows/ci.yml/badge.svg)](https://github.com/alfredpanakkal/helm.navwarning/actions/workflows/ci.yml)
 [![Last Commit](https://img.shields.io/github/last-commit/alfredpanakkal/helm.navwarning)](https://github.com/alfredpanakkal/helm.navwarning/commits)
 [![License: PolyForm Noncommercial](https://img.shields.io/badge/License-PolyForm%20Noncommercial-blue.svg?style=flat-square)](LICENSE)
@@ -75,6 +75,7 @@ flowchart TD
 | Styling | Tailwind CSS |
 | Interactive charts | Leaflet |
 | Warning data | Supabase / PostgreSQL with spatial data support |
+| Hosting | Cloudflare Workers + Static Assets |
 | Coordinate and geometry utilities | Turf.js |
 | Testing | Vitest, Playwright |
 

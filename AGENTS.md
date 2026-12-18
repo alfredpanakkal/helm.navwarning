@@ -20,14 +20,16 @@
   {admin, superadmin} or `is_admin`. Server boundary:
   `server/auth.ts` `verifyAdminRequest` (fail-closed, Bearer JWT).
   All `api/admin/*` functions use it.
-- **Vercel runtime:** only `api/*.ts` become serverless functions. The
-  `server.ts` Express routes exist only in the self-hosted/dev runtime and
-  404 in production. The frontend reads Supabase directly via PostgREST.
-- `vercel.json`: cleanUrls, `/about` + `/sources` 301 → `/?tab=info`,
-  tile rewrites (carto/osm/openseamap through the single `/api/tiles`
-  function), noindex on `/admin` + `/console`. Ingestion is
-  backend-driven (Helm.Warning.Backend); the legacy frontend scraper and
-  its daily cron were removed (PR #82).
+- **Cloudflare production runtime:** `worker/index.ts` dispatches the
+  production API modules in `api/*.ts`; they are not separate Vercel
+  functions. Public HTML and generated pages are served through Cloudflare
+  Workers Static Assets. `server.ts` Express routes are for local development
+  only. The public frontend reads permitted warning data from Supabase via
+  PostgREST.
+- `wrangler.jsonc` is the production deployment configuration. `vercel.json`
+  is legacy compatibility metadata and is not the production hosting path.
+  Ingestion is backend-driven (Helm.Warning.Backend); the legacy frontend
+  scraper and its daily cron were removed (PR #82).
 
 ## 2. Data lifecycle invariants (never break these)
 

@@ -1,6 +1,6 @@
 // public/assets/js/navarea-page.js
 // Snapshot-first hydration for the 21 prerendered NAVAREA regional pages.
-// Static JSON is served from Vercel's CDN; Supabase remains authoritative.
+// Static JSON is served through Cloudflare Workers Static Assets; Supabase remains authoritative.
 (function () {
   var cfgEl = document.getElementById('navareaPageConfig');
   if (!cfgEl) return;
