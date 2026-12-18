@@ -239,3 +239,15 @@ Priority 3 is complete when:
 Start with P3.1 through P3.3 as read-only audit and documentation work. Do not start P3.7 implementation until the route decisions, actual database schema, write permissions and pilot safety design have been reviewed.
 
 The first milestone is the NAVAREA AI Processing Kit and the route/UI decision matrix—not a new AI backend or admin frontend.
+
+
+## P3.1 audit amendments — 2026-12-19
+
+The read-only audit in `docs/ai/ARCHITECTURE_AUDIT.md` refines the remaining phases:
+
+- P3.2 must include the adjacent manual parser endpoints (`/api/pipeline/parse-manual`, `/api/ai/parse-jhod`, `/api/pipeline/parse-jhod-batch`) and the legacy `/api/supabase/save-warnings` path, not just the three F-003 AI bulk routes.
+- P3.3's shared Claude/ChatGPT kit is read-only by default and emits structured, source-grounded proposal JSON. It must not tell an AI operator to mutate production tables.
+- P3.4 direct AI database writes are blocked: the connected SQL tool is `postgres`, and the audit/proposal tables have RLS enabled with no anon/authenticated access. A restricted insert-only role or narrowly scoped RPC would require explicit approval for a production security change.
+- P3.5 must follow the backend proposal allowlist (`categories`, `triage_tier`, `data_quality`, `unplotted_reason`). AI proposals must not alter geometry, canonical identity, raw text, source identity or lifecycle dates.
+- P3.6 is a read-only historical pilot until a restricted proposal-write path is approved. Existing pending proposals must not be altered.
+- P3.7 implementation candidates include removing redundant AI/manual parser UI and Express-only routes, keeping deterministic/file import utilities, moving retained import writes to the existing admin-authenticated `/api/supabase/sync` route, and making the atomic upsert RPC fail closed. No production migration or RLS change is included.
