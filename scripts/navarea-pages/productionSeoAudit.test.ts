@@ -84,6 +84,26 @@ describe('production SEO audit helpers', () => {
     expect(validateIndexablePage(previewInput)).toEqual([]);
   });
 
+  it('rejects X-Robots-Tag nofollow on production pages', () => {
+    const url = 'https://navarea.helmology.com/';
+    const html = [
+      '<link rel="canonical" href="' + url + '">',
+      '<meta name="robots" content="index, follow">'
+    ].join('');
+    const issues = validateIndexablePage({
+      url,
+      status: 200,
+      responseUrl: url,
+      headers: new Headers({
+        'content-type': 'text/html',
+        'x-robots-tag': 'nofollow'
+      }),
+      html
+    });
+
+    expect(issues).toContain('X-Robots-Tag header contains nofollow');
+  });
+
   it('detects noindex headers, wrong canonicals and missing warning content', () => {
     const url = 'https://navarea.helmology.com/navarea/IV/warning/1157-21';
     const issues = validateIndexablePage({
