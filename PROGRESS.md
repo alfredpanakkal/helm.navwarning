@@ -434,16 +434,16 @@ The original six-phase SEO plan is implemented, but the whole-codebase review st
 
 | Phase | Status | Evidence / remaining work |
 |---|---|---|
-| P3.1 — Baseline and repository audit | Partial | Exact-head CI, branch/PR state, backend workflows and live schema inspected; audit report committed on the P3.1 branch, awaiting PR/CI/merge. |
-| P3.2 — Legacy route and console decision matrix | Partial | All three F-003 routes and adjacent manual-parser/save routes inspected; formal KEEP/REPLACE/REMOVE/DEFER matrix and PR remain. |
-| P3.3 — Shared NAVAREA AI Processing Kit | Not started | Create model-neutral, read-only instructions and proposal output schema. |
+| P3.1 — Baseline and repository audit | Done | Merged PR #266; exact-head CI #1223 and Cloudflare preview deployment passed. |
+| P3.2 — Legacy route and console decision matrix | Done | Merged PR #267; exact-head CI #1227 and Cloudflare preview deployment passed. |
+| P3.3 — Shared NAVAREA AI Processing Kit | Partial | Seven model-neutral read-only documents authored on the P3.3 branch; PR/CI/preview remain. |
 | P3.4 — Safe Supabase batch operations | Partial | Existing audit/proposal schema and RLS inspected; define read-only batch contract. Direct AI writes remain blocked until restricted access is approved. |
 | P3.5 — Validation and human approval | Partial | Existing allowlist, source-grounding checks and atomic apply workflow inspected; write the model-neutral validation checklist. |
 | P3.6 — Historical-warning pilot | Partial | Existing 1,445-warning audit-only report reviewed; controlled Claude/ChatGPT read-only sample pilot and report remain. |
 | P3.7 — Approved architecture implementation | Not started | Remove redundant AI/manual console paths and unsafe persistence fallbacks; preserve deterministic/file imports; add regression tests. |
 | P3.8 — Regression verification and final review | Not started | Full CI, preview, independent review, whole-codebase findings and final integration PR remain. |
 
-**Current resume point:** P3.1. No production data, database schema/RLS, Cloudflare setting, secret, DNS or backend repository was changed.
+**Current resume point:** P3.3. No production data, database schema/RLS, Cloudflare setting, secret, DNS or backend repository was changed.
 
 
 ## Priority 3 phase update — P3.1 complete, P3.2 in review
