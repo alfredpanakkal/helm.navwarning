@@ -61,6 +61,28 @@ describe('production SEO audit helpers', () => {
     })).toEqual([]);
   });
 
+  it('allows the explicit Cloudflare preview noindex header without changing canonical or robots metadata checks', () => {
+    const url = 'https://navarea.helmology.com/';
+    const previewUrl = 'https://preview.example/';
+    const html = [
+      '<link rel="canonical" href="' + url + '">',
+      '<meta name="robots" content="index, follow">'
+    ].join('');
+
+    expect(validateIndexablePage({
+      url,
+      fetchUrl: previewUrl,
+      status: 200,
+      responseUrl: previewUrl,
+      headers: new Headers({
+        'content-type': 'text/html',
+        'x-robots-tag': 'noindex'
+      }),
+      html,
+      allowNoindexHeader: true
+    })).toEqual([]);
+  });
+
   it('detects noindex headers, wrong canonicals and missing warning content', () => {
     const url = 'https://navarea.helmology.com/navarea/IV/warning/1157-21';
     const issues = validateIndexablePage({
