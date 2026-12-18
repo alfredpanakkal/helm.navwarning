@@ -73,3 +73,10 @@ AI operators must not propose direct writes to geometry, canonical identity, sou
 8. Add regression tests before implementation for the atomic-write failure path, import request routing, no-browser-write fallback and single-save behavior.
 
 No new dependency, AI inference endpoint, model API key, database migration or production RLS change is required for these code changes.
+
+
+## 6. Parser precedence clarification
+
+The backend parser is not deterministic-first: `shared/gemini_navarea_parser.py` is Gemini-first for configured regions, with strict schema/grounding validation and deterministic rule-parser fallback; NAVAREA II is rule-first. This happens during ingestion. The public map and warning detail views do not invoke AI.
+
+Priority 3 removes the duplicate frontend AI tools but does not remove or replace the backend's existing Gemini ingestion parser/API key. Replacing ingestion-time Gemini with Claude/ChatGPT batch operations is out of scope until the read-only pilot and a restricted proposal-write path have been validated and separately approved.
