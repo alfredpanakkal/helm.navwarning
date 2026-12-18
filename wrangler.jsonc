@@ -25,6 +25,7 @@
       "enabled": true
     }
   },
+  "previews": {},
   "compatibility_flags": [
     "nodejs_compat"
   ]
