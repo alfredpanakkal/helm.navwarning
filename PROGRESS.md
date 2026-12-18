@@ -248,3 +248,15 @@ Workflow: GitHub Actions run `50120127150` (PR #253 head `5a237395b303d75be9278e
 - Hosted Preview build `cd3c7637-0482-49f2-8fc1-b42566cd35d3` succeeded. Preview URL: https://seo-phase3-sitemap-inventory-helm-navwarning.alfredpanakkal.workers.dev
 - Fetched the hosted preview sitemap, a generated warning-detail page and robots.txt; expected content was present.
 - **Phase 4 started:** existing PR #256, branch `fix/phase4-warning-page-escaping`. (Corrected the branch label from the prior note.)
+
+
+## Phase 4 completion — 2026-12-18
+
+- **Status: Done.** PR #256 merged into `build/integration` as squash commit `7e9df45f33f4ed7abd674cae9f722143a8f2bb08`.
+- Reviewed the final Phase 4 diff: warning identifiers are HTML-escaped in page title/metadata; breadcrumb JSON-LD is serialized from a structured object using script-safe serialization. Original identifier remains represented as data.
+- Regression test uses a hostile identifier containing a script element and verifies it cannot escape the title or JSON-LD script context; parsed JSON-LD preserves the original identifier.
+- GitHub Actions run #1170 passed both jobs: frozen Bun lockfile, Node install, TypeScript, Vitest, production build, Wrangler Worker bundle, sitemap validation, local Worker smoke, SEO policy validation, 48 public browser tests and 8 authenticated console accessibility/reflow tests.
+- Hosted Cloudflare Preview build `99d8f6e6-dab0-4561-9ed3-f1ce3dcf82de` succeeded. Preview URL: https://fix-phase4-warning-page-escaping-helm-navwarning.alfredpanakkal.workers.dev
+- Fetched preview `robots.txt`, `sitemap.xml`, homepage and generated warning detail `/navarea/II/warning/340-26`; public metadata and warning content were present.
+- No warning records, parser logic, Supabase schema/RLS, source registry, production settings, DNS or secrets changed.
+- **Phase 5 started:** existing PR #257, branch `seo/phase5-structured-data`.
