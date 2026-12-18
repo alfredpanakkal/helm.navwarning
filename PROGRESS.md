@@ -19,10 +19,11 @@ This table supersedes earlier historical phase snapshots below.
 | Phase 6 — Production audit and Google recovery | Code complete; operational recovery partial | PR #264 merged as `af6798f70576d1c811ed12ace3b1099133f2b3cd`; CI run #1206 passed on head `9de30af`. Audit validator and runbook corrected; Search Console URL Inspection and Validate Fix remain pending. |
 | F-003 — AI-ingestion Worker routes | Blocked | Deployed Worker exposes only the ASSETS binding; a production-grade rate-limiting binding is absent. Do not expose the routes without approval/configuration. |
 | F-004 — CORS | Done | PR #261 included in #262; nine handlers corrected and regression test passed. |
-| Whole-codebase security review | Partial | Dependency remediation is verified in an isolated checkout; separate PR still needs to be created and merged. Independent review unavailable. |
+| Whole-codebase security review | Partial | F-011 dependency vulnerabilities resolved in PR #265; F-003 remains blocked pending approval for a Cloudflare rate-limiting binding. Independent review unavailable. |
 | Final integration into main | Done | PR #262 merged; production deployment and representative public routes verified. PR #263 added post-release evidence. |
 | build/integration synchronization | Done | Non-rewriting two-parent sync commit `4f31e716e3c320670c924f83a00854bfb2f125e8`; retained integration history and latest main snapshots. |
 | PR #264 — SEO audit validator correction | Done | Merged into `build/integration` as `af6798f70576d1c811ed12ace3b1099133f2b3cd`; CI run #1206 passed on exact head `9de30af7dacb1ffd6438ea9fbea624a3ae88cc77`; no unresolved review threads. Cloudflare Preview deployed for that SHA. |
+| PR #265 — dependency vulnerability remediation | Done | Merged as `44f719dc8535cd0351686eff99f8be56ef118c06`; CI run #1215 attempt 2 passed on head `3686665d6c30166c247f5e0b056db029edf070a1`; `npm audit --audit-level=moderate` reports zero vulnerabilities; npm and Bun lockfile installs passed. |
 | Unrelated open PRs #251 and #252 | Preserved | Both remain open and untouched. |
 
 ### Latest verification — isolated checkout
@@ -55,6 +56,17 @@ The repository was downloaded as a public branch archive into an isolated Node w
 - PR review-thread check returned no outstanding threads. Cloudflare Preview deployment for the exact SHA was reported deployed at `https://e5ad219d-helm-navwarning.alfredpanakkal.workers.dev`.
 - Superseded PR #258 was already closed; its branch remains preserved.
 - Remaining Phase 6 operational work: Search Console URL Inspection/Validate Fix using private affected-URL samples. The production audit remains read-only; GitHub-hosted Actions receives HTTP 403 from the production sitemap, so the full live audit is run from a trusted environment.
+
+## Priority 2 completion — 2026-12-19
+
+- **Status: Done.** PR #265 merged into `build/integration` as squash commit `44f719dc8535cd0351686eff99f8be56ef118c06`.
+- Removed unused `@vercel/node` after repository-wide import/config search found no source imports and no `vercel.json`.
+- Updated direct dependencies within their existing major lines: Express `4.22.3`, Vite `6.4.6`, Zod `4.6.7`.
+- Regenerated `package-lock.json` and `bun.lock`; compatible transitive advisory fixes updated `body-parser` `1.20.9`, `ip-address` `10.7.7`, `proxy-addr` `2.0.8`, `qs` `6.16.3`, `semver` `6.3.2`, `source-map-js` `1.3.0` and `ws` `8.23.4`.
+- CI run #1215, attempt 2, passed on exact PR head `3686665d6c30166c247f5e0b056db029edf070a1`: npm audit zero vulnerabilities, TypeScript, Vitest, production build, Worker bundle, sitemap validation, Worker smoke, SEO policy, public portal browser tests, authenticated console browser tests and Bun frozen-lockfile verification.
+- Added a permanent CI gate: `npm audit --audit-level=moderate`.
+- No forced upgrades or `npm audit fix --force`; no application logic, production settings, secrets, DNS, Supabase schema/RLS or warning data changed.
+- PR: https://github.com/alfredpanakkal/helm.navwarning/pull/265
 
 ## Step 0 — Baseline and takeover
 
