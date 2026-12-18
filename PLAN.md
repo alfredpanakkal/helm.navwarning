@@ -284,3 +284,10 @@ The model-neutral kit is now authored under `docs/ai/`:
 - `EXAMPLE_CASES.md`
 
 The kit is deliberately **read-only**. It reviews existing records and emits proposal JSON for the existing four-field allowlist. It does not create warning records, write geometries, insert proposals or apply corrections. The current Supabase connector role is `postgres`; prompt instructions alone cannot constrain it. A restricted role/RPC remains a separate, approval-gated production security change.
+
+
+## P3.4 safe Supabase batch operations — 2026-12-19
+
+- `docs/ai/SUPABASE_BATCH_OPERATIONS.md` defines read-only batch selection, 10-record starting batch size, source-hash/`updated_at` idempotency, resume and failure handling.
+- `docs/ai/WRITE_GATE_DESIGN.md` documents a future least-privilege reader/proposer role and narrowly scoped proposal-submission function.
+- The current SQL connector runs as `postgres`; no AI production writes are permitted. The write gate is design-only and requires explicit approval before any production role, grant, RLS or function change.
