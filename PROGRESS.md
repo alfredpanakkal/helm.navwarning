@@ -277,3 +277,19 @@ Workflow: GitHub Actions run `50120127150` (PR #253 head `5a237395b303d75be9278e
 - Scope: read-only production/preview SEO audit, testable sitemap/page validators, Search Console recovery runbook, and accurate Cloudflare hosting documentation.
 - Verification gate: CI, full browser suites, Cloudflare hosted Preview, then run the audit against the preview. Production audit remains read-only and will not change DNS, hosting, secrets, Worker settings, database or indexing configuration.
 - Local npm install/lint/test/build cannot be executed in this session because no local repository shell/worktree is available; GitHub Actions is the verification environment.
+
+
+## Phase 6 implementation completion — 2026-12-18
+
+- **Implementation status: Done.** Fresh replacement PR #260 merged into `build/integration` as squash commit `0d9d0916f21ffaf9596caea4e33828adaeb293b9`.
+- Old PR #258 closed after replacement PR #260 was merged. Its branch was preserved.
+- CI run #1176 passed: Bun frozen-lockfile install; Node dependency install; TypeScript; Vitest; production build; Cloudflare Worker bundle; sitemap validation; local Worker route smoke; SEO policy validation; public portal browser tests; authenticated console reflow/accessibility tests.
+- Cloudflare hosted Preview deployed at `https://85773bb8-helm-navwarning.alfredpanakkal.workers.dev`.
+- Preview verification fetched robots.txt, sitemap.xml, homepage, generated warning detail `/navarea/II/warning/340-26`, and About page. The sitemap and page content were present; the About page contained the source-rights notice.
+- **Verification limitation:** The new `npm run seo:production-audit` command was not executed end-to-end because this session has no repository shell/worktree. CI validates its helpers and the build; preview checks were manual representative fetches, not a full 727-page audit. Do not claim the full live audit passed.
+- **Google recovery remains operationally pending:** private Search Console affected-URL samples/account access are unavailable. Follow `docs/SEO_RECOVERY_RUNBOOK.md` after deployment to inspect affected URLs and validate fixes.
+- Phase 6 code implementation is complete; live production audit and Search Console recovery remain pending verification.
+
+## Additional whole-codebase remediation — pending
+
+The original six-phase SEO plan is implemented, but the whole-codebase review still records F-003 (Major missing AI-ingestion Worker routes) and F-004 (Minor CORS wildcard + credentials). These are being treated as separate remediation workstreams, isolated from the SEO PRs. No production database/security settings will be changed.
