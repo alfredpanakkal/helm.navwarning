@@ -19,21 +19,26 @@ function parseHeaderBlocks(text) {
   return blocks;
 }
 
+function pathPatternMatches(path, pattern) {
+  const normalized = String(pattern || '').trim();
+  if (!normalized) return false;
+
+  const endAnchored = normalized.endsWith('$');
+  const body = endAnchored ? normalized.slice(0, -1) : normalized;
+  const escapeRegex = (value) => value
+    .replace(/[.*+?^$()|[\]\\]/g, '\\$&')
+    .replace(/\{/g, '\\{')
+    .replace(/\}/g, '\\}');
+  const source = body.split('*').map(escapeRegex).join('.*');
+  return new RegExp('^' + source + (endAnchored ? '$' : '')).test(path);
+}
+
 function pathMatchesPattern(path, pattern) {
-  if (pattern === '/*' || pattern === '/') return true;
-  const normalized = pattern.replace(/\*+$/, '');
-  if (normalized.endsWith('$')) return path === normalized.slice(0, -1);
-  return path.startsWith(normalized);
+  return pathPatternMatches(path, pattern);
 }
 
 function robotsRuleBlocksPath(rule, path) {
-  if (!rule) return false;
-  const normalized = rule.trim();
-  if (!normalized) return false;
-  if (normalized === '/') return true;
-  const prefix = normalized.replace(/\*+$/, '');
-  if (prefix.endsWith('$')) return path === prefix.slice(0, -1);
-  return path.startsWith(prefix);
+  return pathPatternMatches(path, rule);
 }
 
 export function validateSeoPolicy({ siteUrl, robotsText, headersText, publicPaths }) {
