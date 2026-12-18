@@ -413,3 +413,34 @@ The original six-phase SEO plan is implemented, but the whole-codebase review st
 - Claude and ChatGPT are treated as external AI operators using their existing direct Supabase connections; no API integration, inference runtime, new AI endpoint or dedicated AI console is planned by default.
 - First milestone is read-only repository/database architecture audit, route/UI decision matrix and a model-neutral NAVAREA AI Processing Kit. Batch proposals must be validated and pass through controlled approval; original warnings and human-approved data remain protected.
 - No application code, production database, Cloudflare setting, route, console UI or warning data was changed as part of this plan update.
+
+
+## Priority 3 build-resume baseline — 2026-12-19
+
+- **Plan:** `PLAN.md`; revised execution evidence is recorded in `docs/ai/ARCHITECTURE_AUDIT.md`.
+- **Target repository:** `alfredpanakkal/helm.navwarning`.
+- **Baseline integration head:** `4404bca01ce442d99d500656baf88578da6b626e`.
+- **Baseline main head:** `13e07922154970325fb3b0c1d168ecb76bdf7c97`.
+- **Branch comparison:** `build/integration` was 34 commits ahead and 0 behind `main`; `main` remains untouched.
+- **Open PRs preserved:** #251 (landing page) and #252 (voyage route warning corridor). Neither was modified.
+- **Repository instructions:** `README.md` and `AGENTS.md` read; no `CLAUDE.md` exists at the baseline head.
+- **CI baseline:** GitHub Actions run #1221 (run ID `50360091893`) passed on the exact integration head. Node install, npm audit (0 vulnerabilities), TypeScript, Vitest (49 files; 497 passed; 1 expected failure), production build, Wrangler dry-run, sitemap, Worker smoke, SEO policy, 48 public browser tests and 8 authenticated console tests all passed. Bun 1.4.4 frozen-lockfile install passed.
+- **Local verification limitation:** attempted clone failed because this execution environment could not resolve `github.com`. No local install/lint/test/build command is claimed; exact-commit CI is the baseline.
+- **External backend read-only baseline:** `alfredpanakkal/Helm.Warning.Backend` main @ `fb7b4a4c8a4aab352b5ba82f7cc8c062e30dc3b8`; Unit tests run #777 passed. Latest audit-only run #49891371003 passed (1,445 examined; 8 issues; 0 proposals/applies). Latest manual-ingest run #50331715991 passed and found the queue empty.
+- **Live Supabase read-only audit:** 11 parsing audit runs; 19 correction proposals (13 pending, 1 approved, 5 applied); 3 historical manual queue rows (1 done, 2 failed). RLS is enabled on audit/proposal tables with no anon/authenticated read/write policies. The connected SQL tool runs as `postgres`; direct AI production writes are not safe without a restricted role/RPC and explicit approval.
+- **Architecture findings:** automated ingestion, regional/manual parsing and controlled parsing audit already exist in the separate backend. The current console has redundant Express-only AI/manual parsing routes, and its import save path has unsafe direct-write fallbacks. See `docs/ai/ARCHITECTURE_AUDIT.md` and new findings in `REVIEW_FINDINGS.md`.
+
+### Priority 3 phase status at resume
+
+| Phase | Status | Evidence / remaining work |
+|---|---|---|
+| P3.1 — Baseline and repository audit | Partial | Exact-head CI, branch/PR state, backend workflows and live schema inspected; audit report committed on the P3.1 branch, awaiting PR/CI/merge. |
+| P3.2 — Legacy route and console decision matrix | Partial | All three F-003 routes and adjacent manual-parser/save routes inspected; formal KEEP/REPLACE/REMOVE/DEFER matrix and PR remain. |
+| P3.3 — Shared NAVAREA AI Processing Kit | Not started | Create model-neutral, read-only instructions and proposal output schema. |
+| P3.4 — Safe Supabase batch operations | Partial | Existing audit/proposal schema and RLS inspected; define read-only batch contract. Direct AI writes remain blocked until restricted access is approved. |
+| P3.5 — Validation and human approval | Partial | Existing allowlist, source-grounding checks and atomic apply workflow inspected; write the model-neutral validation checklist. |
+| P3.6 — Historical-warning pilot | Partial | Existing 1,445-warning audit-only report reviewed; controlled Claude/ChatGPT read-only sample pilot and report remain. |
+| P3.7 — Approved architecture implementation | Not started | Remove redundant AI/manual console paths and unsafe persistence fallbacks; preserve deterministic/file imports; add regression tests. |
+| P3.8 — Regression verification and final review | Not started | Full CI, preview, independent review, whole-codebase findings and final integration PR remain. |
+
+**Current resume point:** P3.1. No production data, database schema/RLS, Cloudflare setting, secret, DNS or backend repository was changed.
