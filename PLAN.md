@@ -251,3 +251,6 @@ The read-only audit in `docs/ai/ARCHITECTURE_AUDIT.md` refines the remaining pha
 - P3.5 must follow the backend proposal allowlist (`categories`, `triage_tier`, `data_quality`, `unplotted_reason`). AI proposals must not alter geometry, canonical identity, raw text, source identity or lifecycle dates.
 - P3.6 is a read-only historical pilot until a restricted proposal-write path is approved. Existing pending proposals must not be altered.
 - P3.7 implementation candidates include removing redundant AI/manual parser UI and Express-only routes, keeping deterministic/file import utilities, moving retained import writes to the existing admin-authenticated `/api/supabase/sync` route, and making the atomic upsert RPC fail closed. No production migration or RLS change is included.
+
+
+- Preserve the intentionally unfinished Parser v3 files and their existing tests; `docs/PROJECT_KNOWLEDGE.md` records an explicit keep decision. Priority 3 removes only confirmed redundant console/API paths and must not delete parser-v3 work.
