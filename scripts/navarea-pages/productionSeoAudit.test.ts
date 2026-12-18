@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { parseSitemapUrls, validateIndexablePage } from './productionSeoAudit.mjs';
+import { isCloudflarePreviewOrigin, parseSitemapUrls, validateIndexablePage } from './productionSeoAudit.mjs';
 
 describe('production SEO audit helpers', () => {
+  it('allows noindex-header exceptions only for HTTPS Cloudflare Workers preview origins', () => {
+    expect(isCloudflarePreviewOrigin('https://622741c1-helm-navwarning.alfredpanakkal.workers.dev')).toBe(true);
+    expect(isCloudflarePreviewOrigin('https://preview.example')).toBe(false);
+    expect(isCloudflarePreviewOrigin('http://preview.alfredpanakkal.workers.dev')).toBe(false);
+    expect(isCloudflarePreviewOrigin('https://workers.dev.evil.example')).toBe(false);
+    expect(isCloudflarePreviewOrigin('not-a-url')).toBe(false);
+  });
+
   it('parses unique canonical URLs from the production sitemap', () => {
     const xml = [
       '<urlset>',
