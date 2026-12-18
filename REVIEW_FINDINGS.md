@@ -82,3 +82,14 @@ The following findings were verified during P3.1. They are open implementation i
 ### P3.1 security boundary
 
 No AI proposal was inserted, approved, applied or deleted during this audit. The 13 existing pending proposals, 1 approved proposal and 5 applied proposals were left unchanged. No production SQL mutation, migration, RLS change or credential access was performed.
+
+
+## P3.2 route dispositions — 2026-12-19
+
+The formal matrix is `docs/ai/ROUTE_DECISION_MATRIX.md`.
+
+- **F-003:** decision complete — REMOVE the three legacy AI bulk routes and associated AI controls. Keep deterministic Markdown/file import. Implementation remains P3.7.
+- **F-014:** decision complete — REPLACE the console manual parser with the backend manual-ingest workflow link; remove its Express-only route wrappers after caller removal. Implementation remains P3.7.
+- **F-013:** decision complete — REPLACE `/api/supabase/save-warnings` and browser fallback with the existing admin-authenticated `/api/supabase/sync` route. Implementation remains P3.7.
+- **F-012/F-015:** fixes remain P3.7 (atomic RPC fail-closed and single persistence owner).
+- **F-016:** remains blocked pending explicit approval for a restricted production database role or narrowly scoped RPC. No direct AI writes are permitted in the interim.
