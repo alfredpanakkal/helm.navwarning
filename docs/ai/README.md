@@ -1,0 +1,19 @@
+# NAVAREA AI Processing Kit
+
+This folder contains the shared, model-neutral instructions for Claude and ChatGPT.
+
+## Start here
+
+1. [AI Processing Guide](AI_PROCESSING_GUIDE.md) — scope, security preflight and batch procedure.
+2. [Batch Processing Prompt](BATCH_PROCESSING_PROMPT.md) — copy-ready prompt.
+3. [NAVAREA Extraction Spec](NAVAREA_EXTRACTION_SPEC.md) — category taxonomy and field rules.
+4. [Geometry Validation Spec](GEOMETRY_VALIDATION_SPEC.md) — coordinate and geometry review rules.
+5. [Database Write Spec](DATABASE_WRITE_SPEC.md) — current read-only boundary and future write gate.
+6. [AI Review Checklist](AI_REVIEW_CHECKLIST.md) — human approval checks.
+7. [Example Cases](EXAMPLE_CASES.md) — expected model behaviour.
+
+## Important
+
+The kit is read-only. The current Supabase connector runs as `postgres`; do not use it for AI-driven production writes. The model outputs structured proposal JSON only. Direct writes require a separately approved least-privilege database role or RPC.
+
+This kit is for second-pass review of existing warnings. New warnings and manual pastes continue through the existing `Helm.Warning.Backend` ingestion workflow. The public Helm.Warning application does not invoke AI when users view warnings.
