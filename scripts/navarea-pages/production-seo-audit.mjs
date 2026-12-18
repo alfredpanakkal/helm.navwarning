@@ -2,6 +2,7 @@ import { parseSitemapUrls, validateIndexablePage } from './productionSeoAudit.mj
 
 const siteOrigin = 'https://navarea.helmology.com';
 const fetchOrigin = new URL(process.env.SEO_AUDIT_FETCH_ORIGIN || siteOrigin).origin;
+const isPreview = fetchOrigin !== siteOrigin;
 const timeoutMs = 15000;
 
 async function fetchChecked(url) {
@@ -51,17 +52,19 @@ async function run() {
       try {
         const response = await fetchChecked(fetchUrl);
         const html = await response.text();
-        return {
+        const pageIssues = validateIndexablePage({
           url,
-          issues: validateIndexablePage({
-            url,
-            fetchUrl,
-            status: response.status,
-            responseUrl: response.url,
-            headers: response.headers,
-            html
-          })
-        };
+          fetchUrl,
+          status: response.status,
+          responseUrl: response.url,
+          headers: response.headers,
+          html,
+          allowNoindexHeader: isPreview
+        });
+        if (isPreview && !/\bnoindex\b/i.test(response.headers.get('x-robots-tag') || '')) {
+          pageIssues.push('Cloudflare Preview must retain X-Robots-Tag noindex');
+        }
+        return { url, issues: pageIssues };
       } catch (error) {
         return { url, issues: ['Fetch failed: ' + error.message] };
       }
@@ -85,6 +88,9 @@ async function run() {
   if (canonicalHref(fallbackHtml) !== siteOrigin + '/warning-shell') {
     issues.push('Dynamic warning fallback must retain the warning-shell canonical');
   }
+  if (isPreview && !/\bnoindex\b/i.test(fallbackResponse.headers.get('x-robots-tag') || '')) {
+    issues.push('Cloudflare Preview fallback must retain X-Robots-Tag noindex');
+  }
 
   if (issues.length) {
     console.error('Production SEO audit failed with ' + issues.length + ' issue(s):');
@@ -95,8 +101,9 @@ async function run() {
 
   console.log('Production SEO audit passed: robots.txt, sitemap and ' + checked +
     ' indexable pages verified; dynamic fallback remains noindex.');
-  if (fetchOrigin !== siteOrigin) {
-    console.log('Fetched from preview origin ' + fetchOrigin + '; canonical URLs remain on ' + siteOrigin + '.');
+  if (isPreview) {
+    console.log('Fetched from preview origin ' + fetchOrigin + '; canonical URLs remain on ' + siteOrigin +
+      ' and Cloudflare Preview noindex headers were verified.');
   }
 }
 
