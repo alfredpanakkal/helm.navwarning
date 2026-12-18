@@ -34,3 +34,12 @@ Review method: read-only source review and repository-wide code searches, supple
 Phase 5 Dataset rights documentation is merged in PR #259. Phase 6 Cloudflare hosting documentation and the read-only production audit/runbook are merged in PR #260. F-004 CORS policy correction and regression test are merged in PR #261. The audit command itself was not executed end-to-end in this session because no repository shell/worktree is available; representative Cloudflare Preview endpoints were fetched manually. Google Search Console validation remains pending because the affected URL samples/account are unavailable.
 
 No Critical or Major finding within the approved SEO/warning-page implementation remains unfixed in its respective PR. F-003 is a separate Major production API migration gap and remains open because safe completion requires a production-grade Cloudflare rate-limiting binding. Provisioning that binding changes Cloudflare environment/security settings, which is on the explicit stop list; no unthrottled AI endpoint was exposed. The hosted Preview configuration finding (F-007) is fixed in PR #253. The required `previews` block is merged in `build/integration`; fresh Phase 5 and Phase 6 replacement branches are based on that integration state.
+
+
+## Production release verification — 2026-12-18
+
+- Final integration merged as `b8b6ec88afc61f22b6ac7cb63093d160d50b0227`; current main head `95fb50fe6883ae015dea7d92ddbf23d99b09fa12` is the subsequent snapshot-refresh commit.
+- Cloudflare production deployment `748bb2a1-32bd-425c-98f3-dc737eb702d8`, Worker version `449e01f9-4ed5-4d7d-a46f-2538adfda4d3`, succeeded.
+- Production robots, sitemap, homepage, warning detail and About endpoints were fetched. A 10-minute telemetry window showed six production requests, all 200, and zero Worker event errors.
+- Remaining operational limitations: the full `seo:production-audit` CLI command was not executed; Google Search Console recovery has not been performed; JavaScript-driven live map data was not manually verified in a real browser.
+- F-003 remains Major/open because safe route restoration requires a Cloudflare rate-limiting binding. No unthrottled AI endpoint was exposed and no Cloudflare environment/security setting was changed.
