@@ -11,6 +11,8 @@ This folder contains the shared, model-neutral instructions for Claude and ChatG
 5. [Database Write Spec](DATABASE_WRITE_SPEC.md) — current read-only boundary and future write gate.
 6. [AI Review Checklist](AI_REVIEW_CHECKLIST.md) — human approval checks.
 7. [Example Cases](EXAMPLE_CASES.md) — expected model behaviour.
+8. [Supabase Batch Operations](SUPABASE_BATCH_OPERATIONS.md) — batch selection, idempotency and recovery.
+9. [Write Gate Design](WRITE_GATE_DESIGN.md) — future restricted proposal-write design, not deployed.
 
 ## Important
 
