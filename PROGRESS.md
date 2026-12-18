@@ -325,3 +325,18 @@ The original six-phase SEO plan is implemented, but the whole-codebase review st
 - F-003 remains the only open Major code finding. It requires a production-grade Cloudflare rate-limiting binding before safely exposing the three AI-ingestion Worker routes. Provisioning that binding changes Cloudflare environment/security settings and was not performed under the explicit stop rule.
 - Operational items still pending: run `npm run seo:production-audit` end-to-end against a trusted preview/production origin; perform Search Console URL Inspection and Validate Fix using the private affected-URL samples; verify live production warning data after release.
 - **Release status: Awaiting disposition of F-003 and operational verification.** PR #262 has passing CI and hosted preview evidence but has not been merged to `main`.
+
+
+## Post-merge production verification — 2026-12-18
+
+- **Final integration PR #262 merged.** Merge commit: `b8b6ec88afc61f22b6ac7cb63093d160d50b0227`. The current `main` head is `95fb50fe6883ae015dea7d92ddbf23d99b09fa12`, a subsequent warning-snapshot refresh commit whose parent is the integration merge.
+- Cloudflare production Worker `helm-navwarning` deployed successfully:
+  - Deployment `748bb2a1-32bd-425c-98f3-dc737eb702d8`
+  - Worker version `449e01f9-4ed5-4d7d-a46f-2538adfda4d3` (version 15)
+  - Main integration build and subsequent snapshot-refresh build both completed successfully.
+- Live production fetches succeeded for `/robots.txt`, `/sitemap.xml`, homepage, `/navarea/II/warning/340-26`, and `/about`. Robots permits public crawling and declares the canonical sitemap. The warning detail includes the convenience-copy disclaimer and official-source safety guidance.
+- Cloudflare telemetry query for 2026-12-18 11:50–12:00 UTC found six production requests in the OTel dataset, all HTTP 200. Worker event telemetry for the same period reported zero errors. This is a short post-release sample, not a long-term reliability claim.
+- CI browser suites passed on the final integration PR. No connected real-browser control was available for a separate manual production session; live page fetches and Cloudflare telemetry were used for production checks.
+- **Correction to the earlier final-integration snapshot:** PR #262 is merged and production is deployed. The earlier line saying it was open/not merged describes the pre-merge state only.
+- Still pending: execute `npm run seo:production-audit` end-to-end (the session had no local shell/worktree); perform Search Console URL Inspection and Validate Fix (private affected-URL samples/account access unavailable); manually verify the JavaScript-driven live map and current warning data in a real browser.
+- F-003 remains blocked pending approval/provisioning of the Cloudflare rate-limiting binding required before exposing the AI-ingestion Worker endpoints.
