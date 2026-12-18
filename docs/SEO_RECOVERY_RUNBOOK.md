@@ -23,13 +23,13 @@ The production audit is read-only. It checks:
 - Warning detail pages contain their bulletin and record-details sections.
 - A non-prerendered warning URL still uses the intentional noindex shell.
 
-For a Cloudflare Preview URL, run the same audit against that host while retaining production canonical URLs:
+For a Cloudflare Workers Preview URL, run the same audit against that host while retaining production canonical URLs:
 
 ```bash
-SEO_AUDIT_FETCH_ORIGIN=https://<preview-host> npm run seo:production-audit
+SEO_AUDIT_FETCH_ORIGIN=https://<preview-subdomain>.workers.dev npm run seo:production-audit
 ```
 
-Cloudflare Workers Preview responses intentionally include an `X-Robots-Tag: noindex` response header to prevent preview URLs from being indexed. In preview mode, the audit requires that header to remain present, while still requiring the HTML robots meta to permit indexing/following and every canonical to point to the production URL. In production mode, the same response header is rejected. Do not remove preview noindex protection to make the audit pass.
+Preview mode is enabled only for HTTPS origins whose hostname ends in `.workers.dev`. The audit rejects arbitrary non-production origins rather than treating every alternate host as a trusted preview. In preview mode, the audit requires that header to remain present, while still requiring the HTML robots meta to permit indexing/following and every canonical to point to the production URL. In production mode, the same response header is rejected. Do not remove preview noindex protection to make the audit pass.
 
 Do not run the audit against a production deployment until the approved release is live.
 
