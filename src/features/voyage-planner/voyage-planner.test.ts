@@ -120,6 +120,35 @@ describe('rhumb calculations', () => {
 });
 
 describe('route operations and persistence', () => {
+  it('preserves saved routes created before the 30-waypoint limit', () => {
+    const storage = new MemoryStorage();
+    const legacyRoute = {
+      ...route,
+      waypoints: Array.from({ length: 31 }, (_, index) => ({
+        id: 'legacy_' + index,
+        name: 'WP ' + (index + 1),
+        position: { lat: index / 100, lon: index / 100 },
+      })),
+    };
+    expect(saveRoutes(storage, [legacyRoute]).ok).toBe(true);
+    const loaded = loadRoutes(storage);
+    expect(loaded.status).toBe('loaded');
+    if (loaded.status === 'loaded') expect(loaded.routes[0].waypoints).toHaveLength(31);
+  });
+
+  it('rejects adding a 31st waypoint to a new route', () => {
+    const routeAtLimit = {
+      ...route,
+      waypoints: Array.from({ length: MAX_WAYPOINTS }, (_, index) => ({
+        id: 'wp_' + index,
+        name: 'WP ' + (index + 1),
+        position: { lat: index / 100, lon: index / 100 },
+      })),
+    };
+    expect(addWaypoint(routeAtLimit, { name: 'WP 31', position: { lat: 1, lon: 1 } }, context))
+      .toEqual({ ok: false, error: 'waypoint_limit' });
+  });
+
   it('reports storage read failures without treating them as empty data', () => {
     const storage: StorageLike = {
       getItem: () => { throw new Error('storage blocked'); },
@@ -153,7 +182,7 @@ describe('route operations and persistence', () => {
     expect(created.ok).toBe(true);
     if (!created.ok) return;
     expect(created.value.id).toBe('wp_1');
-    expect(created.value.warningRangeNm).toBe(10);
+    expect(created.value.warningRangeNm).toBe(60);
     expect(created.value.waypoints).toEqual([]);
   });
 
