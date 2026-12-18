@@ -16,13 +16,13 @@ This table supersedes earlier historical phase snapshots below.
 | Phase 3 — Sitemap and discovery | Done | PR #255; 740 unique URLs, including all 709 generated warning pages, validated. |
 | Phase 4 — Warning-page content safety | Done | PR #256 included in #262; warning identifiers and JSON-LD escaping covered by regression tests. |
 | Phase 5 — Structured data and Dataset rights | Done | PR #259 included in #262; source-aware access/usage metadata and About rights notice verified. |
-| Phase 6 — Production audit and Google recovery | Partial | Exact production and Cloudflare Preview audit commands pass across 740 pages; Search Console URL Inspection and Validate Fix remain pending. |
+| Phase 6 — Production audit and Google recovery | Code complete; operational recovery partial | PR #264 merged as `af6798f70576d1c811ed12ace3b1099133f2b3cd`; CI run #1206 passed on head `9de30af`. Audit validator and runbook corrected; Search Console URL Inspection and Validate Fix remain pending. |
 | F-003 — AI-ingestion Worker routes | Blocked | Deployed Worker exposes only the ASSETS binding; a production-grade rate-limiting binding is absent. Do not expose the routes without approval/configuration. |
 | F-004 — CORS | Done | PR #261 included in #262; nine handlers corrected and regression test passed. |
 | Whole-codebase security review | Partial | Dependency remediation is verified in an isolated checkout; separate PR still needs to be created and merged. Independent review unavailable. |
 | Final integration into main | Done | PR #262 merged; production deployment and representative public routes verified. PR #263 added post-release evidence. |
 | build/integration synchronization | Done | Non-rewriting two-parent sync commit `4f31e716e3c320670c924f83a00854bfb2f125e8`; retained integration history and latest main snapshots. |
-| PR #264 — SEO audit validator correction | In progress | Extended robots directives, preview noindex handling and nofollow checks implemented; production and preview audits pass locally. Final PR CI is running. |
+| PR #264 — SEO audit validator correction | Done | Merged into `build/integration` as `af6798f70576d1c811ed12ace3b1099133f2b3cd`; CI run #1206 passed on exact head `9de30af7dacb1ffd6438ea9fbea624a3ae88cc77`; no unresolved review threads. Cloudflare Preview deployed for that SHA. |
 | Unrelated open PRs #251 and #252 | Preserved | Both remain open and untouched. |
 
 ### Latest verification — isolated checkout
@@ -47,6 +47,14 @@ The repository was downloaded as a public branch archive into an isolated Node w
 - Google Search Console URL Inspection/Validate Fix cannot be completed without the private affected-URL samples and Search Console account access.
 - No independent reviewer, subagent, `/code-review` or `/security-review` tool is available. Review remains author-side; record this limitation rather than claiming independent approval.
 - Cloudflare rate-limiting binding provisioning is a production security/environment change. F-003 remains blocked pending explicit approval; no production setting, secret, DNS, database or warning data was changed.
+
+## PR #264 completion — 2026-12-19
+
+- **Status: Done.** PR #264 merged into `build/integration` using squash commit `af6798f70576d1c811ed12ace3b1099133f2b3cd`.
+- CI run #1206 (`50347544276`) completed successfully on exact PR head `9de30af7dacb1ffd6438ea9fbea624a3ae88cc77`; both Bun frozen-lockfile and Node/TypeScript verification jobs passed.
+- PR review-thread check returned no outstanding threads. Cloudflare Preview deployment for the exact SHA was reported deployed at `https://e5ad219d-helm-navwarning.alfredpanakkal.workers.dev`.
+- Superseded PR #258 was already closed; its branch remains preserved.
+- Remaining Phase 6 operational work: Search Console URL Inspection/Validate Fix using private affected-URL samples. The production audit remains read-only; GitHub-hosted Actions receives HTTP 403 from the production sitemap, so the full live audit is run from a trusted environment.
 
 ## Step 0 — Baseline and takeover
 
