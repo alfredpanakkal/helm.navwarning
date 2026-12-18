@@ -1,6 +1,6 @@
 export function parseJsonLdBlocks(html) {
   const blocks = Array.from(
-    String(html || '').matchAll(/<script\\s+type=["']application\\/ld\\+json["'][^>]*>([\\s\\S]*?)<\\/script>/gi),
+    String(html || '').matchAll(/<script\s+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi),
     (match) => match[1]
   );
 

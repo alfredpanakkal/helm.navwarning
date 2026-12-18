@@ -6,7 +6,7 @@ import { parseJsonLdBlocks } from './structuredData.mjs';
 const root = process.cwd();
 const siteUrl = 'https://navarea.helmology.com';
 const sitemap = fs.readFileSync(path.join(root, 'public', 'sitemap.xml'), 'utf8');
-const urls = Array.from(sitemap.matchAll(/<loc>([^<]+)<\\/loc>/g), (match) => match[1]);
+const urls = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), (match) => match[1]);
 const homepage = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const homepageBlocks = parseJsonLdBlocks(homepage);
 const graph = homepageBlocks.flatMap((block) => Array.isArray(block['@graph']) ? block['@graph'] : [block]);
@@ -29,7 +29,7 @@ for (const rawUrl of urls) {
   const url = new URL(rawUrl);
   assert.equal(url.origin, siteUrl, 'Structured-data URL must use the production origin');
 
-  const relativePath = decodeURIComponent(url.pathname).replace(/^\\//, '');
+  const relativePath = decodeURIComponent(url.pathname).replace(/^\//, '');
   const htmlPath = relativePath
     ? path.join(root, 'public', relativePath, 'index.html')
     : path.join(root, 'index.html');
