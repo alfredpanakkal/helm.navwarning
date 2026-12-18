@@ -291,3 +291,10 @@ The kit is deliberately **read-only**. It reviews existing records and emits pro
 - `docs/ai/SUPABASE_BATCH_OPERATIONS.md` defines read-only batch selection, 10-record starting batch size, source-hash/`updated_at` idempotency, resume and failure handling.
 - `docs/ai/WRITE_GATE_DESIGN.md` documents a future least-privilege reader/proposer role and narrowly scoped proposal-submission function.
 - The current SQL connector runs as `postgres`; no AI production writes are permitted. The write gate is design-only and requires explicit approval before any production role, grant, RLS or function change.
+
+
+## P3.5 validation and human approval — 2026-12-19
+
+- `docs/ai/VALIDATION_MATRIX.md` records exact backend proposal value constraints, source evidence and optimistic-concurrency checks, geometry/lifecycle rejection rules and mandatory human-review triggers.
+- `docs/ai/HUMAN_APPROVAL_WORKFLOW.md` documents the existing `audit_only` → proposal → human approval/rejection → protected `apply_approved` → post-apply audit sequence.
+- The external Claude/ChatGPT kit remains report-only. The backend `apply_approved` workflow is the only correction application path and requires `confirm_apply=true` plus the protected `production-corrections` environment.
