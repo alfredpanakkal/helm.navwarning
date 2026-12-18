@@ -56,6 +56,9 @@ jobs:
       - name: Smoke-test warning routes in local Cloudflare Worker preview
         run: node scripts/navarea-pages/worker-preview-smoke.mjs
 
+      - name: Validate public SEO indexing policy
+        run: node scripts/navarea-pages/validate-seo-policy.mjs
+
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
 
