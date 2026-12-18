@@ -1190,7 +1190,9 @@ if (workspace && panel && content && toggleButton) {
     }
   });
   content.addEventListener('change', (event) => {
-    const target = event.target;
+    const target = event.target instanceof Element
+      ? event.target
+      : event.composedPath().find((node): node is Element => node instanceof Element);
     if (target instanceof HTMLSelectElement && target.dataset.action === 'coordinate-format') {
       coordinateFormat = target.value === 'decimal' ? 'decimal' : 'dmd';
       render();
@@ -1210,7 +1212,7 @@ if (workspace && panel && content && toggleButton) {
       render();
       renderMap();
     }
-  });
+  }, true);
 
   toggleButton.addEventListener('click', () => setPanelOpen(panel.hidden));
   closeButton?.addEventListener('click', () => setPanelOpen(false));
