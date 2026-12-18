@@ -28,7 +28,7 @@ const UPSTREAM_UA_HEADERS = {
 
 export default async function handler(req: ApiRequest, res: ApiResponse) {
   // CORS Headers
-  res.setHeader('Access-Control-Allow-Credentials', 'true');
+  // Keep wildcard CORS responses non-credentialed.
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'X-Requested-With, Accept, Content-Type');

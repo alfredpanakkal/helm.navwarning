@@ -3,7 +3,7 @@ import { checkSupabaseHealth, getSupabaseClient } from '../../src/lib/supabaseSe
 import { verifyAdminRequest } from '../../server/auth.js';
 
 export default async function handler(req: ApiRequest, res: ApiResponse) {
-  res.setHeader('Access-Control-Allow-Credentials', 'true');
+  // Bearer-token APIs do not use browser cookies; omit credentialed CORS.
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS,POST');
   res.setHeader(
