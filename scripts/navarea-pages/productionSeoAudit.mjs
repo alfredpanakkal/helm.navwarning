@@ -1,3 +1,12 @@
+export function isCloudflarePreviewOrigin(value) {
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === 'https:' && parsed.hostname.endsWith('.workers.dev');
+  } catch {
+    return false;
+  }
+}
+
 function readHeader(headers, name) {
   if (headers && typeof headers.get === 'function') return headers.get(name) || '';
   if (!headers || typeof headers !== 'object') return '';
