@@ -23,7 +23,23 @@ function pathPatternMatches(path, pattern) {
   const normalized = String(pattern || '').trim();
   if (!normalized) return false;
 
-  const endAnchored = normalized.endsWith('
+  const endAnchored = normalized.endsWith('$');
+  const body = endAnchored ? normalized.slice(0, -1) : normalized;
+  const escapeRegex = (value) => value
+    .replace(/[.*+?^$()|[\]\\]/g, '\\$&')
+    .replace(/\{/g, '\\{')
+    .replace(/\}/g, '\\}');
+  const source = body.split('*').map(escapeRegex).join('.*');
+  return new RegExp('^' + source + (endAnchored ? '$' : '')).test(path);
+}
+
+function pathMatchesPattern(path, pattern) {
+  return pathPatternMatches(path, pattern);
+}
+
+function robotsRuleBlocksPath(rule, path) {
+  return pathPatternMatches(path, rule);
+}
 
 export function validateSeoPolicy({ siteUrl, robotsText, headersText, publicPaths }) {
   const errors = [];
