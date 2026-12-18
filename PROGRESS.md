@@ -444,3 +444,12 @@ The original six-phase SEO plan is implemented, but the whole-codebase review st
 | P3.8 — Regression verification and final review | Not started | Full CI, preview, independent review, whole-codebase findings and final integration PR remain. |
 
 **Current resume point:** P3.1. No production data, database schema/RLS, Cloudflare setting, secret, DNS or backend repository was changed.
+
+
+## Priority 3 phase update — P3.1 complete, P3.2 in review
+
+- **P3.1 — Done:** architecture audit merged in PR #266, squash commit `e3c086365daaef0caf14583be54f27cb50661d31`. CI #1223 passed on PR head `50715f6`; Cloudflare preview reported deployed. Main remains `13e07922154970325fb3b0c1d168ecb76bdf7c97`.
+- **P3.2 — Partial:** formal route/UI dispositions are documented in `docs/ai/ROUTE_DECISION_MATRIX.md`; PR and CI/preview verification remain.
+- P3.2 decisions: remove the three AI bulk routes/UI; replace duplicate manual parser UI with the backend workflow link; replace legacy `save-warnings` writes with the existing Worker `/api/supabase/sync`; keep deterministic Markdown and structured file imports, backend ingestion/audit, and the Gemini diagnostic.
+- P3.7 will use TDD for the RPC fail-closed path, import routing, removal of direct browser writes and duplicate persistence.
+- Direct AI writes remain blocked because the connected Supabase SQL role is `postgres`; no production role/RLS changes are included.
