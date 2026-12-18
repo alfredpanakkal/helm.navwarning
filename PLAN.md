@@ -269,3 +269,18 @@ The formal evidence-backed disposition is in `docs/ai/ROUTE_DECISION_MATRIX.md`.
 
 
 - Do not remove or replace the backend's existing Gemini ingestion parser/API key in this phase. It runs during ingestion, not when a user views a warning. Replacing ingestion-time Gemini with external Claude/ChatGPT batch processing is a separate decision after the read-only pilot and a safe proposal-write path are established.
+
+
+## P3.3 AI Processing Kit — 2026-12-19
+
+The model-neutral kit is now authored under `docs/ai/`:
+
+- `AI_PROCESSING_GUIDE.md`
+- `NAVAREA_EXTRACTION_SPEC.md`
+- `DATABASE_WRITE_SPEC.md`
+- `GEOMETRY_VALIDATION_SPEC.md`
+- `BATCH_PROCESSING_PROMPT.md`
+- `AI_REVIEW_CHECKLIST.md`
+- `EXAMPLE_CASES.md`
+
+The kit is deliberately **read-only**. It reviews existing records and emits proposal JSON for the existing four-field allowlist. It does not create warning records, write geometries, insert proposals or apply corrections. The current Supabase connector role is `postgres`; prompt instructions alone cannot constrain it. A restricted role/RPC remains a separate, approval-gated production security change.
