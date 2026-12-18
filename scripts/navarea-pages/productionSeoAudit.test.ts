@@ -68,8 +68,7 @@ describe('production SEO audit helpers', () => {
       '<link rel="canonical" href="' + url + '">',
       '<meta name="robots" content="index, follow">'
     ].join('');
-
-    expect(validateIndexablePage({
+    const previewInput = {
       url,
       fetchUrl: previewUrl,
       status: 200,
@@ -80,7 +79,9 @@ describe('production SEO audit helpers', () => {
       }),
       html,
       allowNoindexHeader: true
-    })).toEqual([]);
+    } as Parameters<typeof validateIndexablePage>[0] & { allowNoindexHeader: true };
+
+    expect(validateIndexablePage(previewInput)).toEqual([]);
   });
 
   it('detects noindex headers, wrong canonicals and missing warning content', () => {
@@ -96,6 +97,7 @@ describe('production SEO audit helpers', () => {
       html: '<link rel="canonical" href="https://navarea.helmology.com/navarea/IV">'
     });
 
-    expect(issues.join(' ')).toMatch(/X-Robots-Tag|canonical|robots|bulletin|record/i);
+    expect(issues).toContain('X-Robots-Tag header contains noindex');
+    expect(issues.join(' ')).toMatch(/canonical|robots|bulletin|record/i);
   });
 });
