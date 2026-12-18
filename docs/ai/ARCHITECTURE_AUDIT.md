@@ -61,6 +61,7 @@ The actual architecture is split across two repositories:
 
 - Backend scheduled workflows collect source bulletins.
 - The manual-ingest workflow supports direct `workflow_dispatch` input and drains `public.manual_ingest_queue` on its schedule.
+- The current backend parser is Gemini-first for configured regions, with strict schema/coordinate-grounding validation and deterministic rule-parser fallback; NAVAREA II is explicitly rule-first. This processing happens at ingestion time, not when a user opens a warning.
 - `scripts/run_paste_queue.py` claims queued rows and delegates processing to the backend's region-aware manual parser.
 - The backend parser/sync path writes through its established Supabase synchronization logic; it is separate from the legacy Express import handlers in this frontend repository.
 - The manual queue currently contains 3 historical rows: 1 `done`, 2 `failed`. All three were created on 2026-10-23. The latest 2026-12-18 queue drain found no pending rows.

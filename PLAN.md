@@ -20,7 +20,7 @@ The first task is an audit and specification exercise. Do not begin by restoring
 
 - Keep the existing automated warning ingestion pipeline.
 - Keep the existing manual warning paste/ingestion workflow.
-- Keep the deterministic parser as the primary parsing mechanism.
+- Keep the existing backend parser precedence and its fail-closed validation unchanged during this phase. The current backend is Gemini-first for configured regions, with the deterministic rule parser as fallback; NAVAREA II is explicitly rule-first. The public map and warning detail views do not invoke AI.
 - Keep existing geometry validation and human-verification controls.
 - Keep the existing parsing-audit workflow, including its `audit_only`, `propose_corrections`, and `apply_approved` modes.
 - Allow Claude and ChatGPT to perform optional batch analysis using their existing Supabase connections and the same version-controlled instructions.
@@ -254,3 +254,18 @@ The read-only audit in `docs/ai/ARCHITECTURE_AUDIT.md` refines the remaining pha
 
 
 - Preserve the intentionally unfinished Parser v3 files and their existing tests; `docs/PROJECT_KNOWLEDGE.md` records an explicit keep decision. Priority 3 removes only confirmed redundant console/API paths and must not delete parser-v3 work.
+
+
+## P3.2 route and console decisions — 2026-12-19
+
+The formal evidence-backed disposition is in `docs/ai/ROUTE_DECISION_MATRIX.md`.
+
+- **REMOVE:** `/api/pipeline/parse-markdown` AI mode, `/api/pipeline/bulk-ingest-ai`, `/api/pipeline/bulk-audit-ai`, their console AI controls and client wrappers. Retain deterministic Markdown parsing and structured file-import tools.
+- **REPLACE:** legacy manual parser endpoints (`/api/pipeline/parse-manual`, `/api/ai/parse-jhod`, `/api/pipeline/parse-jhod-batch`) and `ManualParserView` with a link to the existing backend manual-ingest workflow.
+- **REPLACE:** `/api/supabase/save-warnings` and its client usage with the existing admin-authenticated Worker route `/api/supabase/sync`.
+- **KEEP:** backend ingestion, manual queue/workflow, existing Gemini-first parser with deterministic fallback, parsing audit and approval/apply pipeline; frontend deterministic Markdown and structured file import; Worker `/api/supabase/sync`; admin Gemini connectivity diagnostic.
+- **P3.7 safeguards:** remove direct browser table-write fallback, make the atomic `upsert_nav_warning` RPC fail closed, remove non-atomic geometry fallback and duplicate import persistence. Add regression tests before implementation.
+- No direct AI production writes, new model API integration, new admin AI UI, migration or production RLS change is authorised by this plan.
+
+
+- Do not remove or replace the backend's existing Gemini ingestion parser/API key in this phase. It runs during ingestion, not when a user views a warning. Replacing ingestion-time Gemini with external Claude/ChatGPT batch processing is a separate decision after the read-only pilot and a safe proposal-write path are established.
