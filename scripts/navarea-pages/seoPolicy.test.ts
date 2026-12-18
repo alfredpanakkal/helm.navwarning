@@ -78,7 +78,7 @@ describe('public SEO indexing policy', () => {
   it('detects robots disallow patterns with wildcard path segments', () => {
     const input = {
       ...valid,
-      robotsText: valid.robotsText + 'Disallow: /navarea/*/warning/\\n'
+      robotsText: valid.robotsText + 'Disallow: /navarea/*/warning/\n'
     };
 
     expect(validateSeoPolicy(input)).toEqual(expect.arrayContaining([
@@ -89,7 +89,7 @@ describe('public SEO indexing policy', () => {
   it('detects X-Robots-Tag noindex patterns with wildcard path segments', () => {
     const input = {
       ...valid,
-      headersText: valid.headersText + '\\n/navarea/*/warning/*\\n  X-Robots-Tag: noindex, nofollow\\n'
+      headersText: valid.headersText + '\n/navarea/*/warning/*\n  X-Robots-Tag: noindex, nofollow\n'
     };
 
     expect(validateSeoPolicy(input)).toEqual(expect.arrayContaining([
