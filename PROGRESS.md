@@ -17,7 +17,7 @@ This table supersedes earlier historical phase snapshots below.
 | Phase 4 — Warning-page content safety | Done | PR #256 included in #262; warning identifiers and JSON-LD escaping covered by regression tests. |
 | Phase 5 — Structured data and Dataset rights | Done | PR #259 included in #262; source-aware access/usage metadata and About rights notice verified. |
 | Phase 6 — Production audit and Google recovery | Code complete; operational recovery partial | PR #264 merged as `af6798f70576d1c811ed12ace3b1099133f2b3cd`; CI run #1206 passed on head `9de30af`. Audit validator and runbook corrected; Search Console URL Inspection and Validate Fix remain pending. |
-| F-003 — AI-ingestion Worker routes | Blocked | Deployed Worker exposes only the ASSETS binding; a production-grade rate-limiting binding is absent. Do not expose the routes without approval/configuration. |
+| F-003 — legacy AI-ingestion routes | Under architectural reassessment | Revised Priority 3 plan in `PLAN.md`: audit actual route/UI usage and compare with existing ingestion, manual paste, deterministic parsing, parsing audit, and direct Claude/ChatGPT-to-Supabase batch operations. Do not restore routes or provision rate limiting unless the audit proves a retained endpoint is required. |
 | F-004 — CORS | Done | PR #261 included in #262; nine handlers corrected and regression test passed. |
 | Whole-codebase security review | Partial | F-011 dependency vulnerabilities resolved in PR #265; F-003 remains blocked pending approval for a Cloudflare rate-limiting binding. Independent review unavailable. |
 | Final integration into main | Done | PR #262 merged; production deployment and representative public routes verified. PR #263 added post-release evidence. |
@@ -367,12 +367,13 @@ The original six-phase SEO plan is implemented, but the whole-codebase review st
 - Cloudflare hosted Preview deployed successfully for PR #261. No production environment settings, database policies, secrets or DNS were changed.
 - **Phase 7 complete: F-004 resolved.**
 
-## F-003 — AI-ingestion Worker route parity — blocked
+## F-003 — legacy AI-ingestion routes — under architectural reassessment
 
-- **Status: Open / blocked by production rate-limiting prerequisite.** The three routes remain absent from Worker dispatch: `/api/pipeline/parse-markdown`, `/api/pipeline/bulk-ingest-ai`, `/api/pipeline/bulk-audit-ai`.
-- The existing Express handlers require authenticated admin access, Gemini API calls, request-size limits and AI rate limiting. The current Worker has no configured Cloudflare rate-limiting binding for these endpoints.
-- Ruling: do not expose the AI endpoints without a production-grade rate limiter; an isolate-local in-memory limiter is not reliable across Worker isolates. Provisioning/configuring a Cloudflare rate-limiting binding is an environment/security setting change, which is on the explicit stop list.
-- Code port and route registration are deferred until the required rate-limiting binding can be approved and provisioned. No secret was accessed and no production environment setting was changed.
+- The three routes remain absent from Worker dispatch: `/api/pipeline/parse-markdown`, `/api/pipeline/bulk-ingest-ai`, `/api/pipeline/bulk-audit-ai`.
+- Their absence is not, by itself, a requirement to restore them. The revised Priority 3 plan in `PLAN.md` first audits route callers, legacy handlers, console UI, external workflows and overlap with existing automated ingestion, manual paste, deterministic parsing and the existing parsing-audit workflow.
+- The approved direction is to use Claude or ChatGPT as external batch-processing operators through their existing direct Supabase connections, subject to verification of actual permissions. No model API, inference server, AI Worker endpoint or new admin UI is planned by default.
+- Do not expose any retained Worker endpoint without appropriate authentication, validation, request-size controls and production-grade rate limiting. Do not provision a Cloudflare rate-limiting binding unless a retained endpoint is shown to require it and the user explicitly approves the environment change.
+- Route decisions (KEEP / REPLACE / REMOVE / DEFER) are pending the read-only audit. No route, UI, production setting or warning data has been changed.
 
 
 ## Final integration review — 2026-12-18
@@ -403,3 +404,12 @@ The original six-phase SEO plan is implemented, but the whole-codebase review st
 - **Correction to the earlier final-integration snapshot:** PR #262 is merged and production is deployed. The earlier line saying it was open/not merged describes the pre-merge state only.
 - Still pending: execute `npm run seo:production-audit` end-to-end (the session had no local shell/worktree); perform Search Console URL Inspection and Validate Fix (private affected-URL samples/account access unavailable); manually verify the JavaScript-driven live map and current warning data in a real browser.
 - F-003 remains blocked pending approval/provisioning of the Cloudflare rate-limiting binding required before exposing the AI-ingestion Worker endpoints.
+
+
+## Priority 3 plan revision — 2026-12-19
+
+- Added `PLAN.md` as the canonical Priority 3 execution plan on `build/integration`.
+- The plan supersedes the assumption that F-003 must be resolved by restoring the three legacy AI routes. First audit their actual callers and capabilities against the existing automated ingestion, manual paste, deterministic parser and parsing-audit workflow.
+- Claude and ChatGPT are treated as external AI operators using their existing direct Supabase connections; no API integration, inference runtime, new AI endpoint or dedicated AI console is planned by default.
+- First milestone is read-only repository/database architecture audit, route/UI decision matrix and a model-neutral NAVAREA AI Processing Kit. Batch proposals must be validated and pass through controlled approval; original warnings and human-approved data remain protected.
+- No application code, production database, Cloudflare setting, route, console UI or warning data was changed as part of this plan update.
