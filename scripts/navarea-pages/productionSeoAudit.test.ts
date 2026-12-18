@@ -45,6 +45,22 @@ describe('production SEO audit helpers', () => {
     })).toEqual([]);
   });
 
+  it('accepts additional valid robots directives alongside index and follow', () => {
+    const url = 'https://navarea.helmology.com/';
+    const html = [
+      '<link rel="canonical" href="' + url + '">',
+      '<meta name="robots" content="index, follow, max-image-preview:large">'
+    ].join('');
+
+    expect(validateIndexablePage({
+      url,
+      status: 200,
+      responseUrl: url,
+      headers: new Headers({ 'content-type': 'text/html; charset=utf-8' }),
+      html
+    })).toEqual([]);
+  });
+
   it('detects noindex headers, wrong canonicals and missing warning content', () => {
     const url = 'https://navarea.helmology.com/navarea/IV/warning/1157-21';
     const issues = validateIndexablePage({
