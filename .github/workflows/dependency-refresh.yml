@@ -1,9 +1,9 @@
 name: Temporary dependency lockfile refresh
 
 on:
-  push:
+  pull_request:
     branches:
-      - chore/dependency-remediation-p2
+      - build/integration
 
 permissions:
   contents: write
