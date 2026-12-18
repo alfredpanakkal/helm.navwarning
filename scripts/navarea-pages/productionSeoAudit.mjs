@@ -59,7 +59,11 @@ export function validateIndexablePage({
   if (!/text\/html/i.test(readHeader(headers, 'content-type'))) {
     issues.push('Content-Type must be text/html');
   }
-  if (!allowNoindexHeader && /\bnoindex\b/i.test(readHeader(headers, 'x-robots-tag'))) {
+  const xRobotsTag = readHeader(headers, 'x-robots-tag');
+  if (/\bnofollow\b/i.test(xRobotsTag)) {
+    issues.push('X-Robots-Tag header contains nofollow');
+  }
+  if (!allowNoindexHeader && /\bnoindex\b/i.test(xRobotsTag)) {
     issues.push('X-Robots-Tag header contains noindex');
   }
 
