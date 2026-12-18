@@ -41,7 +41,15 @@ export function parseSitemapUrls(xml, expectedOrigin) {
   return urls;
 }
 
-export function validateIndexablePage({ url, fetchUrl = url, status, responseUrl, headers, html }) {
+export function validateIndexablePage({
+  url,
+  fetchUrl = url,
+  status,
+  responseUrl,
+  headers,
+  html,
+  allowNoindexHeader = false
+}) {
   const issues = [];
   const expectedResponseUrl = fetchUrl || url;
   if (status !== 200) issues.push('HTTP status must be 200; received ' + status);
@@ -51,7 +59,7 @@ export function validateIndexablePage({ url, fetchUrl = url, status, responseUrl
   if (!/text\/html/i.test(readHeader(headers, 'content-type'))) {
     issues.push('Content-Type must be text/html');
   }
-  if (/\bnoindex\b/i.test(readHeader(headers, 'x-robots-tag'))) {
+  if (!allowNoindexHeader && /\bnoindex\b/i.test(readHeader(headers, 'x-robots-tag'))) {
     issues.push('X-Robots-Tag header contains noindex');
   }
 
