@@ -44,3 +44,13 @@ Use this checklist before anyone considers a model-generated proposal for the ex
 - [ ] Any eventual proposal is inserted only through a separately approved least-privilege path.
 - [ ] The existing protected `apply_approved` workflow is used for applying approved changes.
 - [ ] Pending, approved and applied proposal rows not in scope were left unchanged.
+
+
+## Backend validator-specific checks
+
+- [ ] `unplotted_reason` is one of the existing allowed values: `no_coordinates`, `parse_failure`, `meta_list`, `text_unavailable`, `empty_stub`, `cancellation_only`, `truncated_clause`, `missing_hemisphere`, `duplicate_of`, `validation_failed`, `no_valid_geometry`.
+- [ ] AI proposal uses a meaningful non-empty `unplotted_reason`; do not use null/empty even though the database validator permits them.
+- [ ] `categories` is a non-empty list of valid canonical keys/compatibility aliases. The current backend validator checks only list type, so a human must verify every token.
+- [ ] Confidence is between 0 and 1.
+- [ ] Proposal status is pending until a human explicitly approves it.
+- [ ] Current `updated_at` and original field value still match the proposal snapshot.
