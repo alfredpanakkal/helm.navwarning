@@ -58,7 +58,7 @@ Three public themes via `data-theme`: light (default), dark, night. Each re-maps
 ## 6. Technical architecture
 
 - **Build**: Vite multi-input build (`index.html`, `admin.html`, `console.html`), Tailwind 4 via `@tailwindcss/vite`, React via `@vitejs/plugin-react`, `@` alias to repo root.
-- **Hosting**: Vercel (`vercel.json`: cleanUrls, redirects `/about` and `/sources` → `/?tab=info`, tile rewrites through the single `/api/tiles` function, `X-Frame-Options: DENY` + `noindex` on `/admin` and `/console`). Self-hosted Express (`server.ts`) parity exists for dev.
+- **Hosting**: Cloudflare Workers + Static Assets (`wrangler.jsonc` and `worker/index.ts`); the Worker dispatches production API modules and static HTML/assets are served from the Assets binding. `server.ts` Express parity exists for local development only. `vercel.json` is legacy metadata, not the production host.
 - **Data**: Supabase Postgres (PostGIS). Reads with the anon key (RLS SELECT-only); writes through the `upsert_nav_warning` RPC / service role. The map renders only the `nav_warnings_active_spatial` view. See `docs/supabase-backend-contract.md`.
 
 ## 7. Component boundaries

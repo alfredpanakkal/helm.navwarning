@@ -260,3 +260,20 @@ Workflow: GitHub Actions run `50120127150` (PR #253 head `5a237395b303d75be9278e
 - Fetched preview `robots.txt`, `sitemap.xml`, homepage and generated warning detail `/navarea/II/warning/340-26`; public metadata and warning content were present.
 - No warning records, parser logic, Supabase schema/RLS, source registry, production settings, DNS or secrets changed.
 - **Phase 5 started:** existing PR #257, branch `seo/phase5-structured-data`.
+
+
+## Phase 5 completion — 2026-12-18
+
+- **Status: Done.** Fresh replacement PR #259 merged into `build/integration` as squash commit `09aff7006d59d24b854543769e6ca768ca96fa13`.
+- CI run #1174 completed successfully after rerunning the Node verification job: Bun frozen-lockfile install, Node dependency install, TypeScript, Vitest, production build, Cloudflare Worker bundle, sitemap validation, local Worker smoke, SEO policy validation, public portal browser tests and authenticated console accessibility/reflow tests all passed.
+- Cloudflare hosted Preview deployed for the replacement branch. Its robots.txt, sitemap.xml, homepage Dataset metadata and About source-rights notice were fetched and verified.
+- Dataset `conditionsOfAccess` and `usageInfo` are source-aware. No blanket Dataset `license` is asserted because third-party bulletin reuse rights remain source-specific.
+- Old PR #257 closed after replacement PR #259 was merged. Its branch was preserved.
+- **Phase 6 started:** fresh branch `seo/phase6-production-recovery-fresh` created from the updated integration branch.
+
+## Phase 6 — Production audit and Google recovery
+
+- **Status: In progress.** Fresh replacement PR is being prepared from the latest integration head, not stale PR #258.
+- Scope: read-only production/preview SEO audit, testable sitemap/page validators, Search Console recovery runbook, and accurate Cloudflare hosting documentation.
+- Verification gate: CI, full browser suites, Cloudflare hosted Preview, then run the audit against the preview. Production audit remains read-only and will not change DNS, hosting, secrets, Worker settings, database or indexing configuration.
+- Local npm install/lint/test/build cannot be executed in this session because no local repository shell/worktree is available; GitHub Actions is the verification environment.
