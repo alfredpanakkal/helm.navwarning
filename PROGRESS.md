@@ -293,3 +293,20 @@ Workflow: GitHub Actions run `50120127150` (PR #253 head `5a237395b303d75be9278e
 ## Additional whole-codebase remediation — pending
 
 The original six-phase SEO plan is implemented, but the whole-codebase review still records F-003 (Major missing AI-ingestion Worker routes) and F-004 (Minor CORS wildcard + credentials). These are being treated as separate remediation workstreams, isolated from the SEO PRs. No production database/security settings will be changed.
+
+
+## Additional remediation — F-004 CORS policy — 2026-12-18
+
+- **Status: Done.** PR #261 merged into `build/integration` as squash commit `59079c4b37393a47d971cd5d70bf4e8f6f6aa40b`.
+- Added repository-wide source-policy regression test `api/corsPolicy.test.ts`. First CI run #1179 produced the expected RED result: all nine affected API handlers were detected; 492 existing tests passed, one expected failure remained.
+- Removed `Access-Control-Allow-Credentials: true` from all nine API handlers while preserving wildcard origin and allowed request headers. The APIs use explicit Bearer tokens or public requests, not browser cookie credentials; no origin reflection was added.
+- CI run #1180 passed: TypeScript, Vitest (49 files; 493 passed; one expected failure), production build, Worker bundle, sitemap validation, Worker route smoke, SEO policy validation, public browser tests and authenticated console reflow/accessibility tests.
+- Cloudflare hosted Preview deployed successfully for PR #261. No production environment settings, database policies, secrets or DNS were changed.
+- **Phase 7 complete: F-004 resolved.**
+
+## F-003 — AI-ingestion Worker route parity — blocked
+
+- **Status: Open / blocked by production rate-limiting prerequisite.** The three routes remain absent from Worker dispatch: `/api/pipeline/parse-markdown`, `/api/pipeline/bulk-ingest-ai`, `/api/pipeline/bulk-audit-ai`.
+- The existing Express handlers require authenticated admin access, Gemini API calls, request-size limits and AI rate limiting. The current Worker has no configured Cloudflare rate-limiting binding for these endpoints.
+- Ruling: do not expose the AI endpoints without a production-grade rate limiter; an isolate-local in-memory limiter is not reliable across Worker isolates. Provisioning/configuring a Cloudflare rate-limiting binding is an environment/security setting change, which is on the explicit stop list.
+- Code port and route registration are deferred until the required rate-limiting binding can be approved and provisioned. No secret was accessed and no production environment setting was changed.
