@@ -1,3 +1,21 @@
+function readHeader(headers, name) {
+  if (headers && typeof headers.get === 'function') return headers.get(name) || '';
+  if (!headers || typeof headers !== 'object') return '';
+  const key = Object.keys(headers).find((candidate) => candidate.toLowerCase() === name.toLowerCase());
+  return key ? String(headers[key] || '') : '';
+}
+
+function getMetaContent(html, name) {
+  const matches = Array.from(String(html || '').matchAll(/<meta\b[^>]*>/gi), (match) => match[0])
+    .filter((tag) => {
+      const match = tag.match(/\bname=["']([^"']+)["']/i);
+      return match && match[1].toLowerCase() === name.toLowerCase();
+    });
+  if (matches.length !== 1) return { value: '', count: matches.length };
+  const content = matches[0].match(/\bcontent=["']([^"']*)["']/i);
+  return { value: content ? content[1] : '', count: matches.length };
+}
+
 export function parseSitemapUrls(xml, expectedOrigin) {
   const urls = Array.from(String(xml || '').matchAll(/<loc>([^<]+)<\/loc>/g), (match) => match[1]);
   if (!urls.length) throw new Error('Sitemap contains no URL entries');
@@ -21,24 +39,6 @@ export function parseSitemapUrls(xml, expectedOrigin) {
   }
 
   return urls;
-}
-
-function readHeader(headers, name) {
-  if (headers && typeof headers.get === 'function') return headers.get(name) || '';
-  if (!headers || typeof headers !== 'object') return '';
-  const key = Object.keys(headers).find((candidate) => candidate.toLowerCase() === name.toLowerCase());
-  return key ? String(headers[key] || '') : '';
-}
-
-function getMetaContent(html, name) {
-  const matches = Array.from(String(html || '').matchAll(/<meta\b[^>]*>/gi), (match) => match[0])
-    .filter((tag) => {
-      const match = tag.match(/\bname=["']([^"']+)["']/i);
-      return match && match[1].toLowerCase() === name.toLowerCase();
-    });
-  if (matches.length !== 1) return { value: '', count: matches.length };
-  const content = matches[0].match(/\bcontent=["']([^"']*)["']/i);
-  return { value: content ? content[1] : '', count: matches.length };
 }
 
 export function validateIndexablePage({ url, fetchUrl = url, status, responseUrl, headers, html }) {
@@ -66,8 +66,15 @@ export function validateIndexablePage({ url, fetchUrl = url, status, responseUrl
   const robots = getMetaContent(html, 'robots');
   if (robots.count !== 1) {
     issues.push('Page must contain exactly one robots meta tag');
-  } else if (!/^index\s*,\s*follow$/i.test(robots.value.trim())) {
-    issues.push('Robots meta must be index, follow; received ' + robots.value);
+  } else {
+    const directives = robots.value.split(',').map((directive) => directive.trim().toLowerCase()).filter(Boolean);
+    const allowsIndexing = directives.includes('index')
+      && directives.includes('follow')
+      && !directives.includes('noindex')
+      && !directives.includes('nofollow');
+    if (!allowsIndexing) {
+      issues.push('Robots meta must allow index and follow without noindex or nofollow; received ' + robots.value);
+    }
   }
 
   const pathname = new URL(url).pathname;
