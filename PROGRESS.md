@@ -187,11 +187,11 @@ Workflow: GitHub Actions run `50120127150` (PR #253 head `5a237395b303d75be9278e
 
 | Phase | Status | Evidence | Remaining gate |
 |---|---|---|---|
-| 1 — Static-first warning-page routing | Partial | PR #253; run #1131 fully green, including local Wrangler Worker runtime smoke and both browser suites | Hosted Cloudflare Preview unavailable |
-| 2 — SEO directives and URL policy | Partial | PR #254; run #1138 fully green, including SEO-policy validation and both browser suites | Hosted Cloudflare Preview unavailable |
-| 3 — Sitemap and warning discovery | Partial | PR #255; run #1116 fully green, including both browser suites | Hosted Cloudflare Preview unavailable |
-| 4 — Warning-detail content safety | Partial | PR #256; run #1121 fully green, including both browser suites | Hosted Cloudflare Preview unavailable |
-| 5 — Structured data and Dataset rights | Partial | PR #257; run #1130 fully green, including structured-data build validation and both browser suites | Hosted Cloudflare Preview unavailable; source-rights limitation documented |
+| 1 — Static-first warning-page routing | Done | PR #253 merged as `a74a289`; CI run #1150 fully green; hosted Cloudflare Preview build and live page fetch passed | None |
+| 2 — SEO directives and URL policy | Partial | PR #254; run #1138 fully green, including SEO-policy validation and both browser suites | Hosted Preview must be rechecked after each branch receives the shared Wrangler `previews` block |
+| 3 — Sitemap and warning discovery | Partial | PR #255; run #1116 fully green, including both browser suites | Hosted Preview must be rechecked after each branch receives the shared Wrangler `previews` block |
+| 4 — Warning-detail content safety | Partial | PR #256; run #1121 fully green, including both browser suites | Hosted Preview must be rechecked after each branch receives the shared Wrangler `previews` block |
+| 5 — Structured data and Dataset rights | Partial | PR #257; run #1130 fully green, including structured-data build validation and both browser suites | Hosted Preview must be rechecked after each branch receives the shared Wrangler `previews` block; source-rights limitation documented |
 | 6 — Production verification and Google recovery | Partial | PR #258; run #1141 fully green, including both browser suites | Hosted Cloudflare Preview and private Search Console URL samples unavailable |
 
 ### Whole-codebase review status
@@ -199,7 +199,7 @@ Workflow: GitHub Actions run `50120127150` (PR #253 head `5a237395b303d75be9278e
 - F-003 remains an out-of-scope Major: production Worker AI ingestion endpoints are absent; fixing requires a separate API/auth/rate-limit migration phase.
 - F-004 remains a separate Minor CORS compatibility issue; changing the policy is outside this SEO plan.
 - F-005 remains intentionally unresolved as a blanket Dataset license because third-party bulletin reuse rights vary by source.
-- F-007 remains a release blocker: Cloudflare Workers Builds is configured for `main` only, so there is no hosted PR Preview for `build/integration`. Enabling it changes Cloudflare build/Preview environment settings and requires explicit approval under the user's stop list.
+- F-007 root cause was corrected in PR #253: Workers Previews were already enabled and per-branch preview entries existed; `wrangler.jsonc` lacked the required top-level `previews` block. The empty block and regression test are merged. Phase 1 hosted Preview deployed and its robots, sitemap, homepage, two static warning pages and missing-warning fallback were fetched successfully. Existing Phase 2–6 branches still need the shared config block in their own branch heads before their hosted previews can run.
 - F-008 remains a verification gap: private Google Search Console affected-URL samples are not available through the current integrations.
 - A fresh independent subagent reviewer and `/code-review` / `/security-review` commands are not available. The existing documented review is an author-side review, not an independent review.
 - Firecrawl production scraping was attempted but rejected because the connected account has no credits. Direct web retrieval of the production robots.txt, sitemap.xml and homepage was also inaccessible. Production HTTP/SEO status therefore remains unverified here; do not infer it from CI.
@@ -210,6 +210,18 @@ Workflow: GitHub Actions run `50120127150` (PR #253 head `5a237395b303d75be9278e
 - Leave PR #252 untouched while executing this SEO plan; track it as a separate task.
 
 ### Current execution decision
-- Resume at Phase 1 because no phase is marked Done until its PR is merged into the integration branch and its required preview gate is satisfied.
-- Do not merge any phase PR while the required hosted Preview is unavailable.
+- Phase 1 is complete. Resume at Phase 2 using existing PR #254; Phase 2–6 remain Partial until each PR is merged into `build/integration` after CI and hosted Preview verification.
+- Do not merge a phase PR until its own hosted Preview is deployed and its relevant routes are verified; Phase 1 has passed this gate.
 - Do not change Cloudflare build triggers, Preview settings, production configuration, DNS, secrets, Supabase schema or RLS without the required approval.
+
+
+## Phase 1 completion — 2026-12-18
+
+- **Status: Done.** PR #253 merged into `build/integration` with squash commit `a74a28995245722f46181c2f2327a5d70f70127f`.
+- Test-first regression: commit `8372ea24c842c9ce0fd5d3523a8d9fbe0d37db31` produced the expected RED result: missing `config.previews` (474 passed, 1 failed, 1 expected fail).
+- Minimal fix: commit `80bfdd11d86e5ae75b367e1c02efafb2b40f02ff` added `"previews": {}` to `wrangler.jsonc`.
+- Green CI: run #1150 succeeded. TypeScript, 476 Vitest tests (1 expected failure), production build, Wrangler dry-run, sitemap validation, local Worker smoke, public portal browser suite and authenticated console browser suite all passed. Frozen Bun lockfile job passed.
+- Hosted Cloudflare Preview build `2f77127e-deca-4bcd-98cf-a35ba85c69c6` succeeded. Verified preview URL: https://fix-warning-detail-static-routing-helm-navwarning.alfredpanakkal.workers.dev
+- Live preview fetch checks passed for `robots.txt`, `sitemap.xml`, homepage, two generated warning-detail pages, and the missing-warning fallback shell. The preview has no production secrets/bindings, so its dynamic homepage data table is empty; this is expected for this static SEO verification and no production data was exposed.
+- `build/integration` is now 9 commits ahead of `main`, 0 behind. `main` remains untouched.
+- **Phase 2 started:** existing PR #254, branch `seo/phase2-indexing-policy`. Its own branch still lacks the shared Wrangler `previews` block; add it before the hosted preview check.
