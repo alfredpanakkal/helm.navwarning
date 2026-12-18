@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { dispatchApiRequest, handleRequest, type WorkerEnv } from './index';
 import { getRuntimeEnv } from '../server/runtimeEnv';
@@ -13,6 +14,13 @@ afterEach(() => {
 });
 
 describe('Cloudflare Worker static routing', () => {
+  it('declares the required Wrangler Previews block for hosted branch deployments', () => {
+    const config = JSON.parse(readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8')) as {
+      previews?: Record<string, unknown>;
+    };
+    expect(config.previews).toEqual({});
+  });
+
   it('redirects the legacy sources URL', async () => {
     const { env, assetFetch } = createEnv();
     const response = await handleRequest(new Request('https://navarea.example/sources'), env);
