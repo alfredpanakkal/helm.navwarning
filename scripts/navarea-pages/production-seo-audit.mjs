@@ -1,8 +1,11 @@
-import { parseSitemapUrls, validateIndexablePage } from './productionSeoAudit.mjs';
+import { isCloudflarePreviewOrigin, parseSitemapUrls, validateIndexablePage } from './productionSeoAudit.mjs';
 
 const siteOrigin = 'https://navarea.helmology.com';
 const fetchOrigin = new URL(process.env.SEO_AUDIT_FETCH_ORIGIN || siteOrigin).origin;
-const isPreview = fetchOrigin !== siteOrigin;
+const isPreview = fetchOrigin !== siteOrigin && isCloudflarePreviewOrigin(fetchOrigin);
+if (fetchOrigin !== siteOrigin && !isPreview) {
+  throw new Error('SEO_AUDIT_FETCH_ORIGIN must be the production origin or an HTTPS *.workers.dev preview origin');
+}
 const timeoutMs = 15000;
 
 async function fetchChecked(url) {
