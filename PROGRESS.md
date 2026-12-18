@@ -453,3 +453,11 @@ The original six-phase SEO plan is implemented, but the whole-codebase review st
 - P3.2 decisions: remove the three AI bulk routes/UI; replace duplicate manual parser UI with the backend workflow link; replace legacy `save-warnings` writes with the existing Worker `/api/supabase/sync`; keep deterministic Markdown and structured file imports, backend ingestion/audit, and the Gemini diagnostic.
 - P3.7 will use TDD for the RPC fail-closed path, import routing, removal of direct browser writes and duplicate persistence.
 - Direct AI writes remain blocked because the connected Supabase SQL role is `postgres`; no production role/RLS changes are included.
+
+
+## Priority 3 phase update — P3.2 complete, P3.3 in review
+
+- **P3.2 — Done:** route/UI decision matrix merged in PR #267, squash commit `fff262e088d9b9ab3dcea839986812c1eda51bfb`. CI #1227 passed on PR head `6265a47`; Cloudflare preview reported deployed and Vercel preview succeeded. Main remains `13e07922154970325fb3b0c1d168ecb76bdf7c97`.
+- **P3.3 — Partial:** all seven model-neutral AI Processing Kit documents are authored under `docs/ai/`; PR and CI/preview verification remain.
+- The kit is read-only and outputs structured proposal JSON only. It does not write to Supabase, create warnings, modify geometry, approve proposals or apply corrections.
+- The existing backend's Gemini-first ingestion parser remains unchanged; no new AI API integration or model runtime was added.
