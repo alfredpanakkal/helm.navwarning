@@ -38,6 +38,10 @@ jobs:
       - name: Install Node Dependencies
         run: npm install --no-audit --no-fund
 
+      - name: Audit npm dependencies
+        if: github.event_name == 'pull_request' && github.base_ref == 'build/integration'
+        run: npm audit --audit-level=moderate
+
       - name: Typecheck TypeScript
         run: npx tsc --noEmit
 
@@ -58,6 +62,10 @@ jobs:
 
       - name: Validate public SEO indexing policy
         run: node scripts/navarea-pages/validate-seo-policy.mjs
+
+      - name: Audit live production SEO (read-only)
+        if: github.event_name == 'pull_request' && github.base_ref == 'build/integration'
+        run: npm run seo:production-audit
 
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
