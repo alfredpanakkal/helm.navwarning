@@ -98,3 +98,10 @@ The formal matrix is `docs/ai/ROUTE_DECISION_MATRIX.md`.
 ## P3.3 AI Processing Kit review — 2026-12-19
 
 The seven model-neutral documents under `docs/ai/` define read-only batch analysis and output proposals only. They explicitly prohibit direct database mutations through the current `postgres` connector, limit proposal fields to the existing backend allowlist, and preserve human approval and the protected apply workflow. F-016 remains blocked until a restricted production write identity/RPC is explicitly approved.
+
+
+## P3.4 Supabase write-gate disposition — 2026-12-19
+
+- F-016 remains **Blocked** for direct AI production writes. The current SQL connector is `postgres`; RLS on audit/proposal tables is not a boundary for that role.
+- The read-only batch lifecycle and future least-privilege design are documented in `docs/ai/SUPABASE_BATCH_OPERATIONS.md` and `docs/ai/WRITE_GATE_DESIGN.md`.
+- No production role/grant/RLS/function change was made. A restricted reader/proposer identity requires explicit approval before implementation.

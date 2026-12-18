@@ -443,7 +443,7 @@ The original six-phase SEO plan is implemented, but the whole-codebase review st
 | P3.7 — Approved architecture implementation | Not started | Remove redundant AI/manual console paths and unsafe persistence fallbacks; preserve deterministic/file imports; add regression tests. |
 | P3.8 — Regression verification and final review | Not started | Full CI, preview, independent review, whole-codebase findings and final integration PR remain. |
 
-**Current resume point:** P3.3. No production data, database schema/RLS, Cloudflare setting, secret, DNS or backend repository was changed.
+**Current resume point:** P3.4. No production data, database schema/RLS, Cloudflare setting, secret, DNS or backend repository was changed.
 
 
 ## Priority 3 phase update — P3.1 complete, P3.2 in review
@@ -461,3 +461,10 @@ The original six-phase SEO plan is implemented, but the whole-codebase review st
 - **P3.3 — Partial:** all seven model-neutral AI Processing Kit documents are authored under `docs/ai/`; PR and CI/preview verification remain.
 - The kit is read-only and outputs structured proposal JSON only. It does not write to Supabase, create warnings, modify geometry, approve proposals or apply corrections.
 - The existing backend's Gemini-first ingestion parser remains unchanged; no new AI API integration or model runtime was added.
+
+
+## Priority 3 phase update — P3.3 complete, P3.4 in review
+
+- **P3.3 — Done:** AI Processing Kit merged in PR #268, squash commit `baf7e9136f02e56479287d3394e80584f68ac17f`. CI #1230 passed on exact PR head `b4f2a1b`; Cloudflare preview deployed. Vercel's legacy preview failed due the free-plan daily deployment limit; no upgrade/spend was made.
+- **P3.4 — Partial:** read-only batch operations and future least-privilege write-gate design are documented in `docs/ai/SUPABASE_BATCH_OPERATIONS.md` and `docs/ai/WRITE_GATE_DESIGN.md`; PR/CI/preview remain.
+- No production role, grant, RLS, function, schema or warning data change was made. Direct AI writes remain blocked pending explicit approval.
