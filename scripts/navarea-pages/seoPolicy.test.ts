@@ -74,4 +74,26 @@ describe('public SEO indexing policy', () => {
       expect.stringContaining('Sitemap')
     ]));
   });
+
+  it('detects robots disallow patterns with wildcard path segments', () => {
+    const input = {
+      ...valid,
+      robotsText: valid.robotsText + 'Disallow: /navarea/*/warning/\\n'
+    };
+
+    expect(validateSeoPolicy(input)).toEqual(expect.arrayContaining([
+      expect.stringContaining('/navarea/IV/warning/1157-21')
+    ]));
+  });
+
+  it('detects X-Robots-Tag noindex patterns with wildcard path segments', () => {
+    const input = {
+      ...valid,
+      headersText: valid.headersText + '\\n/navarea/*/warning/*\\n  X-Robots-Tag: noindex, nofollow\\n'
+    };
+
+    expect(validateSeoPolicy(input)).toEqual(expect.arrayContaining([
+      expect.stringContaining('/navarea/IV/warning/1157-21')
+    ]));
+  });
 });
