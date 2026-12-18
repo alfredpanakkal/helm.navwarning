@@ -163,3 +163,14 @@ Current repository files implicated by the audit:
 - `src/components/__tests__/CsvUploaderViewAccessibility.test.tsx`
 
 No source code was changed in P3.1. P3.2 will formalise the route/UI decision matrix. P3.3–P3.6 will create and validate the read-only AI Processing Kit. P3.7 will implement only the approved cleanup and import-write safety fixes.
+
+
+## 7. Existing repository contracts cross-checked
+
+The audit also read `docs/PROJECT_KNOWLEDGE.md`, `docs/supabase-backend-contract.md` and `docs/deployment/cloudflare-workers.md`.
+
+- The Supabase backend contract explicitly requires manual imports to use the atomic `upsert_nav_warning` RPC; direct writes to `nav_warnings` or child geometry tables are prohibited because they can leave master and geometry data inconsistent.
+- The deployed Worker already exposes the admin-authenticated `POST /api/supabase/sync` endpoint for this purpose.
+- The production Worker is not an ingestion runtime. The separate `Helm.Warning.Backend` repository remains responsible for scrapers and manual ingestion.
+- The admin Gemini connectivity diagnostic is a separate operational check; it is not a requirement to retain bulk AI parsing routes.
+- Parser v3 files are explicitly marked unfinished but intentionally kept in `docs/PROJECT_KNOWLEDGE.md`. Priority 3 must not delete or replace those files.
