@@ -5,6 +5,49 @@ Repository: `alfredpanakkal/helm.navwarning`
 Integration branch: `build/integration`
 Started: 2026-12-18
 
+## Current execution status — 2026-12-18
+
+This table supersedes earlier historical phase snapshots below.
+
+| Area | Status | Evidence / remaining work |
+|---|---|---|
+| Phase 1 — Static-first routing | Done | PR #253 included in final integration PR #262; production warning-detail route verified. |
+| Phase 2 — SEO directives and canonical URLs | Done | PR #254 included in #262; production robots, sitemap and page canonicals verified. |
+| Phase 3 — Sitemap and discovery | Done | PR #255; 740 unique URLs, including all 709 generated warning pages, validated. |
+| Phase 4 — Warning-page content safety | Done | PR #256 included in #262; warning identifiers and JSON-LD escaping covered by regression tests. |
+| Phase 5 — Structured data and Dataset rights | Done | PR #259 included in #262; source-aware access/usage metadata and About rights notice verified. |
+| Phase 6 — Production audit and Google recovery | Partial | Exact production and Cloudflare Preview audit commands pass across 740 pages; Search Console URL Inspection and Validate Fix remain pending. |
+| F-003 — AI-ingestion Worker routes | Blocked | Deployed Worker exposes only the ASSETS binding; a production-grade rate-limiting binding is absent. Do not expose the routes without approval/configuration. |
+| F-004 — CORS | Done | PR #261 included in #262; nine handlers corrected and regression test passed. |
+| Whole-codebase security review | Partial | Dependency remediation is verified in an isolated checkout; separate PR still needs to be created and merged. Independent review unavailable. |
+| Final integration into main | Done | PR #262 merged; production deployment and representative public routes verified. PR #263 added post-release evidence. |
+| build/integration synchronization | Done | Non-rewriting two-parent sync commit `4f31e716e3c320670c924f83a00854bfb2f125e8`; retained integration history and latest main snapshots. |
+| PR #264 — SEO audit validator correction | In progress | Extended robots directives, preview noindex handling and nofollow checks implemented; production and preview audits pass locally. Final PR CI is running. |
+| Unrelated open PRs #251 and #252 | Preserved | Both remain open and untouched. |
+
+### Latest verification — isolated checkout
+
+The repository was downloaded as a public branch archive into an isolated Node workspace. This is not a persistent Git worktree. The exact toolchain used was Node 26, npm 10.9.9 and Bun 1.4.4.
+
+- `npm ci --no-audit --no-fund`: passed (431 packages installed).
+- `npm run lint`: passed (`tsc --noEmit`).
+- `npm test`: 49 test files passed; 496 tests passed and one existing expected failure remained.
+- `npm run build`: passed; generated 21 regional pages, 709 warning-detail pages and validated structured data for all 740 sitemap pages.
+- `npm run seo:production-audit`: passed against production; all 740 sitemap pages checked and the dynamic missing-warning fallback remained noindex.
+- `SEO_AUDIT_FETCH_ORIGIN=https://eb534639-helm-navwarning.alfredpanakkal.workers.dev npm run seo:production-audit`: passed against the hosted Cloudflare Preview; all 740 pages checked, production canonicals preserved and preview noindex headers verified.
+- `npm audit --audit-level=moderate`: zero vulnerabilities after removing the unused `@vercel/node` package and updating the affected dependency graph. The dependency changes are not yet committed; track them in a separate PR.
+- `bun install --frozen-lockfile` using Bun 1.4.4: passed.
+
+### Decisions and limitations
+
+- The initial dependency audit reported 18 vulnerabilities (2 critical, 9 high, 7 moderate). Source search found no `@vercel/node` imports and no `vercel.json`; production hosting is Cloudflare. Remove only the unused Vercel Node runtime, update Express/Vite/Zod within their existing major ranges, and regenerate both lockfiles. Do not use `npm audit fix --force`.
+- The exact production audit command receives HTTP 403 from GitHub-hosted Actions because the production sitemap is blocked from that runner. The same command passes from the isolated Node workspace. Do not make the production audit a mandatory GitHub runner step; keep it as a trusted manual/release check.
+- Cloudflare Preview intentionally adds `X-Robots-Tag: noindex`. The audit now permits this only in preview mode and requires the header to remain present; production still rejects noindex and all environments reject nofollow.
+- The live map was manually checked in a browser: 50 Leaflet tiles, 84 marker icons and 203 interactive geometry elements rendered; no JavaScript page errors were observed.
+- Google Search Console URL Inspection/Validate Fix cannot be completed without the private affected-URL samples and Search Console account access.
+- No independent reviewer, subagent, `/code-review` or `/security-review` tool is available. Review remains author-side; record this limitation rather than claiming independent approval.
+- Cloudflare rate-limiting binding provisioning is a production security/environment change. F-003 remains blocked pending explicit approval; no production setting, secret, DNS, database or warning data was changed.
+
 ## Step 0 — Baseline and takeover
 
 ### Repository instructions and project state
@@ -13,7 +56,7 @@ Started: 2026-12-18
 - `CLAUDE.md` did not exist.
 - Production architecture is Cloudflare Workers + Static Assets; warning data remains in Supabase and ingestion remains in the separate backend repository.
 - Repository `AGENTS.md` documents a maintainer-only merge policy and says maintainers must run lint/tests/UX smoke. The current user instruction requests automated phase merges; resolve this conflict by honoring the current user instruction only when required checks and preview evidence are available. Do not bypass branch protections or merge without evidence.
-- No local shell/worktree/CLI execution channel is available in this session. Dependency installation and local commands therefore cannot be run here; use GitHub Actions as the executable verification environment and record this limitation.
+- At initial takeover no checked-out repository worktree was available. A public branch archive was later run in an isolated Node workspace (Node 26/npm 10.9.9/Bun 1.4.4); GitHub Actions remains the integration/preview gate.
 
 ### Baseline verification evidence
 Workflow: GitHub Actions run `50120127150` (PR #253 head `5a237395b303d75be9278ef1a44eb4fec2f61aa4`).
