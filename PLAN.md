@@ -263,7 +263,7 @@ The formal evidence-backed disposition is in `docs/ai/ROUTE_DECISION_MATRIX.md`.
 - **REMOVE:** `/api/pipeline/parse-markdown` AI mode, `/api/pipeline/bulk-ingest-ai`, `/api/pipeline/bulk-audit-ai`, their console AI controls and client wrappers. Retain deterministic Markdown parsing and structured file-import tools.
 - **REPLACE:** legacy manual parser endpoints (`/api/pipeline/parse-manual`, `/api/ai/parse-jhod`, `/api/pipeline/parse-jhod-batch`) and `ManualParserView` with a link to the existing backend manual-ingest workflow.
 - **REPLACE:** `/api/supabase/save-warnings` and its client usage with the existing admin-authenticated Worker route `/api/supabase/sync`.
-- **KEEP:** backend ingestion, manual queue/workflow, deterministic parser, parsing audit and approval/apply pipeline; frontend deterministic Markdown and structured file import; Worker `/api/supabase/sync`; admin Gemini connectivity diagnostic.
+- **KEEP:** backend ingestion, manual queue/workflow, existing Gemini-first parser with deterministic fallback, parsing audit and approval/apply pipeline; frontend deterministic Markdown and structured file import; Worker `/api/supabase/sync`; admin Gemini connectivity diagnostic.
 - **P3.7 safeguards:** remove direct browser table-write fallback, make the atomic `upsert_nav_warning` RPC fail closed, remove non-atomic geometry fallback and duplicate import persistence. Add regression tests before implementation.
 - No direct AI production writes, new model API integration, new admin AI UI, migration or production RLS change is authorised by this plan.
 
