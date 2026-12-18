@@ -188,7 +188,7 @@ Workflow: GitHub Actions run `50120127150` (PR #253 head `5a237395b303d75be9278e
 | Phase | Status | Evidence | Remaining gate |
 |---|---|---|---|
 | 1 — Static-first warning-page routing | Done | PR #253 merged as `a74a289`; CI run #1150 fully green; hosted Cloudflare Preview build and live page fetch passed | None |
-| 2 — SEO directives and URL policy | Partial | PR #254; run #1138 fully green, including SEO-policy validation and both browser suites | Hosted Preview must be rechecked after each branch receives the shared Wrangler `previews` block |
+| 2 — SEO directives and URL policy | Done | PR #254 merged as `dd4b22a`; CI run #1161 fully green; hosted Preview and live robots/sitemap/warning-page fetch passed | None |
 | 3 — Sitemap and warning discovery | Partial | PR #255; run #1116 fully green, including both browser suites | Hosted Preview must be rechecked after each branch receives the shared Wrangler `previews` block |
 | 4 — Warning-detail content safety | Partial | PR #256; run #1121 fully green, including both browser suites | Hosted Preview must be rechecked after each branch receives the shared Wrangler `previews` block |
 | 5 — Structured data and Dataset rights | Partial | PR #257; run #1130 fully green, including structured-data build validation and both browser suites | Hosted Preview must be rechecked after each branch receives the shared Wrangler `previews` block; source-rights limitation documented |
@@ -210,7 +210,7 @@ Workflow: GitHub Actions run `50120127150` (PR #253 head `5a237395b303d75be9278e
 - Leave PR #252 untouched while executing this SEO plan; track it as a separate task.
 
 ### Current execution decision
-- Phase 1 is complete. Resume at Phase 2 using existing PR #254; Phase 2–6 remain Partial until each PR is merged into `build/integration` after CI and hosted Preview verification.
+- Phases 1 and 2 are complete. Resume at Phase 3 using existing PR #255; Phases 3–6 remain Partial until each PR is merged into `build/integration` after CI and hosted Preview verification.
 - Do not merge a phase PR until its own hosted Preview is deployed and its relevant routes are verified; Phase 1 has passed this gate.
 - Do not change Cloudflare build triggers, Preview settings, production configuration, DNS, secrets, Supabase schema or RLS without the required approval.
 
@@ -225,3 +225,15 @@ Workflow: GitHub Actions run `50120127150` (PR #253 head `5a237395b303d75be9278e
 - Live preview fetch checks passed for `robots.txt`, `sitemap.xml`, homepage, two generated warning-detail pages, and the missing-warning fallback shell. The preview has no production secrets/bindings, so its dynamic homepage data table is empty; this is expected for this static SEO verification and no production data was exposed.
 - `build/integration` is now 9 commits ahead of `main`, 0 behind. `main` remains untouched.
 - **Phase 2 started:** existing PR #254, branch `seo/phase2-indexing-policy`. Its own branch still lacks the shared Wrangler `previews` block; add it before the hosted preview check.
+
+
+## Phase 2 completion — 2026-12-18
+
+- **Status: Done.** PR #254 merged into `build/integration` as squash commit `dd4b22add40320c9358cfd48c9ce5c942cb506b7`.
+- Phase 2 branch was synchronized with the Phase 1 integration base using a non-rewriting merge commit; the final PR diff contained only Phase 2 policy changes.
+- Review finding F-009 (wildcard path matcher false negative) was fixed. The corrected tests failed against the original prefix-only matcher in run #1160 (2 targeted failures), then passed with the new matcher in run #1161.
+- Green CI run #1161: frozen Bun lockfile, TypeScript, 481 Vitest passed (1 expected fail), production build, Wrangler dry-run, sitemap validation (727 unique/prerendered/canonical/indexable URLs), local Worker smoke, SEO-policy validator, 48 public portal browser tests and 8 authenticated console accessibility/reflow tests.
+- Hosted Preview build `2a32d6ae-93df-4eea-9d5e-399af099aceb` succeeded. Preview URL: https://seo-phase2-indexing-policy-helm-navwarning.alfredpanakkal.workers.dev
+- Fetched hosted preview `robots.txt`, `sitemap.xml`, and a generated warning-detail page; expected crawl policy and content were present.
+- `build/integration` is 12 commits ahead of `main`, 0 behind. `main` remains untouched.
+- **Phase 3 started:** existing PR #255, branch `seo/phase3-sitemap-inventory`.
