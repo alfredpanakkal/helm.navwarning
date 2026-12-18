@@ -93,3 +93,8 @@ The formal matrix is `docs/ai/ROUTE_DECISION_MATRIX.md`.
 - **F-013:** decision complete — REPLACE `/api/supabase/save-warnings` and browser fallback with the existing admin-authenticated `/api/supabase/sync` route. Implementation remains P3.7.
 - **F-012/F-015:** fixes remain P3.7 (atomic RPC fail-closed and single persistence owner).
 - **F-016:** remains blocked pending explicit approval for a restricted production database role or narrowly scoped RPC. No direct AI writes are permitted in the interim.
+
+
+## P3.3 AI Processing Kit review — 2026-12-19
+
+The seven model-neutral documents under `docs/ai/` define read-only batch analysis and output proposals only. They explicitly prohibit direct database mutations through the current `postgres` connector, limit proposal fields to the existing backend allowlist, and preserve human approval and the protected apply workflow. F-016 remains blocked until a restricted production write identity/RPC is explicitly approved.
