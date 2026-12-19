@@ -539,11 +539,7 @@ export const CsvUploaderView: React.FC<CsvUploaderViewProps> = ({ onCommitWarnin
   };
 
   /**
-   * AI-Powered Bulk Ingestion & Triage Handler
-   * Feeds bulk data stream to Gemini to understand and accept valid notices, or reject corrupt/non-maritime inputs.
-   */
-  /**
-   * Parses Markdown content copied from maritime sites (CCG, Navareas, etc.)
+   * Parses Markdown content locally using the deterministic maritime bulletin parser.
    */
   const handleParseMarkdown = async () => {
     if (!markdownContent.trim()) return;
@@ -1058,7 +1054,7 @@ export const CsvUploaderView: React.FC<CsvUploaderViewProps> = ({ onCommitWarnin
             </div>
           )}
 
-          {/* Sub-View 2: ACCEPTED WARNINGS */}
+          {/* Staged warnings */}
           {parsedWarnings.length > 0 && (
             <div id="preview-panel-accepted" role="region" className="flex flex-col focus:outline-none">
               {/* Header Action Bar */}
