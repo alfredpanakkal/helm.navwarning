@@ -150,3 +150,11 @@ The seven model-neutral documents under `docs/ai/` define read-only batch analys
 - The separate `/api/admin/test-gemini` diagnostic and existing backend parsing/audit workflows remain.
 - Added `api/legacyAiBulkRoutesPolicy.test.ts` to prevent the removed routes/wrappers/UI from returning and verify deterministic Markdown stays.
 - PR #274 is stacked on #273/#272; CI is pending. No production Worker routes or Cloudflare bindings were added.
+
+
+### P3.7 CI verification update — 2026-12-19
+
+- F-014/manual workflow cleanup in PR #273: CI #1246 passed both jobs, including all 8 authenticated console reflow/accessibility tests.
+- F-003/AI bulk route and UI cleanup in PR #274: CI #1254 has passed Bun, TypeScript, Vitest, build, Worker bundle, sitemap, local Worker smoke, SEO and 48 public browser tests; authenticated console tests are pending.
+- One public snapshot-cache browser test timed out intermittently in earlier attempts; it passed in the latest PR #273 and #274 attempts.
+- Keep PRs open and stacked; no merge or production change has been made.
