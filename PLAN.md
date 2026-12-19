@@ -329,3 +329,18 @@ Proceed with isolated implementation PRs against `build/integration` for:
 The next implementation slice must add regression coverage for returned RPC errors, thrown RPC errors, authenticated Worker sync routing and absence of direct-write fallback. F-014 (manual parser UI/Express route removal) remains a separate follow-up slice to avoid coupling it to persistence safety.
 
 Do not alter warning parsing output, geometry semantics, Parser v3 files, production Supabase configuration/data or Cloudflare production bindings. Keep unrelated PRs and branches intact.
+
+
+## P3.7 manual workflow route cleanup — PR #273 (2026-12-19)
+
+A second isolated implementation slice is prepared on `refactor/p3-7-manual-workflow-link`, stacked on PR #272:
+
+- Replaces the duplicate manual parser console with a link to the existing backend manual-ingest workflow.
+- Removes the manual parser App handler and obsolete client wrappers for the manual and JHOD endpoints.
+- Removes the Express-only manual/JHOD parser routes.
+- Removes the legacy Express `/api/supabase/save-warnings` route after its only frontend caller was migrated to authenticated Worker sync in PR #272.
+- Adds a regression policy test for the route/client removal and the backend workflow link.
+
+The backend workflow and backend parser are retained. No backend repository, production data, schema, RLS, Cloudflare settings or secrets are changed.
+
+F-003 remains open: remove the three legacy AI bulk routes and their AI-only CSV/Markdown UI while retaining deterministic Markdown and structured file-import functionality. Do not remove the existing backend ingestion parser or Gemini diagnostic.

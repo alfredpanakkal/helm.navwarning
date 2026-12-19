@@ -80,3 +80,21 @@ No new dependency, AI inference endpoint, model API key, database migration or p
 The backend parser is not deterministic-first: `shared/gemini_navarea_parser.py` is Gemini-first for configured regions, with strict schema/grounding validation and deterministic rule-parser fallback; NAVAREA II is rule-first. This happens during ingestion. The public map and warning detail views do not invoke AI.
 
 Priority 3 removes the duplicate frontend AI tools but does not remove or replace the backend's existing Gemini ingestion parser/API key. Replacing ingestion-time Gemini with Claude/ChatGPT batch operations is out of scope until the read-only pilot and a restricted proposal-write path have been validated and separately approved.
+
+
+## 7. P3.7 implementation status — 2026-12-19
+
+### Manual workflow and legacy route cleanup (stacked PR #273)
+
+The implementation branch `refactor/p3-7-manual-workflow-link` is stacked on PR #272 and makes the following changes:
+
+- Replaces the duplicate `ManualParserView` with a minimal `ManualIngestWorkflowView` linking to the verified backend workflow `Helm.Warning.Backend/actions/workflows/manual-ingest.yml`.
+- Renames the console navigation entry from “Manual Parser” to “Manual Ingest”.
+- Removes the App-level manual parsing fallback and the client wrappers for `parseManualWarning`, `parseJhodWarning` and `parseJhodBatch`.
+- Removes the Express-only `/api/pipeline/parse-manual`, `/api/ai/parse-jhod` and `/api/pipeline/parse-jhod-batch` handlers.
+- Removes the obsolete Express-only `/api/supabase/save-warnings` handler after PR #272 moved the only application caller to the authenticated Worker `/api/supabase/sync` route.
+- Adds a source-policy regression test proving the old route handlers/client wrappers stay removed and the backend workflow link remains present.
+
+The backend manual-ingest workflow itself is unchanged. It supports manual `workflow_dispatch` with optional NAVAREA and `raw_text`, and its scheduled run drains the existing paste queue. The backend repository is not modified.
+
+PR #273 remains a separate implementation slice. The three AI bulk routes and their CSV/Markdown UI controls are still pending the F-003 follow-up; deterministic Markdown and structured file-import utilities remain in scope to keep.

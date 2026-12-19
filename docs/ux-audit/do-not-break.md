@@ -86,7 +86,7 @@ in the same PR — do not silently weaken a check.
 | 5.2 | Gate "Return to Map" escapes the locked route | Yes | test 8 |
 | 5.3 | Gate unlock works when a session token is stored | Yes | test 8 |
 | 5.4 | **Known bug F-02:** unlock reverts with no stored token — do not make this *worse*; fixing it is a separate task | Documented | `inventory.md` F-02 |
-| 5.5 | All six admin views render for an authenticated session (Pipeline / Manual Parser / Bulk Import / Audit Log / Evidence / Supabase Server — grouped under the Ingest / Trace / System sections since the 4-section IA) | Yes | test 9 |
+| 5.5 | All six admin views render for an authenticated session (Pipeline / Manual Ingest / Bulk Import / Audit Log / Evidence / Supabase Server — grouped under the Ingest / Trace / System sections since the 4-section IA) | Yes | test 9 |
 | 5.6 | Admin technical content stays admin-only (never appears in public surfaces) | Manual | inventory §8; re-check after any "promote to public" proposal |
 | 5.7 | Sources "Run Worker" and registry health data stay present | Yes (presence) | test 7 |
 
