@@ -1,6 +1,6 @@
 # Priority 3 — Historical pilot: preliminary audit triage
 
-**Status:** Partial — historical audit triage completed; model-comparison pilot blocked pending a safe source-text export  
+**Status:** Reviewed partial — controlled source-text sample evaluated; independent blind/model-comparison metrics remain unavailable  
 **Date:** 2026-12-19  
 **Source:** `Helm.Warning.Backend`, scheduled `Supabase Parsing Audit`, run `49891371003`  
 **Mode:** `audit_only`  
@@ -78,3 +78,49 @@ Once the sample is available, run the same versioned prompt independently in Cla
 - **P3.7 code cleanup:** do not start until P3.6 has been reviewed and its safe pilot gate is satisfied, as required by `PLAN.md`.
 
 No production data, schema, RLS, role, secret, backend code or Cloudflare setting was changed for this report.
+
+
+## 7. Controlled source-text sample review — 2026-12-19
+
+A controlled 20-record export and separate evaluation inputs were supplied for read-only review:
+
+| Artifact | SHA-256 | Use |
+|---|---|---|
+| Original 20-record export | `b349144061a41dcb26cf5596f872f90e12ea2725f3c13e21bbaed56f225ace32` | Dataset integrity / excluded-record trace |
+| 19-record evaluator input | `f1646db7756fc4dcede7f5f696758dc82ff472298436e5f1b7419df9b67d5b78` | Structural and source-text review |
+
+The evaluator input contains 19 unique records, all with raw text. Its IDs match the original export minus `NAVAREA II 358/26`, which had already received an `AI_CORRECTION_APPLIED` audit event and was correctly excluded from the input. The separate reference file contains 15 review cases, all represented in the input. The synthetic missing-hemisphere fixture is separate and is not included in production-sample metrics.
+
+Structural review found 41 geometry entries: 32 Point, 7 Polygon, 1 LineString and 1 MultiPolygon. Coordinate ranges were within longitude/latitude bounds; no too-short or unclosed polygon rings were found. Three records in the 19-record input have no geometry: AUSCOAST G 303/26 (cancelled), AUSCOAST G 352/26 (active bounded area), and NAVAREA XI 0513/26 (cancellation/conclusion-only). Structural validity is not proof of nautical correctness.
+
+### Geometry and source-semantics findings
+
+| Warning | Assessment | Required handling |
+|---|---|---|
+| NAVAREA IX 299/24 | Text describes a bounded area with 10 positions; stored geometry is an open LineString. | Human review; do not auto-convert to Polygon. |
+| NAVAREA X 140/26 | Text specifies 85 NM either side of a four-position line; stored polygon joins/closes the centreline positions and does not encode the corridor width. | Human review; preserve centreline and explicit half-width semantics. |
+| NAVAREA VII 375/26 | Eleven rig positions and an explicit 4 NM exclusion zone are represented as unbuffered points. | Human review; no inferred buffer or geometry rewrite. |
+| NAVAREA XIX 139/26 | Two distinct danger areas (9 + 4 positions) are represented as 13 points. | Human review; retain separate area semantics. |
+| NAVAREA VIII 961/26 | “In vicinity of” nine positions is represented as a polygon without explicit boundary wording. | Human review; polygon inference is not established by the source. |
+| AUSCOAST G 352/26 | Active bounded area is described by latitude/longitude ranges but has no geometry. | High-priority extraction/plotting gap; do not publish an inferred geometry. |
+
+Buffer semantics also need review for NAVAREA IX 042/24 and NAVAREA VIII 1056/26 (stored 1 NM buffers not explicit in the supplied text), and AUSCOAST D 336/26 (1 NM is described as buoy-placement tolerance while 2.5 NM is a requested clearance; neither should automatically be treated as a geometry radius).
+
+The review did **not** classify NAVAREA XI 0504/26 as a defect: the repository geometry specification accepts GeoJSON MultiPolygon and maps it to the existing POLYGON feature type. NAVAREA XI 0513/26 has no new position/area and its missing geometry is appropriate for a cancellation/conclusion-only notice. NAVAREA II 360/26's sector polygon remains plausible but needs numerical verification of centre, radius, bearings and orientation. NAVAREA IX 050/26 contains replacement characters in a vessel name; this is an encoding issue, not proof of coordinate extraction failure.
+
+### Evaluation integrity and limits
+
+This was an **unblinded internal review**, not a blind benchmark. The assistant had previously seen the manifest/reference findings in this conversation. The input metadata flags describing a blind evaluator do not make this session blind. Do not report a model accuracy score or claim Claude-versus-ChatGPT comparison.
+
+The structural checks did not independently reproduce every coordinate-to-raw-text comparison. The user reported having checked coordinate correspondence, but this review does not claim to have repeated that verification. Source/source_url were null on all 19 input records; source_date was null on 18. Those are provenance limitations, not automatically parsing defects.
+
+The synthetic missing-hemisphere fixture is correctly labelled non-production. Its expected safe outcome is no hemisphere inference, no geometry creation and human review.
+
+The supplied audit-only ZIP is a separate production audit artifact: run `49891371003` examined 1,445 records and reported 8 findings (7 informational historical cancelled Tier-A records without geometry; 1 `MISSING_HEMISPHERE_UNRESOLVED` for NAVAREA IX 338/23), with zero proposals, zero applies and zero failures. The ZIP does not contain enough raw text/current geometry to independently re-evaluate IX 338/23; keep it separate from the 19-record pilot.
+
+### Gate decision
+
+- **GO for P3.7:** narrowly scoped, non-parser architecture hardening that makes existing writes fail closed, routes imports through the authenticated Worker sync endpoint, and removes duplicate persistence ownership. These changes do not alter parser output or geometry.
+- **NO-GO:** AI geometry writes, automatic geometry repair, inferred buffers/corridors/sectors, direct AI database writes, approval/apply automation or production corrections.
+- **P3.6 remains partial:** a fresh independent model/session and a genuinely blind comparison with retained raw outputs, model/version/date and checksums are still needed for model-accuracy claims.
+- No live production database was queried or modified during this sample review. No roles, RLS, schema, secrets, Cloudflare settings or warning records were changed.
