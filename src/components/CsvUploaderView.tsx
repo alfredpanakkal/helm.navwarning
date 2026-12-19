@@ -1050,7 +1050,7 @@ export const CsvUploaderView: React.FC<CsvUploaderViewProps> = ({ onCommitWarnin
 
           {/* Staged warnings */}
           {parsedWarnings.length > 0 && (
-            <div id="preview-panel-accepted" role="region" className="flex flex-col focus:outline-none">
+            <div id="preview-panel-accepted" role="region" aria-label="Staged warnings preview" className="flex flex-col focus:outline-none">
               {/* Header Action Bar */}
               <div className="p-4 border-b-2 border-gw-primary flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gw-bg">
                 <div>
