@@ -195,3 +195,24 @@ The seven model-neutral documents under `docs/ai/` define read-only batch analys
 - No fresh-context subagent or separate-session reviewer is available in this environment. The code was reviewed directly against the plan and repository guidance; this is not an independent review.
 - No `/code-review` or `/security-review` command is available. Cloudflare Worker runtime and Supabase guidance were consulted.
 - The only unresolved Major finding is F-018, which requires explicit approval for a production Cloudflare security-setting change.
+
+
+## P3.8 remediation status update — 2026-12-20
+
+PR #276 merged as `1518bb492772f03d2f4394d18e61797d0e0fc01b`. CI run #1273 completed successfully for both Node/TypeScript and Bun jobs. Cloudflare reported the PR preview deployed. Vercel preview failure is ignored because Vercel is not the active hosting platform.
+
+| ID | Severity | File / line | Problem | Fix / decision | Status |
+|---|---|---|---|---|---|
+| F-017 | Major | `worker/index.ts:84-130,211` | Unbounded Worker API request-body buffering. | 2 MiB streaming cap, Content-Length precheck, HTTP 413 and regression test. | **Fixed and CI-verified in #276.** |
+| F-018 | Major | Cloudflare zone `helmology.com`, `http_ratelimit` ruleset; retained Worker admin routes | No production route-specific rate limit for the sync/Gemini diagnostic admin paths. | Needs an approved Cloudflare zone rate-limit rule or approved Worker rate-limiting binding. No production security setting changed. | **Open — explicit approval required.** |
+| F-019 | Major | `server.ts:250,981-1008` | Local Express sync ignored submitted payload and synced memory snapshot. | Shared payload parser; local route now uses submitted collections and uses memory only when the request body/collection is absent; 2 MiB route parser. | **Fixed and CI-verified in #276.** |
+| F-020 | Major | `api/supabase/sync.ts`, `api/supabase/syncPayload.ts` | Malformed sync collections/records were silently accepted/coerced. | Shared runtime validation rejects invalid object/array shapes, warning IDs, raw text and spatial geometry container. | **Fixed and CI-verified in #276.** |
+| F-021 | Major | `src/lib/supabaseServer.ts`, `src/services/api.ts`, `src/components/CsvUploaderView.tsx` | Partial per-warning RPC writes were reported as zero and not disclosed to users. | Preserve successful counts, return them to client, update local state for persisted prefix and explain safe retry; regression tests added. | **Fixed and CI-verified in #276.** |
+
+### Review limitations
+
+- No fresh-context reviewer/subagent or separate-session reviewer is available in the current connected environment. This direct review is not independent.
+- No `/code-review` or `/security-review` command is available.
+- The full repository still needs an independent review before merging the integration branch into `main`.
+- F-018 remains open because implementing it would modify production Cloudflare security configuration and explicit approval has not been given.
+- P3.6 remains pending a new blind sample and independent answer-key preparation/scoring.
