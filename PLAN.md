@@ -307,7 +307,7 @@ The kit is deliberately **read-only**. It reviews existing records and emits pro
 - The preliminary dispositions are recorded in `docs/ai/PILOT_REPORT.md`: seven `no_change`; one `needs_human_review`. No proposal is made because the artifact omits raw text and a current record snapshot.
 - This is not the full P3.6 model-comparison pilot. Coordinate/geometry/category/date accuracy and Claude-vs-ChatGPT performance cannot be measured without original source text and human-verified references.
 - Full pilot is blocked until 10–20 representative warning records can be supplied through a genuinely read-only identity or controlled export. The current SQL connector is `postgres` and must not be used for AI batch processing or writes.
-- P3.7 implementation remains gated on completion/review of the full pilot. No production data, schema, RLS, credentials or backend code was changed.
+- P3.7 remains gated on review of the P3.6 pilot and an explicit safe-scope decision. The unblinded sample review permits only the non-parser persistence hardening recorded below; the comparative model-accuracy pilot remains open. No production data, schema, RLS, credentials or backend code was changed.
 
 
 ## P3.6 review gate disposition — 2026-12-19
