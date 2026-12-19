@@ -475,3 +475,12 @@ The original six-phase SEO plan is implemented, but the whole-codebase review st
 - **P3.4 — Done:** safe Supabase batch operations and write-gate design merged in PR #269, squash commit `31e049038579270a4f3eac1532b1b9939af8e710`. CI #1232 passed; Cloudflare preview deployed. Vercel legacy preview hit the free-plan daily deployment limit; no spend or upgrade.
 - **P3.5 — Partial:** exact validation matrix and human approval workflow are authored on the P3.5 branch; PR/CI/preview remain.
 - The existing backend validator allows only four proposal fields and rechecks evidence, current values and `updated_at`; geometry/lifecycle changes remain excluded. Human approval and protected apply are mandatory.
+
+
+## Priority 3 phase update — P3.5 complete, P3.6 partial
+
+- **P3.5 — Done:** PR #270 merged into `build/integration` as squash commit `2a31dfe8398d7218e9726c58d31345ce56324904`. Exact PR-head CI run #1234 passed both Bun frozen-lockfile and Node/TypeScript verification jobs; no outstanding review threads remained.
+- **P3.6 — Partial:** reviewed backend audit artifact from run `49891371003`: complete `audit_only` scan of 1,445 warnings; 8 findings; 0 proposals; 0 applied. Seven findings are informational cancelled historical warnings without geometry; one is an unresolved missing-hemisphere warning.
+- Added `docs/ai/PILOT_REPORT.md` with conservative dispositions and explicit limitations. The artifact omits original raw text and current snapshots, so it cannot support a model-accuracy or Claude-versus-ChatGPT comparison.
+- Full P3.6 remains blocked pending a 10–20-record source-text export from a genuinely read-only identity or controlled operator export. The current connector is `postgres`; it is not used for AI batch processing or writes.
+- P3.7 remains gated. No production warning data, schema, RLS, credentials, backend code or Cloudflare settings changed.
