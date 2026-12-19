@@ -289,57 +289,13 @@ export async function syncWarningsToSupabase(warnings: NavWarning[]): Promise<{
         .map(toRpcGeometry)
         .filter((g: any): g is NonNullable<ReturnType<typeof toRpcGeometry>> => g !== null);
 
-      // Atomic master + geometry write via RPC (deletes+reinserts children in one transaction)
-      let ok = false;
-      try {
-        await client.rpc('upsert_nav_warning', { p_payload: { master, geometries } });
-        ok = true;
-      } catch (rpcErr: any) {
-        console.warn('upsert_nav_warning RPC failed; falling back to direct upsert:', rpcErr?.message || rpcErr);
-      }
-
-      if (!ok) {
-        const { error } = await client.from('nav_warnings').upsert(master, { onConflict: 'canonical_id' });
-        if (error) {
-          console.error('Supabase nav_warnings upsert error:', error.message);
-          return {
-            success: false,
-            insertedCount: inserted,
-            childCounts: { geometries: 0, entities: 0, schedules: 0, charts: 0, cancellations: 0 },
-            error: 'nav_warnings: ' + error.message,
-          };
-        }
-        if (geometries.length > 0) {
-          const { data: got } = await client.from('nav_warnings').select('id').eq('canonical_id', canonicalId).single();
-          if (got?.id) {
-            await client.from('nav_warning_geometries').delete().eq('warning_id', got.id);
-            const geomRows = geometries
-              .map((g) => {
-                const converted = geojsonToEwkt(g.geojson);
-                if (!converted) return null;
-                return {
-                  warning_id: got.id,
-                  zone_label: g.zone_label,
-                  feature_type:
-                    (String(g.feature_type || '').toUpperCase() === 'CORRIDOR' && converted.featureType === 'LINE') ||
-                    (['SWEEP_ARC', 'BOUNDING_BOX'].includes(String(g.feature_type || '').toUpperCase()) && converted.featureType === 'POLYGON')
-                      ? String(g.feature_type).toUpperCase()
-                      : converted.featureType,
-                  geom_postgis: converted.ewkt,
-                  buffer_nm: g.buffer_nm,
-                  corridor_half_width_nm: g.corridor_half_width_nm ?? null,
-                  corridor_clearance_nm: g.corridor_clearance_nm ?? null,
-                  sweep_radius_nm: g.sweep_radius_nm ?? null,
-                  sweep_start_azimuth: g.sweep_start_azimuth ?? null,
-                  sweep_end_azimuth: g.sweep_end_azimuth ?? null,
-                };
-              })
-              .filter((row): row is NonNullable<typeof row> => row !== null);
-            if (geomRows.length > 0) {
-              await client.from('nav_warning_geometries').insert(geomRows);
-            }
-          }
-        }
+      // Each warning and its child geometries must be committed atomically.
+      // A returned Supabase error is a failure even when rpc() itself resolves.
+      const { error: rpcError } = await client.rpc('upsert_nav_warning', {
+        p_payload: { master, geometries },
+      });
+      if (rpcError) {
+        throw new Error(`upsert_nav_warning failed for ${canonicalId}: ${rpcError.message}`);
       }
 
       inserted++;

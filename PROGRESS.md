@@ -5,6 +5,69 @@ Repository: `alfredpanakkal/helm.navwarning`
 Integration branch: `build/integration`
 Started: 2026-12-18
 
+## Current execution status — 2026-12-18
+
+This table supersedes earlier historical phase snapshots below.
+
+| Area | Status | Evidence / remaining work |
+|---|---|---|
+| Phase 1 — Static-first routing | Done | PR #253 included in final integration PR #262; production warning-detail route verified. |
+| Phase 2 — SEO directives and canonical URLs | Done | PR #254 included in #262; production robots, sitemap and page canonicals verified. |
+| Phase 3 — Sitemap and discovery | Done | PR #255; 740 unique URLs, including all 709 generated warning pages, validated. |
+| Phase 4 — Warning-page content safety | Done | PR #256 included in #262; warning identifiers and JSON-LD escaping covered by regression tests. |
+| Phase 5 — Structured data and Dataset rights | Done | PR #259 included in #262; source-aware access/usage metadata and About rights notice verified. |
+| Phase 6 — Production audit and Google recovery | Code complete; operational recovery partial | PR #264 merged as `af6798f70576d1c811ed12ace3b1099133f2b3cd`; CI run #1206 passed on head `9de30af`. Audit validator and runbook corrected; Search Console URL Inspection and Validate Fix remain pending. |
+| F-003 — legacy AI-ingestion routes | Under architectural reassessment | Revised Priority 3 plan in `PLAN.md`: audit actual route/UI usage and compare with existing ingestion, manual paste, deterministic parsing, parsing audit, and direct Claude/ChatGPT-to-Supabase batch operations. Do not restore routes or provision rate limiting unless the audit proves a retained endpoint is required. |
+| F-004 — CORS | Done | PR #261 included in #262; nine handlers corrected and regression test passed. |
+| Whole-codebase security review | Partial | F-011 dependency vulnerabilities resolved in PR #265; F-003 remains blocked pending approval for a Cloudflare rate-limiting binding. Independent review unavailable. |
+| Final integration into main | Done | PR #262 merged; production deployment and representative public routes verified. PR #263 added post-release evidence. |
+| build/integration synchronization | Done | Non-rewriting two-parent sync commit `4f31e716e3c320670c924f83a00854bfb2f125e8`; retained integration history and latest main snapshots. |
+| PR #264 — SEO audit validator correction | Done | Merged into `build/integration` as `af6798f70576d1c811ed12ace3b1099133f2b3cd`; CI run #1206 passed on exact head `9de30af7dacb1ffd6438ea9fbea624a3ae88cc77`; no unresolved review threads. Cloudflare Preview deployed for that SHA. |
+| PR #265 — dependency vulnerability remediation | Done | Merged as `44f719dc8535cd0351686eff99f8be56ef118c06`; CI run #1215 attempt 2 passed on head `3686665d6c30166c247f5e0b056db029edf070a1`; `npm audit --audit-level=moderate` reports zero vulnerabilities; npm and Bun lockfile installs passed. |
+| Unrelated open PRs #251 and #252 | Preserved | Both remain open and untouched. |
+
+### Latest verification — isolated checkout
+
+The repository was downloaded as a public branch archive into an isolated Node workspace. This is not a persistent Git worktree. The exact toolchain used was Node 26, npm 10.9.9 and Bun 1.4.4.
+
+- `npm ci --no-audit --no-fund`: passed (431 packages installed).
+- `npm run lint`: passed (`tsc --noEmit`).
+- `npm test`: 49 test files passed; 496 tests passed and one existing expected failure remained.
+- `npm run build`: passed; generated 21 regional pages, 709 warning-detail pages and validated structured data for all 740 sitemap pages.
+- `npm run seo:production-audit`: passed against production; all 740 sitemap pages checked and the dynamic missing-warning fallback remained noindex.
+- `SEO_AUDIT_FETCH_ORIGIN=https://eb534639-helm-navwarning.alfredpanakkal.workers.dev npm run seo:production-audit`: passed against the hosted Cloudflare Preview; all 740 pages checked, production canonicals preserved and preview noindex headers verified.
+- `npm audit --audit-level=moderate`: zero vulnerabilities after removing the unused `@vercel/node` package and updating the affected dependency graph. The dependency changes are not yet committed; track them in a separate PR.
+- `bun install --frozen-lockfile` using Bun 1.4.4: passed.
+
+### Decisions and limitations
+
+- The initial dependency audit reported 18 vulnerabilities (2 critical, 9 high, 7 moderate). Source search found no `@vercel/node` imports and no `vercel.json`; production hosting is Cloudflare. Remove only the unused Vercel Node runtime, update Express/Vite/Zod within their existing major ranges, and regenerate both lockfiles. Do not use `npm audit fix --force`.
+- The exact production audit command receives HTTP 403 from GitHub-hosted Actions because the production sitemap is blocked from that runner. The same command passes from the isolated Node workspace. Do not make the production audit a mandatory GitHub runner step; keep it as a trusted manual/release check.
+- Cloudflare Preview intentionally adds `X-Robots-Tag: noindex`. The audit now permits this only in preview mode and requires the header to remain present; production still rejects noindex and all environments reject nofollow.
+- The live map was manually checked in a browser: 50 Leaflet tiles, 84 marker icons and 203 interactive geometry elements rendered; no JavaScript page errors were observed.
+- Google Search Console URL Inspection/Validate Fix cannot be completed without the private affected-URL samples and Search Console account access.
+- No independent reviewer, subagent, `/code-review` or `/security-review` tool is available. Review remains author-side; record this limitation rather than claiming independent approval.
+- Cloudflare rate-limiting binding provisioning is a production security/environment change. F-003 remains blocked pending explicit approval; no production setting, secret, DNS, database or warning data was changed.
+
+## PR #264 completion — 2026-12-19
+
+- **Status: Done.** PR #264 merged into `build/integration` using squash commit `af6798f70576d1c811ed12ace3b1099133f2b3cd`.
+- CI run #1206 (`50347544276`) completed successfully on exact PR head `9de30af7dacb1ffd6438ea9fbea624a3ae88cc77`; both Bun frozen-lockfile and Node/TypeScript verification jobs passed.
+- PR review-thread check returned no outstanding threads. Cloudflare Preview deployment for the exact SHA was reported deployed at `https://e5ad219d-helm-navwarning.alfredpanakkal.workers.dev`.
+- Superseded PR #258 was already closed; its branch remains preserved.
+- Remaining Phase 6 operational work: Search Console URL Inspection/Validate Fix using private affected-URL samples. The production audit remains read-only; GitHub-hosted Actions receives HTTP 403 from the production sitemap, so the full live audit is run from a trusted environment.
+
+## Priority 2 completion — 2026-12-19
+
+- **Status: Done.** PR #265 merged into `build/integration` as squash commit `44f719dc8535cd0351686eff99f8be56ef118c06`.
+- Removed unused `@vercel/node` after repository-wide import/config search found no source imports and no `vercel.json`.
+- Updated direct dependencies within their existing major lines: Express `4.22.3`, Vite `6.4.6`, Zod `4.6.7`.
+- Regenerated `package-lock.json` and `bun.lock`; compatible transitive advisory fixes updated `body-parser` `1.20.9`, `ip-address` `10.7.7`, `proxy-addr` `2.0.8`, `qs` `6.16.3`, `semver` `6.3.2`, `source-map-js` `1.3.0` and `ws` `8.23.4`.
+- CI run #1215, attempt 2, passed on exact PR head `3686665d6c30166c247f5e0b056db029edf070a1`: npm audit zero vulnerabilities, TypeScript, Vitest, production build, Worker bundle, sitemap validation, Worker smoke, SEO policy, public portal browser tests, authenticated console browser tests and Bun frozen-lockfile verification.
+- Added a permanent CI gate: `npm audit --audit-level=moderate`.
+- No forced upgrades or `npm audit fix --force`; no application logic, production settings, secrets, DNS, Supabase schema/RLS or warning data changed.
+- PR: https://github.com/alfredpanakkal/helm.navwarning/pull/265
+
 ## Step 0 — Baseline and takeover
 
 ### Repository instructions and project state
@@ -13,7 +76,7 @@ Started: 2026-12-18
 - `CLAUDE.md` did not exist.
 - Production architecture is Cloudflare Workers + Static Assets; warning data remains in Supabase and ingestion remains in the separate backend repository.
 - Repository `AGENTS.md` documents a maintainer-only merge policy and says maintainers must run lint/tests/UX smoke. The current user instruction requests automated phase merges; resolve this conflict by honoring the current user instruction only when required checks and preview evidence are available. Do not bypass branch protections or merge without evidence.
-- No local shell/worktree/CLI execution channel is available in this session. Dependency installation and local commands therefore cannot be run here; use GitHub Actions as the executable verification environment and record this limitation.
+- At initial takeover no checked-out repository worktree was available. A public branch archive was later run in an isolated Node workspace (Node 26/npm 10.9.9/Bun 1.4.4); GitHub Actions remains the integration/preview gate.
 
 ### Baseline verification evidence
 Workflow: GitHub Actions run `50120127150` (PR #253 head `5a237395b303d75be9278ef1a44eb4fec2f61aa4`).
@@ -304,12 +367,13 @@ The original six-phase SEO plan is implemented, but the whole-codebase review st
 - Cloudflare hosted Preview deployed successfully for PR #261. No production environment settings, database policies, secrets or DNS were changed.
 - **Phase 7 complete: F-004 resolved.**
 
-## F-003 — AI-ingestion Worker route parity — blocked
+## F-003 — legacy AI-ingestion routes — under architectural reassessment
 
-- **Status: Open / blocked by production rate-limiting prerequisite.** The three routes remain absent from Worker dispatch: `/api/pipeline/parse-markdown`, `/api/pipeline/bulk-ingest-ai`, `/api/pipeline/bulk-audit-ai`.
-- The existing Express handlers require authenticated admin access, Gemini API calls, request-size limits and AI rate limiting. The current Worker has no configured Cloudflare rate-limiting binding for these endpoints.
-- Ruling: do not expose the AI endpoints without a production-grade rate limiter; an isolate-local in-memory limiter is not reliable across Worker isolates. Provisioning/configuring a Cloudflare rate-limiting binding is an environment/security setting change, which is on the explicit stop list.
-- Code port and route registration are deferred until the required rate-limiting binding can be approved and provisioned. No secret was accessed and no production environment setting was changed.
+- The three routes remain absent from Worker dispatch: `/api/pipeline/parse-markdown`, `/api/pipeline/bulk-ingest-ai`, `/api/pipeline/bulk-audit-ai`.
+- Their absence is not, by itself, a requirement to restore them. The revised Priority 3 plan in `PLAN.md` first audits route callers, legacy handlers, console UI, external workflows and overlap with existing automated ingestion, manual paste, deterministic parsing and the existing parsing-audit workflow.
+- The approved direction is to use Claude or ChatGPT as external batch-processing operators through their existing direct Supabase connections, subject to verification of actual permissions. No model API, inference server, AI Worker endpoint or new admin UI is planned by default.
+- Do not expose any retained Worker endpoint without appropriate authentication, validation, request-size controls and production-grade rate limiting. Do not provision a Cloudflare rate-limiting binding unless a retained endpoint is shown to require it and the user explicitly approves the environment change.
+- Route decisions (KEEP / REPLACE / REMOVE / DEFER) are pending the read-only audit. No route, UI, production setting or warning data has been changed.
 
 
 ## Final integration review — 2026-12-18
@@ -340,3 +404,178 @@ The original six-phase SEO plan is implemented, but the whole-codebase review st
 - **Correction to the earlier final-integration snapshot:** PR #262 is merged and production is deployed. The earlier line saying it was open/not merged describes the pre-merge state only.
 - Still pending: execute `npm run seo:production-audit` end-to-end (the session had no local shell/worktree); perform Search Console URL Inspection and Validate Fix (private affected-URL samples/account access unavailable); manually verify the JavaScript-driven live map and current warning data in a real browser.
 - F-003 remains blocked pending approval/provisioning of the Cloudflare rate-limiting binding required before exposing the AI-ingestion Worker endpoints.
+
+
+## Priority 3 plan revision — 2026-12-19
+
+- Added `PLAN.md` as the canonical Priority 3 execution plan on `build/integration`.
+- The plan supersedes the assumption that F-003 must be resolved by restoring the three legacy AI routes. First audit their actual callers and capabilities against the existing automated ingestion, manual paste, deterministic parser and parsing-audit workflow.
+- Claude and ChatGPT are treated as external AI operators using their existing direct Supabase connections; no API integration, inference runtime, new AI endpoint or dedicated AI console is planned by default.
+- First milestone is read-only repository/database architecture audit, route/UI decision matrix and a model-neutral NAVAREA AI Processing Kit. Batch proposals must be validated and pass through controlled approval; original warnings and human-approved data remain protected.
+- No application code, production database, Cloudflare setting, route, console UI or warning data was changed as part of this plan update.
+
+
+## Priority 3 build-resume baseline — 2026-12-19
+
+- **Plan:** `PLAN.md`; revised execution evidence is recorded in `docs/ai/ARCHITECTURE_AUDIT.md`.
+- **Target repository:** `alfredpanakkal/helm.navwarning`.
+- **Baseline integration head:** `4404bca01ce442d99d500656baf88578da6b626e`.
+- **Baseline main head:** `13e07922154970325fb3b0c1d168ecb76bdf7c97`.
+- **Branch comparison:** `build/integration` was 34 commits ahead and 0 behind `main`; `main` remains untouched.
+- **Open PRs preserved:** #251 (landing page) and #252 (voyage route warning corridor). Neither was modified.
+- **Repository instructions:** `README.md` and `AGENTS.md` read; no `CLAUDE.md` exists at the baseline head.
+- **CI baseline:** GitHub Actions run #1221 (run ID `50360091893`) passed on the exact integration head. Node install, npm audit (0 vulnerabilities), TypeScript, Vitest (49 files; 497 passed; 1 expected failure), production build, Wrangler dry-run, sitemap, Worker smoke, SEO policy, 48 public browser tests and 8 authenticated console tests all passed. Bun 1.4.4 frozen-lockfile install passed.
+- **Local verification limitation:** attempted clone failed because this execution environment could not resolve `github.com`. No local install/lint/test/build command is claimed; exact-commit CI is the baseline.
+- **External backend read-only baseline:** `alfredpanakkal/Helm.Warning.Backend` main @ `fb7b4a4c8a4aab352b5ba82f7cc8c062e30dc3b8`; Unit tests run #777 passed. Latest audit-only run #49891371003 passed (1,445 examined; 8 issues; 0 proposals/applies). Latest manual-ingest run #50331715991 passed and found the queue empty.
+- **Live Supabase read-only audit:** 11 parsing audit runs; 19 correction proposals (13 pending, 1 approved, 5 applied); 3 historical manual queue rows (1 done, 2 failed). RLS is enabled on audit/proposal tables with no anon/authenticated read/write policies. The connected SQL tool runs as `postgres`; direct AI production writes are not safe without a restricted role/RPC and explicit approval.
+- **Architecture findings:** automated ingestion, regional/manual parsing and controlled parsing audit already exist in the separate backend. The current console has redundant Express-only AI/manual parsing routes, and its import save path has unsafe direct-write fallbacks. See `docs/ai/ARCHITECTURE_AUDIT.md` and new findings in `REVIEW_FINDINGS.md`.
+
+### Priority 3 phase status at resume
+
+| Phase | Status | Evidence / remaining work |
+|---|---|---|
+| P3.1 — Baseline and repository audit | Done | Merged PR #266; exact-head CI #1223 and Cloudflare preview deployment passed. |
+| P3.2 — Legacy route and console decision matrix | Done | Merged PR #267; exact-head CI #1227 and Cloudflare preview deployment passed. |
+| P3.3 — Shared NAVAREA AI Processing Kit | Partial | Seven model-neutral read-only documents authored on the P3.3 branch; PR/CI/preview remain. |
+| P3.4 — Safe Supabase batch operations | Partial | Existing audit/proposal schema and RLS inspected; define read-only batch contract. Direct AI writes remain blocked until restricted access is approved. |
+| P3.5 — Validation and human approval | Partial | Existing allowlist, source-grounding checks and atomic apply workflow inspected; write the model-neutral validation checklist. |
+| P3.6 — Historical-warning pilot | Partial | Existing 1,445-warning audit-only report reviewed; controlled Claude/ChatGPT read-only sample pilot and report remain. |
+| P3.7 — Approved architecture implementation | Not started | Remove redundant AI/manual console paths and unsafe persistence fallbacks; preserve deterministic/file imports; add regression tests. |
+| P3.8 — Regression verification and final review | Not started | Full CI, preview, independent review, whole-codebase findings and final integration PR remain. |
+
+**Current resume point:** P3.5. No production data, database schema/RLS, Cloudflare setting, secret, DNS or backend repository was changed.
+
+
+## Priority 3 phase update — P3.1 complete, P3.2 in review
+
+- **P3.1 — Done:** architecture audit merged in PR #266, squash commit `e3c086365daaef0caf14583be54f27cb50661d31`. CI #1223 passed on PR head `50715f6`; Cloudflare preview reported deployed. Main remains `13e07922154970325fb3b0c1d168ecb76bdf7c97`.
+- **P3.2 — Partial:** formal route/UI dispositions are documented in `docs/ai/ROUTE_DECISION_MATRIX.md`; PR and CI/preview verification remain.
+- P3.2 decisions: remove the three AI bulk routes/UI; replace duplicate manual parser UI with the backend workflow link; replace legacy `save-warnings` writes with the existing Worker `/api/supabase/sync`; keep deterministic Markdown and structured file imports, backend ingestion/audit, and the Gemini diagnostic.
+- P3.7 will use TDD for the RPC fail-closed path, import routing, removal of direct browser writes and duplicate persistence.
+- Direct AI writes remain blocked because the connected Supabase SQL role is `postgres`; no production role/RLS changes are included.
+
+
+## Priority 3 phase update — P3.2 complete, P3.3 in review
+
+- **P3.2 — Done:** route/UI decision matrix merged in PR #267, squash commit `fff262e088d9b9ab3dcea839986812c1eda51bfb`. CI #1227 passed on PR head `6265a47`; Cloudflare preview reported deployed and Vercel preview succeeded. Main remains `13e07922154970325fb3b0c1d168ecb76bdf7c97`.
+- **P3.3 — Partial:** all seven model-neutral AI Processing Kit documents are authored under `docs/ai/`; PR and CI/preview verification remain.
+- The kit is read-only and outputs structured proposal JSON only. It does not write to Supabase, create warnings, modify geometry, approve proposals or apply corrections.
+- The existing backend's Gemini-first ingestion parser remains unchanged; no new AI API integration or model runtime was added.
+
+
+## Priority 3 phase update — P3.3 complete, P3.4 in review
+
+- **P3.3 — Done:** AI Processing Kit merged in PR #268, squash commit `baf7e9136f02e56479287d3394e80584f68ac17f`. CI #1230 passed on exact PR head `b4f2a1b`; Cloudflare preview deployed. Vercel's legacy preview failed due the free-plan daily deployment limit; no upgrade/spend was made.
+- **P3.4 — Partial:** read-only batch operations and future least-privilege write-gate design are documented in `docs/ai/SUPABASE_BATCH_OPERATIONS.md` and `docs/ai/WRITE_GATE_DESIGN.md`; PR/CI/preview remain.
+- No production role, grant, RLS, function, schema or warning data change was made. Direct AI writes remain blocked pending explicit approval.
+
+
+## Priority 3 phase update — P3.4 complete, P3.5 in review
+
+- **P3.4 — Done:** safe Supabase batch operations and write-gate design merged in PR #269, squash commit `31e049038579270a4f3eac1532b1b9939af8e710`. CI #1232 passed; Cloudflare preview deployed. Vercel legacy preview hit the free-plan daily deployment limit; no spend or upgrade.
+- **P3.5 — Partial:** exact validation matrix and human approval workflow are authored on the P3.5 branch; PR/CI/preview remain.
+- The existing backend validator allows only four proposal fields and rechecks evidence, current values and `updated_at`; geometry/lifecycle changes remain excluded. Human approval and protected apply are mandatory.
+
+
+## Priority 3 phase update — P3.5 complete, P3.6 partial
+
+- **P3.5 — Done:** PR #270 merged into `build/integration` as squash commit `2a31dfe8398d7218e9726c58d31345ce56324904`. Exact PR-head CI run #1234 passed both Bun frozen-lockfile and Node/TypeScript verification jobs; no outstanding review threads remained.
+- **P3.6 — Partial:** reviewed backend audit artifact from run `49891371003`: complete `audit_only` scan of 1,445 warnings; 8 findings; 0 proposals; 0 applied. Seven findings are informational cancelled historical warnings without geometry; one is an unresolved missing-hemisphere warning.
+- Added `docs/ai/PILOT_REPORT.md` with conservative dispositions and explicit limitations. The artifact omits original raw text and current snapshots, so it cannot support a model-accuracy or Claude-versus-ChatGPT comparison.
+- Full P3.6 remains blocked pending a 10–20-record source-text export from a genuinely read-only identity or controlled operator export. The current connector is `postgres`; it is not used for AI batch processing or writes.
+- P3.7 remains gated. No production warning data, schema, RLS, credentials, backend code or Cloudflare settings changed.
+
+
+## Priority 3 continuation — P3.6 review and P3.7 implementation (2026-12-19)
+
+- **P3.6:** reviewed the supplied 19-record source-text sample and separate 1,445-record audit-only artifact. Detailed evidence, checksums, geometry concerns and limitations are recorded in `docs/ai/PILOT_REPORT.md`.
+- The source-text review was unblinded in this assistant session because the reference findings had previously been seen. No AI accuracy score or Claude-versus-ChatGPT comparison is claimed. P3.6 remains partial pending an independent blind evaluation.
+- **P3.7 gate:** approved only for persistence hardening that does not alter parser output, geometry semantics or production data.
+- **PR #272:** `fix(p3-7-fail-closed-import-sync` → `build/integration`. Implements F-012 (check returned RPC errors and remove non-atomic fallback), F-013 (authenticated Worker sync route and no browser direct-write fallback) and F-015 (single persistence owner).
+- Added tests for RPC returned-error, thrown-error and success paths, plus authenticated Worker sync routing and fail-closed behavior.
+- Updated `PLAN.md`, `docs/ai/PILOT_REPORT.md` and `REVIEW_FINDINGS.md` with the gate decision and evidence.
+- **Verification:** PR #272 CI was triggered (run #1239 initially queued on the first PR head). Documentation/status commits were then added; verify the latest head's run before merge. No local shell/test run is claimed.
+- No production Supabase query or mutation, schema/RLS/role change, secret, DNS, Cloudflare setting or warning-data change was performed. `main` remains untouched. PRs #251 and #252 remain untouched.
+- **Remaining P3.7:** F-014 manual parser UI/Express route removal remains a separate implementation slice. F-012/F-013/F-015 are not resolved until PR #272 CI and hosted Preview pass.
+
+
+### PR #272 verification update — 2026-12-19
+
+- PR #272 CI run #1239 completed successfully: both GitHub Actions jobs passed.
+- Node/TypeScript verification passed TypeScript, Vitest, production build, Wrangler Worker bundle, sitemap validation, local Worker route smoke, SEO policy validation, 48 public portal browser tests and 8 authenticated console reflow/accessibility tests.
+- Bun frozen-lockfile verification passed.
+- The code and regression tests were included in run #1239. Later branch commits changed only `PLAN.md`, `PROGRESS.md` and `REVIEW_FINDINGS.md`; no application/test source changed after that run.
+- Cloudflare Workers Build trigger inspection shows `branch_includes: ["main"]`. It does not build PR branches, so there is no hosted PR preview for #272. The local Wrangler Worker preview smoke suite passed. No Cloudflare trigger or production setting was changed.
+- PR #272 remains open against `build/integration`; do not merge until the hosted-preview gate is explicitly dispositioned. `main` remains untouched.
+
+
+## P3.7 manual workflow route cleanup — PR #273 prepared (2026-12-19)
+
+- Branch: `refactor/p3-7-manual-workflow-link`, based on the PR #272 implementation branch.
+- Replaced the 62 KB duplicate ManualParserView with a small backend manual-ingest workflow link component.
+- Updated console label to “Manual Ingest”.
+- Removed the App manual parser fallback, three legacy manual/JHOD client wrappers and the duplicate Express manual/JHOD routes.
+- Removed the Express-only `/api/supabase/save-warnings` route after PR #272 moved the only app caller to `/api/supabase/sync`.
+- Removed unused JHOD server imports; kept shared JHOD contract/corpus utilities and ECDIS editor because other tests/components still use them.
+- Added `api/manualIngestRoutePolicy.test.ts` covering route removal, client-wrapper removal and the verified backend workflow URL.
+- Static source inspection confirms no old manual/JHOD route path remains in `server.ts` or `src/services/api.ts`; App no longer references ManualParserView.
+- CI for PR #273 is pending. It is stacked on PR #272; do not merge/retarget until the base PR is integrated.
+- F-003 AI bulk routes and CSV/Markdown AI-only controls remain pending in a separate slice. Deterministic Markdown and structured file imports must remain.
+- No production/backend data or configuration changes were made.
+
+
+## P3.7 AI bulk route/UI removal — PR #274 prepared (2026-12-19)
+
+- Branch: `refactor/p3-7-remove-ai-bulk-routes`, stacked on PR #273 (which itself is stacked on #272).
+- Removed the three Express-only AI bulk/Markdown routes and their client wrappers.
+- Removed AI bulk sample fixtures, default AI bulk tab, AI batch audit button, rejected-item triage/override panel, and Markdown Gemini engine/model selector.
+- Default import tab is now deterministic Markdown. The local `parseMarkdownToWarnings` parser and samples are retained.
+- CSV/TSV/Excel, GPX, ZIP/S-124 and FreeOpenAPI import paths remain.
+- The separate Gemini diagnostic and existing backend ingestion/audit workflows remain.
+- Added `api/legacyAiBulkRoutesPolicy.test.ts` to enforce the route/UI removal and deterministic parser retention.
+- Updated UX inventory and authenticated console browser tests for the intentional “Manual Parser” → “Manual Ingest” rename.
+- CI for PR #274 is pending. PR #273's first run found an outdated test expectation for the renamed nav item; that expectation is updated on both the #273 and #274 branches and #273's CI job is being rerun.
+- No production Worker route, Cloudflare binding, Supabase data or backend service was changed.
+
+
+### P3.7 CI update — 2026-12-19
+
+- PR #273 latest recorded CI run #1246 passed both jobs: TypeScript, 506 Vitest tests (1 expected fail), production build, Wrangler bundle, sitemap, local Worker smoke, SEO checks, 48 public browser tests and 8 authenticated console reflow/accessibility tests.
+- An earlier public map snapshot-cache test intermittently timed out; the latest #273 run passed the public suite.
+- PR #274 latest run #1254 has passed Bun frozen-lockfile, TypeScript, Vitest, production build, Worker bundle, sitemap, local Worker smoke, SEO and 48 public browser tests. The 8 authenticated console tests are still running.
+- The “Manual Parser” → “Manual Ingest” copy was also updated in the Workspace card, admin gateway notice and UX DOM snapshots.
+- No merge has been performed. Merge order remains #272 → #273 → #274. `main` and production configuration remain untouched.
+
+
+## Priority 3 merge and integration verification — 2026-12-20
+
+### P3.7 — implementation PRs merged
+
+All three stacked implementation PRs were merged into `build/integration` in the required dependency order:
+
+- PR #272 — `fix(p3-7): fail closed on warning sync and secure imports`
+  - Merge commit: `7c2f0c6d8242bfa20bc1a8fb9319f49a1b52d75e`
+  - CI run #1244 (`50455233489`) passed both jobs.
+- PR #273 — `refactor(p3-7): replace legacy manual parser with backend workflow`
+  - Merge commit: `23edad143894c5a0844462df1ca866de54781ceb`
+  - CI run #1252 (`50456835057`) passed both jobs.
+- PR #274 — `refactor(p3-7): remove legacy AI bulk routes and console controls`
+  - Merge commit: `496913de167da109df4f5b83ed1c97b610219c73`
+  - CI run #1255 (`50457139831`) passed both jobs.
+
+The Node/TypeScript job on each run passed TypeScript, Vitest, production build, Cloudflare Worker bundle validation, sitemap validation, local Worker smoke, SEO policy checks, public portal browser tests and authenticated console reflow/accessibility tests. The Bun frozen-lockfile job passed on all three runs.
+
+Mergeability was refreshed after each preceding merge. Each merge used an expected head SHA; all three GitHub merge operations reported success. PRs #272, #273 and #274 are closed as merged.
+
+### P3.8 — integration verification
+
+- The final stacked PR #274 CI run passed against the cumulative implementation containing the preceding PR changes.
+- Cloudflare Worker bundle and local Worker smoke checks passed. No hosted Cloudflare PR preview is configured for feature branches; no Cloudflare setting was changed.
+- The legacy Vercel status is not a deployment gate for this Cloudflare-hosted project and was ignored as instructed. The combined status on the final merge commit only exposed a pending Vercel status; no post-merge GitHub Actions push run was returned for that merge SHA. Do not describe that pending Vercel status as a failed Cloudflare deployment.
+- No production Supabase data/schema/RLS/role, backend repository, Cloudflare production setting, secret, DNS or warning data was changed by these merges.
+- `main` was not modified by this merge sequence. No merge to `main` was performed.
+
+### Remaining Priority 3 item
+
+- P3.6 remains **partial**. The 19-record sample review was unblinded; an independent blind evaluation with retained model outputs and human-verified references is still required.
+- P3.7 implementation PRs are merged. P3.8 regression verification is supported by the passing cumulative PR CI; a post-merge push workflow was not observed on the final merge commit.
