@@ -8,6 +8,7 @@ import {
 } from '../../src/lib/supabaseServer.js';
 import { INITIAL_SOURCES_REGISTRY, INITIAL_WARNINGS, INITIAL_GENERATIONS, INITIAL_ARTIFACTS } from '../../src/data/sourcesRegistry.js';
 import { verifyAdminRequest } from '../../server/auth.js';
+import { parseSupabaseSyncPayload } from './syncPayload.js';
 
 export default async function handler(req: ApiRequest, res: ApiResponse) {
   // Bearer-token APIs do not use browser cookies; omit credentialed CORS.
@@ -43,11 +44,17 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       });
     }
 
-    const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body || {};
-    const warnings = Array.isArray(body.warnings) ? body.warnings : [];
-    const artifacts = Array.isArray(body.artifacts) ? body.artifacts : [];
-    const generations = Array.isArray(body.generations) ? body.generations : [];
-    const sources = Array.isArray(body.sources) ? body.sources : [];
+    const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
+    const parsed = parseSupabaseSyncPayload(body, {
+      warnings: [],
+      artifacts: [],
+      generations: [],
+      sources: [],
+    });
+    if (!parsed.ok) {
+      return res.status(400).json({ error: parsed.error, code: 'INVALID_SYNC_PAYLOAD' });
+    }
+    const { warnings, artifacts, generations, sources } = parsed.payload;
 
     // Warnings are the only hard requirement (20261019/20 backend contract).
     const wRes = await syncWarningsToSupabase(warnings);
