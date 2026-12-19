@@ -613,3 +613,36 @@ Mergeability was refreshed after each preceding merge. Each merge used an expect
 - F-018 in `REVIEW_FINDINGS.md`: production-grade rate limiting is absent for retained Worker admin routes. The current zone `http_ratelimit` ruleset contains only a leaked-credential rule. No production Cloudflare rule or Worker binding was changed; explicit approval is required.
 - P3.6 requires a fresh unseen warning sample and a separately held, independently verified answer key. The previous pilot cannot be relabelled blind.
 - No independent subagent/new-session reviewer or `/code-review` / `/security-review` command is available in this environment. The review is a direct self-review and must not be represented as independent.
+
+
+## P3.8 remediation verification update — 2026-12-20
+
+This section supersedes the earlier P3.8 pending-CI notes above.
+
+- PR #275 merged the main-only warning snapshot refresh into `build/integration`; `main` itself remains unchanged.
+- PR #276 merged into `build/integration` as merge commit `1518bb492772f03d2f4394d18e61797d0e0fc01b`.
+- PR #276 CI run #1273 (`50518100216`) completed successfully:
+  - Node 22 dependency install and audit (0 vulnerabilities).
+  - TypeScript typecheck and full Vitest suite.
+  - Production build and Cloudflare Worker bundle.
+  - Sitemap and SEO policy checks.
+  - Local Worker route smoke tests.
+  - Public portal Playwright tests and authenticated console reflow/accessibility tests.
+  - Bun 1.4.4 frozen-lockfile install.
+- Cloudflare Git integration reported the PR #276 Worker preview as **Deployed** for head commit `ece4efb282ccd6bf52c21678e56a938f2646052a`. The preview URL was not manually browser-driven in this session; the CI Playwright suite and local Worker smoke are the available functional test evidence.
+- The Vercel bot reported a failed preview. This is not a deployment gate because Vercel is no longer the active hosting platform.
+- PR #276 resolved F-017, F-019, F-020 and F-021; see the current statuses in `REVIEW_FINDINGS.md`.
+- F-018 remains open: production-grade rate limiting for retained Worker admin routes requires a Cloudflare security-setting change. No such change was made.
+- P3.6 remains partial: the previous 19-record pilot was unblinded; fresh records and an independently held answer key are not available in this session.
+- A fresh-context reviewer/subagent and `/code-review` / `/security-review` commands are not available through the connected tools. No independent review is claimed.
+- No local checkout was available, so local install/test/lint/build commands were not run. All executable verification claims above are from GitHub Actions.
+- `main` has not been changed or merged.
+
+### Updated phase status
+
+| Phase | Status | Evidence / remaining work |
+|---|---|---|
+| P3.1–P3.5 | Done | Existing plan evidence and implementation. |
+| P3.6 | Partial | Fresh blind sample and independent scoring still required. |
+| P3.7 | Done | PRs #272–#274 merged; CI passed. |
+| P3.8 | Partial | Sync validation/body-limit/partial-write fixes merged in #276; CI #1273 passed and Cloudflare preview deployed. Whole-codebase independent review and F-018 remain open. |
