@@ -51,6 +51,6 @@
 | P3.5 — Validation and human approval | Complete |
 | P3.6 — Independent blind pilot | **Pending fresh blind sample and independent scoring** |
 | P3.7 — Approved implementation | Complete; PRs #272–#274 merged |
-| P3.8 — Integration CI verification | Complete; run #1260 passed |
+| P3.8 — Integration CI verification | CI complete; independent whole-branch review remains |
 
-P3.8 is complete on the evidence above. The overall Priority 3 plan is not fully complete until P3.6 is independently evaluated.
+The CI portion of P3.8 is complete on the evidence above. A fresh independent whole-branch code review has not been performed in this session; the available GitHub integration did not provide a reviewer subagent or a local worktree for a full read-only review. Therefore P3.8 remains open for that review. The overall Priority 3 plan also remains open until P3.6 is independently evaluated.
