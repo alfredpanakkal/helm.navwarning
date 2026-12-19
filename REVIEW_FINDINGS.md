@@ -72,7 +72,7 @@ The following findings were verified during P3.1. They are open implementation i
 
 | ID | Severity | File / line | Problem | Required fix | Status |
 |---|---|---|---|---|---|
-| F-012 | Major | `src/lib/supabaseServer.ts` | `syncWarningsToSupabase` previously ignored the returned Supabase `.rpc()` error and fell back to direct master/geometry table writes when the RPC threw. | PR #272 checks the returned `error`, propagates thrown errors to the outer failure result, and removes the non-atomic fallback. Regression tests cover returned errors, thrown errors and successful RPC. | Implemented in PR #272; CI/Preview verification pending |
+| F-012 | Major | `src/lib/supabaseServer.ts` | `syncWarningsToSupabase` previously ignored the returned Supabase `.rpc()` error and fell back to direct master/geometry table writes when the RPC threw. | PR #272 checks the returned `error`, propagates thrown errors to the outer failure result, and removes the non-atomic fallback. Regression tests cover returned errors, thrown errors and successful RPC. | Implemented in PR #272; CI #1239 passed; hosted PR preview unavailable |
 | F-013 | Major | `src/services/api.ts`; `api/supabase/sync.ts` | `saveImportedWarningsToSupabase` previously called the Express-only `/api/supabase/save-warnings` route and then attempted direct browser writes on failure. | PR #272 routes persistence through `/api/supabase/sync` with `getAdminHeaders()`, checks HTTP/application success and removes the direct browser-write fallback. The obsolete Express route remains for the separate F-014 caller-removal slice. | Implemented in PR #272; CI/Preview verification pending |
 | F-014 | Major | `src/components/ManualParserView.tsx:79-168,236-297`; `worker/index.ts:33-45`; `server.ts:1803-2320` | The console manual parser calls Express-only `parse-manual`, `parse-jhod` and `parse-jhod-batch` handlers that are not registered in the production Worker. It falls back to client-side parsing and then invokes the unsafe import-save helper. The separate backend already provides a region-aware manual-ingest workflow. | Replace the duplicate console parser with concise instructions/link to the existing backend manual-ingest workflow. Remove the unused Express-only parser routes and wrappers after caller verification. | Open — P3.7 |
 | F-015 | Minor | `src/App.tsx`; `src/components/CsvUploaderView.tsx` | The App callback repeated the import component's persistence after the component had already saved the batch. | PR #272 makes the App callback local-state-only; the import component retains the awaited persistence operation. | Implemented in PR #272; CI/Preview verification pending |
@@ -122,3 +122,11 @@ The seven model-neutral documents under `docs/ai/` define read-only batch analys
 - The App commit callback now updates local state only, avoiding the duplicate persistence call.
 - Added unit tests for RPC failure/success and import routing/fail-closed behavior.
 - PR #272 is open. Do not mark these findings resolved until CI and hosted Cloudflare Preview verification pass.
+
+
+### PR #272 verification — 2026-12-19
+
+- CI run #1239 passed both jobs. TypeScript, Vitest, production build, Wrangler bundle, sitemap, local Worker smoke, SEO policy, 48 public browser tests and 8 authenticated console reflow/accessibility tests passed; Bun frozen-lockfile passed.
+- The CI run tested the application/test changes. Subsequent commits on the PR branch changed documentation only.
+- Hosted Cloudflare PR preview remains unavailable because the existing Workers Build trigger includes only `main`. Do not change this Cloudflare setting without explicit approval.
+- F-012/F-013/F-015 are implemented and CI-verified but remain pending final preview-gate disposition; do not mark fully resolved yet.
