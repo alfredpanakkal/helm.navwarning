@@ -37,7 +37,9 @@ describe('legacy AI bulk route ownership', () => {
     expect(importer).toContain("useState<ImportTabId>('markdown')");
   });
 
-  it('retains the separate Gemini diagnostic endpoint', () => {
+  it('retains the separate Gemini diagnostic and existing backend parser fallback', () => {
     expect(server).toContain("app.post('/api/admin/test-gemini'");
+    expect(server).toContain('fallbackResult.needsGeminiParse');
+    expect(server).toContain('parseWithFallback(rawPayloadText');
   });
 });
