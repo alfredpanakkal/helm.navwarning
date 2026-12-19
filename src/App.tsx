@@ -415,18 +415,12 @@ export default function App() {
     ? unverifiedCandidates.findIndex((w) => w.warning_id === selectedWarning.warning_id)
     : -1;
 
-  const handleCommitWarnings = async (newWarnings: NavWarning[]) => {
+  const handleCommitWarnings = (newWarnings: NavWarning[]) => {
+    // Import components own the single awaited persistence operation.
+    // This callback only updates local presentation state.
     setWarnings((prev) => [...newWarnings, ...prev]);
     setDataBankStatusFilter('ALL');
     setActiveTab('databank');
-
-    // Also persist to Supabase in the background if connected
-    try {
-      const { saveImportedWarningsToSupabase } = await import('./services/api');
-      await saveImportedWarningsToSupabase(newWarnings);
-    } catch (e) {
-      console.warn('Background Supabase persistence error:', e);
-    }
   };
 
   const handleToggleSource = (sourceId: string, enabled: boolean) => {
