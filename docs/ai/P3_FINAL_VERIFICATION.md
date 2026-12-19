@@ -54,3 +54,29 @@
 | P3.8 — Integration CI verification | CI complete; independent whole-branch review remains |
 
 The CI portion of P3.8 is complete on the evidence above. A fresh independent whole-branch code review has not been performed in this session; the available GitHub integration did not provide a reviewer subagent or a local worktree for a full read-only review. Therefore P3.8 remains open for that review. The overall Priority 3 plan also remains open until P3.6 is independently evaluated.
+
+
+## Verification update — 2026-12-20
+
+PR #276 merged into `build/integration` as `1518bb492772f03d2f4394d18e61797d0e0fc01b`.
+
+CI run #1273 completed successfully:
+- TypeScript and Vitest.
+- Production application build and Cloudflare Worker bundle.
+- Sitemap and SEO policy checks.
+- Local Worker route smoke tests.
+- Public portal Playwright tests.
+- Authenticated console reflow/accessibility tests.
+- Bun frozen-lockfile install.
+
+Cloudflare Git integration reported the PR #276 Worker preview deployed. The preview was not manually browser-driven in this session; do not represent it as a manually completed end-to-end production-like browser test. The Vercel preview error is ignored because Vercel is not the active host.
+
+| Finding | Status |
+|---|---|
+| F-017 — Worker request-body cap | Fixed; CI verified |
+| F-018 — production rate limiting for retained admin routes | Open; explicit approval needed for Cloudflare security configuration |
+| F-019 — local sync request payload ignored | Fixed; CI verified |
+| F-020 — sync payload validation | Fixed; CI verified |
+| F-021 — partial warning writes not disclosed | Fixed; CI verified |
+
+P3.6 remains partial pending a fresh unseen sample and independent answer key. P3.8 CI and remediation are complete, but final whole-codebase independent review remains outstanding. No independent reviewer/subagent or review command was available in this environment. The integration branch has not been merged to `main`; no production database or Cloudflare security setting was changed.
