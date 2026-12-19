@@ -298,3 +298,13 @@ The kit is deliberately **read-only**. It reviews existing records and emits pro
 - `docs/ai/VALIDATION_MATRIX.md` records exact backend proposal value constraints, source evidence and optimistic-concurrency checks, geometry/lifecycle rejection rules and mandatory human-review triggers.
 - `docs/ai/HUMAN_APPROVAL_WORKFLOW.md` documents the existing `audit_only` → proposal → human approval/rejection → protected `apply_approved` → post-apply audit sequence.
 - The external Claude/ChatGPT kit remains report-only. The backend `apply_approved` workflow is the only correction application path and requires `confirm_apply=true` plus the protected `production-corrections` environment.
+
+
+## P3.6 preliminary historical audit pilot — 2026-12-19
+
+- Retrieved the completed backend `audit_only` artifact from run `49891371003` (2026-12-16).
+- The scan completed across 1,445 warnings and reported 8 findings: 7 informational cancelled/historical Tier-A records without geometry and 1 unresolved missing-hemisphere warning. It created zero proposals and applied zero corrections.
+- The preliminary dispositions are recorded in `docs/ai/PILOT_REPORT.md`: seven `no_change`; one `needs_human_review`. No proposal is made because the artifact omits raw text and a current record snapshot.
+- This is not the full P3.6 model-comparison pilot. Coordinate/geometry/category/date accuracy and Claude-vs-ChatGPT performance cannot be measured without original source text and human-verified references.
+- Full pilot is blocked until 10–20 representative warning records can be supplied through a genuinely read-only identity or controlled export. The current SQL connector is `postgres` and must not be used for AI batch processing or writes.
+- P3.7 implementation remains gated on completion/review of the full pilot. No production data, schema, RLS, credentials or backend code was changed.
