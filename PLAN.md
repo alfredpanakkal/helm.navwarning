@@ -1,6 +1,6 @@
 # Priority 3 — NAVAREA AI Processing Architecture
 
-**Status:** Approved planning direction; implementation not started  
+**Status:** In progress — P3.1–P3.5 complete; P3.6 partial and awaiting a safe source-text sample  
 **Repository:** `alfredpanakkal/helm.navwarning`  
 **Working branch:** `build/integration`  
 **Protected branch:** `main` — do not modify as part of this phase  
