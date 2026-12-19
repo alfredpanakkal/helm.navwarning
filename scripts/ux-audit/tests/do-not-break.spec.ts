@@ -59,7 +59,7 @@ const CONSOLE_VIEWS = [
   'Data Bank',
   'Sources',
   'Pipeline',
-  'Manual Parser',
+  'Manual Ingest',
   'Bulk Import',
   'Audit Log',
   'Evidence',
@@ -480,7 +480,7 @@ test.describe('admin views (authenticated)', () => {
 
     const views: Array<[ConsoleView, string]> = [
       ['Pipeline', 'CANDIDATE DISCOVERY & INGESTION TOOLS'],
-      ['Manual Parser', 'MANUAL WARNING PARSER & OVERRIDE WORKFLOW'],
+      ['Manual Ingest', 'Manual warning ingest'],
       ['Bulk Import', 'BULK INGESTION & NAVAREA IMPORTER'],
       ['Audit Log', 'ATOMIC GENERATION POINTER INSPECTOR'],
       ['Evidence', 'PRIVATE OBJECT STORAGE EVIDENCE LOCKER'],
@@ -528,7 +528,7 @@ test.describe('320px console reflow and accessibility (authenticated)', () => {
       'Data Bank',
       'Sources',
       'Pipeline',
-      'Manual Parser',
+      'Manual Ingest',
       'Bulk Import',
       'Evidence',
       'Supabase Server',
