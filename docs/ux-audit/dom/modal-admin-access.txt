@@ -14,7 +14,7 @@ SOURCES
 ADMIN ACCESS
 ADMIN ACCESS GATE
 
-Administrative tools (Pipeline, Manual Parser, Bulk Import, Audit Logs, Evidence Locker, Supabase Server) are restricted. Sign in with your Supabase Administrator account (app_metadata.role: "admin").
+Administrative tools (Pipeline, Manual Ingest, Bulk Import, Audit Logs, Evidence Locker, Supabase Server) are restricted. Sign in with your Supabase Administrator account (app_metadata.role: "admin").
 
 ADMIN EMAIL ADDRESS
 PASSWORD
