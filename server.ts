@@ -18,6 +18,7 @@ import {
 } from './src/data/sourcesRegistry.js';
 import { parseWithFallback } from './src/utils/coordinateParser.js';
 import { fetchWithRetry } from './src/utils/fetchWithRetry.js';
+import { validateLLMOutput } from './src/schemas/navWarningSchema.js';
 import { NavWarning, SourceRegistryItem, IngestionGeneration, RawArtifact, NavAreaId, PipelineEvent, PipelineRunRecord } from './src/types.js';
 import { securityHeadersMiddleware } from './server/securityHeaders.js';
 import {
