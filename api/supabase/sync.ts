@@ -70,6 +70,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       console.error('[supabase/sync] warning sync failed:', wRes.error);
       return res.status(400).json({
         error: 'Warning sync failed. Check the server logs; the failure was recorded with full detail there.',
+        counts: { warnings: wRes.insertedCount, geometries: wRes.childCounts.geometries },
       });
     }
 
