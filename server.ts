@@ -16,10 +16,8 @@ import {
   INITIAL_GENERATIONS,
   INITIAL_ARTIFACTS,
 } from './src/data/sourcesRegistry.js';
-import { parseCoordinatesDeterministic, parseWithFallback, NAVAREA_BOUNDS } from './src/utils/coordinateParser.js';
-import { parseMarkdownToWarnings } from './src/utils/markdownParser.js';
+import { parseWithFallback } from './src/utils/coordinateParser.js';
 import { fetchWithRetry } from './src/utils/fetchWithRetry.js';
-import { validateLLMOutput } from './src/schemas/navWarningSchema.js';
 import { NavWarning, SourceRegistryItem, IngestionGeneration, RawArtifact, NavAreaId, PipelineEvent, PipelineRunRecord } from './src/types.js';
 import { securityHeadersMiddleware } from './server/securityHeaders.js';
 import {
