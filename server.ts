@@ -31,6 +31,7 @@ import {
 } from './src/lib/supabaseServer.js';
 import { fetchActiveSpatialRows, groupSpatialRowsByCanonicalId } from './src/services/navWarningQueries.js';
 import { mapSupabaseRowToNavWarning } from './src/services/api.js';
+import { parseSupabaseSyncPayload } from './api/supabase/syncPayload.js';
 
 // In-memory persistent state for server runtime
 let sourcesDb: SourceRegistryItem[] = [...INITIAL_SOURCES_REGISTRY];
@@ -245,7 +246,9 @@ async function startServer() {
   app.set('trust proxy', 1);
 
   // 2. Configure JSON body parsers:
-  // Allow up to 2MB on bulk routes only; enforce 100KB default limit on all other routes
+  // The authenticated sync route accepts parsed warning batches up to 2MB.
+  app.use('/api/supabase/sync', express.json({ limit: '2mb' }));
+  // Enforce a 100KB default limit on all other routes.
   const defaultJsonParser = express.json({ limit: '100kb' });
   app.use((req, res, next) => {
     if (req.body !== undefined) {
@@ -975,11 +978,21 @@ ${rawPayloadText.slice(0, 2500)}
         });
       }
 
+      const parsed = parseSupabaseSyncPayload(req.body, {
+        warnings: warningsDb,
+        artifacts: artifactsDb,
+        generations: generationsDb,
+        sources: sourcesDb,
+      });
+      if (parsed.ok === false) {
+        return res.status(400).json({ error: parsed.error, code: 'INVALID_SYNC_PAYLOAD' });
+      }
+      const payload = parsed.payload;
       const [wRes, aRes, gRes, sRes] = await Promise.all([
-        syncWarningsToSupabase(warningsDb),
-        syncArtifactsToSupabase(artifactsDb),
-        syncGenerationsToSupabase(generationsDb),
-        syncSourcesToSupabase(sourcesDb),
+        syncWarningsToSupabase(payload.warnings),
+        syncArtifactsToSupabase(payload.artifacts),
+        syncGenerationsToSupabase(payload.generations),
+        syncSourcesToSupabase(payload.sources),
       ]);
 
       const errors = [wRes.error, aRes.error, gRes.error, sRes.error].filter(Boolean);
@@ -987,6 +1000,7 @@ ${rawPayloadText.slice(0, 2500)}
       if (errors.length > 0) {
         return res.status(400).json({
           error: `Database Sync Failed: ${errors.join(' | ')}. Please ensure the required database tables exist in Supabase by running the DDL setup script below.`,
+          counts: { warnings: wRes.insertedCount, geometries: wRes.childCounts.geometries },
         });
       }
 
@@ -994,10 +1008,10 @@ ${rawPayloadText.slice(0, 2500)}
         success: true,
         synced: { warnings: wRes.success, artifacts: aRes.success, generations: gRes.success, sources: sRes.success },
         counts: {
-          warnings: warningsDb.length,
-          artifacts: artifactsDb.length,
-          generations: generationsDb.length,
-          sources: sourcesDb.length,
+          warnings: payload.warnings.length,
+          artifacts: payload.artifacts.length,
+          generations: payload.generations.length,
+          sources: payload.sources.length,
         },
       });
     } catch (err: any) {

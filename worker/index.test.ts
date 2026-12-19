@@ -137,6 +137,29 @@ describe('Cloudflare Worker API runtime', () => {
     await expect(second.json()).resolves.toEqual({ url: 'https://second.supabase.co' });
   });
 
+
+  it('rejects streamed API request bodies larger than the configured limit before invoking the handler', async () => {
+    const { env } = createEnv();
+    const handler = vi.fn(async (_req: any, res: any) => res.status(200).json({ ok: true }));
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(new Uint8Array(2 * 1024 * 1024 + 1));
+        controller.close();
+      },
+    });
+    const request = new Request('https://navarea.example/api/test', {
+      method: 'POST',
+      body,
+      duplex: 'half',
+    } as RequestInit);
+
+    const response = await dispatchApiRequest(request, env, { '/api/test': handler });
+
+    expect(response.status).toBe(413);
+    await expect(response.json()).resolves.toMatchObject({ code: 'REQUEST_TOO_LARGE' });
+    expect(handler).not.toHaveBeenCalled();
+  });
+
   it('adapts JSON bodies, query parameters and handler responses', async () => {
     const { env } = createEnv();
     const handler = vi.fn(async (req: any, res: any) => {

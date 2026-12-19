@@ -30,6 +30,24 @@ describe('saveImportedWarningsToSupabase', () => {
     expect(JSON.parse(request.body).warnings).toHaveLength(2);
   });
 
+  it('preserves the partial count returned when a later warning fails', async () => {
+    fetchMock.mockResolvedValue(new Response(JSON.stringify({
+      error: 'Warning sync failed',
+      counts: { warnings: 1 },
+    }), { status: 400, headers: { 'Content-Type': 'application/json' } }));
+
+    const result = await saveImportedWarningsToSupabase([
+      { warning_id: 'NAVAREA XI 0001/26' } as any,
+      { warning_id: 'NAVAREA XI 0002/26' } as any,
+    ]);
+
+    expect(result).toEqual({
+      success: false,
+      insertedCount: 1,
+      error: 'Warning sync failed',
+    });
+  });
+
   it('does not fall back to direct browser writes when the Worker rejects the request', async () => {
     fetchMock.mockResolvedValue(new Response(JSON.stringify({
       error: 'Unauthorized',

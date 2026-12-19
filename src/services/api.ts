@@ -742,7 +742,7 @@ export async function saveImportedWarningsToSupabase(warnings: NavWarning[]): Pr
     if (!res.ok || data.success !== true) {
       return {
         success: false,
-        insertedCount: 0,
+        insertedCount: Number(data.counts?.warnings) || 0,
         error: data.error || `Warning sync failed (HTTP ${res.status})`,
       };
     }
