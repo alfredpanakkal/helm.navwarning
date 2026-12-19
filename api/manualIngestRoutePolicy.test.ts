@@ -25,6 +25,7 @@ describe('manual ingest route ownership', () => {
     expect(app).toContain('ManualIngestWorkflowView');
     expect(api).not.toContain('parseManualWarning');
     expect(api).not.toContain('parseJhodBatch');
+    expect(api).not.toContain('/api/ai/parse-jhod');
     expect(existsSync(join(root, 'src/components/ManualParserView.tsx'))).toBe(false);
   });
 
