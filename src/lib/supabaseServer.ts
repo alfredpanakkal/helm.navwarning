@@ -223,9 +223,9 @@ export async function syncWarningsToSupabase(warnings: NavWarning[]): Promise<{
     };
   };
 
+  let inserted = 0;
+  let geometryCount = 0;
   try {
-    let inserted = 0;
-    let geometryCount = 0;
     const rawRows: any[] = [];
 
     // Preflight every geometry before the first write so invalid input cannot be silently omitted
@@ -331,8 +331,8 @@ export async function syncWarningsToSupabase(warnings: NavWarning[]): Promise<{
     console.error('syncWarningsToSupabase execution exception:', err);
     return {
       success: false,
-      insertedCount: 0,
-      childCounts: { geometries: 0, entities: 0, schedules: 0, charts: 0, cancellations: 0 },
+      insertedCount: inserted,
+      childCounts: { geometries: geometryCount, entities: 0, schedules: 0, charts: 0, cancellations: 0 },
       error: err.message || String(err),
     };
   }
