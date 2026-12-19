@@ -130,3 +130,13 @@ The seven model-neutral documents under `docs/ai/` define read-only batch analys
 - The CI run tested the application/test changes. Subsequent commits on the PR branch changed documentation only.
 - Hosted Cloudflare PR preview remains unavailable because the existing Workers Build trigger includes only `main`. Do not change this Cloudflare setting without explicit approval.
 - F-012/F-013/F-015 are implemented and CI-verified but remain pending final preview-gate disposition; do not mark fully resolved yet.
+
+
+## P3.7 manual workflow route cleanup — PR #273 (2026-12-19)
+
+- F-014 implementation is prepared in stacked PR #273: ManualParserView is replaced by a backend manual-ingest workflow link; the App fallback and manual/JHOD client wrappers are removed; the three Express-only manual/JHOD handlers are removed.
+- F-013's obsolete Express `/api/supabase/save-warnings` handler is removed after PR #272 migrated the only app caller to authenticated Worker `/api/supabase/sync`.
+- Added a source-policy regression test for the removed routes/wrappers and retained workflow link.
+- The existing backend workflow and parser remain unchanged. Shared JHOD contract/corpus files and the ECDIS editor are retained because other tests/components use them.
+- PR #273 is stacked on PR #272; CI is pending. Do not merge or retarget it before PR #272 is integrated.
+- F-003 remains open for the separate removal of the three AI bulk routes and AI-only CSV/Markdown controls. Deterministic Markdown and structured file-import functionality must be retained.
