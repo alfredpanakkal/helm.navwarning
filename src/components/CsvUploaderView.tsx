@@ -1183,31 +1183,6 @@ export const CsvUploaderView: React.FC<CsvUploaderViewProps> = ({ onCommitWarnin
                           </div>
                         </div>
 
-                        {/* Gemini AI Understanding Box */}
-                        {warn.ai_triage?.understanding_summary && (
-                          <div className="bg-sky-50/80 border border-sky-200 rounded-lg p-3 text-xs text-sky-950 space-y-1">
-                            <div className="flex items-center justify-between">
-                              <span className="font-bold text-sky-900 uppercase text-[10px] flex items-center gap-1">
-                                <Bot className="w-3.5 h-3.5 text-sky-600" />
-                                <span>Gemini AI Understanding:</span>
-                              </span>
-                              {warn.ai_triage.coordinate_sanity && (
-                                <span className="text-[10px] font-semibold text-gw-accent">
-                                  Bounds Check: <span className="uppercase font-mono">{warn.ai_triage.coordinate_sanity}</span>
-                                </span>
-                              )}
-                            </div>
-                            <div className="leading-relaxed font-medium">
-                              {warn.ai_triage.understanding_summary}
-                            </div>
-                            {warn.ai_triage.rejection_reason && (
-                              <div className="text-[11px] text-amber-800 font-semibold pt-1 border-t border-sky-200/60 mt-1">
-                                Notice Note: {warn.ai_triage.rejection_reason}
-                              </div>
-                            )}
-                          </div>
-                        )}
-
                         {/* Sub info */}
                         <div className="flex flex-wrap items-center gap-4 text-xs text-gw-accent">
                           <div className="flex items-center gap-1">
