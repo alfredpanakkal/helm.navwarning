@@ -81,10 +81,57 @@ function queryRecord(url: URL): Record<string, string | string[]> {
   return query;
 }
 
+export const MAX_API_REQUEST_BYTES = 2 * 1024 * 1024;
+
+class RequestBodyTooLargeError extends Error {
+  constructor() {
+    super('Request body exceeds the 2 MiB API limit.');
+    this.name = 'RequestBodyTooLargeError';
+  }
+}
+
+async function readLimitedRequestBody(request: Request): Promise<string> {
+  const declaredLength = request.headers.get('content-length');
+  if (declaredLength !== null) {
+    const parsedLength = Number(declaredLength);
+    if (Number.isFinite(parsedLength) && parsedLength > MAX_API_REQUEST_BYTES) {
+      throw new RequestBodyTooLargeError();
+    }
+  }
+
+  const reader = request.body?.getReader();
+  if (!reader) return '';
+
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > MAX_API_REQUEST_BYTES) {
+        await reader.cancel().catch(() => undefined);
+        throw new RequestBodyTooLargeError();
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const bytes = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(bytes);
+}
+
 async function createApiRequest(request: Request, url: URL) {
   let body: unknown;
   if (request.method !== 'GET' && request.method !== 'HEAD') {
-    const raw = await request.text();
+    const raw = await readLimitedRequestBody(request);
     if (raw) {
       if ((request.headers.get('content-type') || '').includes('application/json')) {
         try { body = JSON.parse(raw); }
@@ -161,6 +208,9 @@ export async function dispatchApiRequest(
         : 'no-store',
     });
   } catch (error) {
+    if (error instanceof RequestBodyTooLargeError) {
+      return addHeaders(Response.json({ error: error.message, code: 'REQUEST_TOO_LARGE' }, { status: 413 }), SECURITY_HEADERS);
+    }
     if (error instanceof SyntaxError) {
       return addHeaders(Response.json({ error: error.message, code: 'INVALID_JSON' }, { status: 400 }), SECURITY_HEADERS);
     }
