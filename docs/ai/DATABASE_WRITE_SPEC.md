@@ -101,3 +101,5 @@ If the source hash cannot be computed, mark it unavailable. Never invent a hash.
 
 
 For batch selection, retry and resume rules, see [SUPABASE_BATCH_OPERATIONS.md](SUPABASE_BATCH_OPERATIONS.md). For the approval-gated least-privilege design, see [WRITE_GATE_DESIGN.md](WRITE_GATE_DESIGN.md).
+
+The exact value constraints, evidence/snapshot checks and application gate are detailed in [VALIDATION_MATRIX.md](VALIDATION_MATRIX.md). The human approval and protected apply sequence is in [HUMAN_APPROVAL_WORKFLOW.md](HUMAN_APPROVAL_WORKFLOW.md).

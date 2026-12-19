@@ -13,6 +13,8 @@ This folder contains the shared, model-neutral instructions for Claude and ChatG
 7. [Example Cases](EXAMPLE_CASES.md) — expected model behaviour.
 8. [Supabase Batch Operations](SUPABASE_BATCH_OPERATIONS.md) — batch selection, idempotency and recovery.
 9. [Write Gate Design](WRITE_GATE_DESIGN.md) — future restricted proposal-write design, not deployed.
+10. [Validation Matrix](VALIDATION_MATRIX.md) — exact backend value checks and rejection rules.
+11. [Human Approval Workflow](HUMAN_APPROVAL_WORKFLOW.md) — pending, approval, apply and post-apply controls.
 
 ## Important
 

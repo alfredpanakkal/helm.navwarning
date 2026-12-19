@@ -443,7 +443,7 @@ The original six-phase SEO plan is implemented, but the whole-codebase review st
 | P3.7 — Approved architecture implementation | Not started | Remove redundant AI/manual console paths and unsafe persistence fallbacks; preserve deterministic/file imports; add regression tests. |
 | P3.8 — Regression verification and final review | Not started | Full CI, preview, independent review, whole-codebase findings and final integration PR remain. |
 
-**Current resume point:** P3.4. No production data, database schema/RLS, Cloudflare setting, secret, DNS or backend repository was changed.
+**Current resume point:** P3.5. No production data, database schema/RLS, Cloudflare setting, secret, DNS or backend repository was changed.
 
 
 ## Priority 3 phase update — P3.1 complete, P3.2 in review
@@ -468,3 +468,10 @@ The original six-phase SEO plan is implemented, but the whole-codebase review st
 - **P3.3 — Done:** AI Processing Kit merged in PR #268, squash commit `baf7e9136f02e56479287d3394e80584f68ac17f`. CI #1230 passed on exact PR head `b4f2a1b`; Cloudflare preview deployed. Vercel's legacy preview failed due the free-plan daily deployment limit; no upgrade/spend was made.
 - **P3.4 — Partial:** read-only batch operations and future least-privilege write-gate design are documented in `docs/ai/SUPABASE_BATCH_OPERATIONS.md` and `docs/ai/WRITE_GATE_DESIGN.md`; PR/CI/preview remain.
 - No production role, grant, RLS, function, schema or warning data change was made. Direct AI writes remain blocked pending explicit approval.
+
+
+## Priority 3 phase update — P3.4 complete, P3.5 in review
+
+- **P3.4 — Done:** safe Supabase batch operations and write-gate design merged in PR #269, squash commit `31e049038579270a4f3eac1532b1b9939af8e710`. CI #1232 passed; Cloudflare preview deployed. Vercel legacy preview hit the free-plan daily deployment limit; no spend or upgrade.
+- **P3.5 — Partial:** exact validation matrix and human approval workflow are authored on the P3.5 branch; PR/CI/preview remain.
+- The existing backend validator allows only four proposal fields and rechecks evidence, current values and `updated_at`; geometry/lifecycle changes remain excluded. Human approval and protected apply are mandatory.

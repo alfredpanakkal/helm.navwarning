@@ -105,3 +105,10 @@ The seven model-neutral documents under `docs/ai/` define read-only batch analys
 - F-016 remains **Blocked** for direct AI production writes. The current SQL connector is `postgres`; RLS on audit/proposal tables is not a boundary for that role.
 - The read-only batch lifecycle and future least-privilege design are documented in `docs/ai/SUPABASE_BATCH_OPERATIONS.md` and `docs/ai/WRITE_GATE_DESIGN.md`.
 - No production role/grant/RLS/function change was made. A restricted reader/proposer identity requires explicit approval before implementation.
+
+
+## P3.5 validation and approval controls — 2026-12-19
+
+- F-016 remains blocked pending explicit production security approval; P3.5 does not change RLS or database roles.
+- The validation matrix now records the exact backend proposal allowlist, allowed values, evidence and snapshot requirements, and the existing apply workflow's human-approval gate.
+- No AI operator can approve or apply proposals. Geometry, lifecycle and source-identity corrections remain outside the proposal allowlist.
