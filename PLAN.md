@@ -1,6 +1,6 @@
 # Priority 3 — NAVAREA AI Processing Architecture
 
-**Status:** In progress — P3.1–P3.5 complete; P3.6 partial and awaiting a safe source-text sample  
+**Status:** In progress — P3.1–P3.5 complete; P3.6 reviewed partial; P3.7 safe persistence hardening in progress  
 **Repository:** `alfredpanakkal/helm.navwarning`  
 **Working branch:** `build/integration`  
 **Protected branch:** `main` — do not modify as part of this phase  
@@ -307,4 +307,25 @@ The kit is deliberately **read-only**. It reviews existing records and emits pro
 - The preliminary dispositions are recorded in `docs/ai/PILOT_REPORT.md`: seven `no_change`; one `needs_human_review`. No proposal is made because the artifact omits raw text and a current record snapshot.
 - This is not the full P3.6 model-comparison pilot. Coordinate/geometry/category/date accuracy and Claude-vs-ChatGPT performance cannot be measured without original source text and human-verified references.
 - Full pilot is blocked until 10–20 representative warning records can be supplied through a genuinely read-only identity or controlled export. The current SQL connector is `postgres` and must not be used for AI batch processing or writes.
-- P3.7 implementation remains gated on completion/review of the full pilot. No production data, schema, RLS, credentials or backend code was changed.
+- P3.7 remains gated on review of the P3.6 pilot and an explicit safe-scope decision. The unblinded sample review permits only the non-parser persistence hardening recorded below; the comparative model-accuracy pilot remains open. No production data, schema, RLS, credentials or backend code was changed.
+
+
+## P3.6 review gate disposition — 2026-12-19
+
+The controlled 19-record source-text sample and the separate 1,445-record audit-only artifact have been reviewed. The detailed record-level assessment, input checksums, limitations and dispositions are in `docs/ai/PILOT_REPORT.md`.
+
+The sample review is explicitly unblinded in this assistant session. It does not provide a Claude-versus-ChatGPT comparison or a defensible model-accuracy score. P3.6 therefore remains **partial** pending a fresh independent blind evaluation with retained raw model outputs and human-verified references.
+
+The review gate is satisfied only for P3.7 changes that are independent of parser/geometry correctness: atomic RPC fail-closed handling, authenticated import persistence through the existing Worker sync endpoint, and single-owner import persistence. No geometry, parser, lifecycle, schema, RLS or production-data changes are approved by this gate.
+
+## P3.7 implementation scope — 2026-12-19
+
+Proceed with isolated implementation PRs against `build/integration` for:
+
+- F-012: treat both a returned Supabase RPC `error` and a thrown RPC exception as failure; never fall back to direct master/geometry table writes.
+- F-013: replace the legacy `/api/supabase/save-warnings` call and browser-side table-write fallback with the existing authenticated `/api/supabase/sync` Worker route.
+- F-015: make the App commit callback local-state-only so the import component/service owns the one awaited persistence operation.
+
+The next implementation slice must add regression coverage for returned RPC errors, thrown RPC errors, authenticated Worker sync routing and absence of direct-write fallback. F-014 (manual parser UI/Express route removal) remains a separate follow-up slice to avoid coupling it to persistence safety.
+
+Do not alter warning parsing output, geometry semantics, Parser v3 files, production Supabase configuration/data or Cloudflare production bindings. Keep unrelated PRs and branches intact.

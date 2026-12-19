@@ -484,3 +484,26 @@ The original six-phase SEO plan is implemented, but the whole-codebase review st
 - Added `docs/ai/PILOT_REPORT.md` with conservative dispositions and explicit limitations. The artifact omits original raw text and current snapshots, so it cannot support a model-accuracy or Claude-versus-ChatGPT comparison.
 - Full P3.6 remains blocked pending a 10–20-record source-text export from a genuinely read-only identity or controlled operator export. The current connector is `postgres`; it is not used for AI batch processing or writes.
 - P3.7 remains gated. No production warning data, schema, RLS, credentials, backend code or Cloudflare settings changed.
+
+
+## Priority 3 continuation — P3.6 review and P3.7 implementation (2026-12-19)
+
+- **P3.6:** reviewed the supplied 19-record source-text sample and separate 1,445-record audit-only artifact. Detailed evidence, checksums, geometry concerns and limitations are recorded in `docs/ai/PILOT_REPORT.md`.
+- The source-text review was unblinded in this assistant session because the reference findings had previously been seen. No AI accuracy score or Claude-versus-ChatGPT comparison is claimed. P3.6 remains partial pending an independent blind evaluation.
+- **P3.7 gate:** approved only for persistence hardening that does not alter parser output, geometry semantics or production data.
+- **PR #272:** `fix(p3-7-fail-closed-import-sync` → `build/integration`. Implements F-012 (check returned RPC errors and remove non-atomic fallback), F-013 (authenticated Worker sync route and no browser direct-write fallback) and F-015 (single persistence owner).
+- Added tests for RPC returned-error, thrown-error and success paths, plus authenticated Worker sync routing and fail-closed behavior.
+- Updated `PLAN.md`, `docs/ai/PILOT_REPORT.md` and `REVIEW_FINDINGS.md` with the gate decision and evidence.
+- **Verification:** PR #272 CI was triggered (run #1239 initially queued on the first PR head). Documentation/status commits were then added; verify the latest head's run before merge. No local shell/test run is claimed.
+- No production Supabase query or mutation, schema/RLS/role change, secret, DNS, Cloudflare setting or warning-data change was performed. `main` remains untouched. PRs #251 and #252 remain untouched.
+- **Remaining P3.7:** F-014 manual parser UI/Express route removal remains a separate implementation slice. F-012/F-013/F-015 are not resolved until PR #272 CI and hosted Preview pass.
+
+
+### PR #272 verification update — 2026-12-19
+
+- PR #272 CI run #1239 completed successfully: both GitHub Actions jobs passed.
+- Node/TypeScript verification passed TypeScript, Vitest, production build, Wrangler Worker bundle, sitemap validation, local Worker route smoke, SEO policy validation, 48 public portal browser tests and 8 authenticated console reflow/accessibility tests.
+- Bun frozen-lockfile verification passed.
+- The code and regression tests were included in run #1239. Later branch commits changed only `PLAN.md`, `PROGRESS.md` and `REVIEW_FINDINGS.md`; no application/test source changed after that run.
+- Cloudflare Workers Build trigger inspection shows `branch_includes: ["main"]`. It does not build PR branches, so there is no hosted PR preview for #272. The local Wrangler Worker preview smoke suite passed. No Cloudflare trigger or production setting was changed.
+- PR #272 remains open against `build/integration`; do not merge until the hosted-preview gate is explicitly dispositioned. `main` remains untouched.
