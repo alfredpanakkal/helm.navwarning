@@ -984,7 +984,7 @@ ${rawPayloadText.slice(0, 2500)}
         generations: generationsDb,
         sources: sourcesDb,
       });
-      if (!parsed.ok) {
+      if (parsed.ok === false) {
         return res.status(400).json({ error: parsed.error, code: 'INVALID_SYNC_PAYLOAD' });
       }
       const payload = parsed.payload;
