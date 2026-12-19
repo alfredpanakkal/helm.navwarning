@@ -178,3 +178,20 @@ The seven model-neutral documents under `docs/ai/` define read-only batch analys
 - Cloudflare hosted PR previews are not configured for feature branches; local Worker smoke is the available CI evidence. No Cloudflare build trigger or production configuration was changed.
 - P3.6 remains partial because the 19-record review was unblinded. Independent blind model evaluation remains outstanding.
 - No production Supabase data/schema/RLS/role, backend repository, secrets, DNS, Cloudflare production setting or warning data was changed. `main` remains untouched by this merge sequence.
+
+
+## P3.8 whole-codebase review — 2026-12-20
+
+| ID | Severity | File / line | Problem | Fix / decision | Status |
+|---|---|---|---|---|---|
+| F-017 | Major | `worker/index.ts:84-130,211` | Worker API request parsing buffered unbounded request bodies with `request.text()`; a large request could consume excessive memory before handler validation. | Added a 2 MiB streaming body limit, early Content-Length rejection, HTTP 413 response and regression coverage for streamed bodies. | Fixed in PR #276; latest full CI verification pending. |
+| F-018 | Major | Cloudflare zone `helmology.com`, `http_ratelimit` ruleset; `api/supabase/sync.ts`, `api/admin/test-gemini.ts` | Retained Worker admin routes have no production-grade route-specific rate limiting. Read-only inspection of the zone ruleset found only the leaked-credential check, not a sync or Gemini diagnostic limit. | Add an approved Cloudflare zone-level rate-limit rule or an approved Worker rate-limiting binding. In-memory isolate throttling is not an acceptable substitute. | Open — requires explicit approval because it changes production Cloudflare security settings. No setting was changed. |
+| F-019 | Major | `server.ts:250,981-1008` | Local Express `/api/supabase/sync` ignored the submitted request payload and synchronized its in-memory snapshot, unlike the Cloudflare Worker path. | Added the shared sync-payload parser and a 2 MiB route-specific Express JSON parser; submitted warning arrays now take precedence, with in-memory fallback only when the payload is absent. | Fixed in PR #276; latest full CI verification pending. |
+| F-020 | Major | `api/supabase/sync.ts:44-55`; new `api/supabase/syncPayload.ts` | Malformed collections were silently coerced to empty arrays, and warning records without usable identifiers could be skipped while the endpoint reported success. | Added shared runtime validation for object payloads, array collections, warning identifiers, raw-text type and spatial geometry container shape. Invalid payloads return HTTP 400. | Fixed in PR #276; latest full CI verification pending. |
+| F-021 | Major | `src/lib/supabaseServer.ts:226,327`; `src/services/api.ts:745`; `src/components/CsvUploaderView.tsx:570-576` | If a later per-warning RPC failed after earlier RPCs succeeded, the catch path returned zero and the UI did not disclose the confirmed partial write. | Preserve confirmed successful warning/geometry counts, return counts on failure, pass them through the client and update local state/message for the successfully persisted prefix. Retry remains safe because the RPC upserts by warning identity. | Fixed in PR #276; latest full CI verification pending. |
+
+### Review limitations
+
+- No fresh-context subagent or separate-session reviewer is available in this environment. The code was reviewed directly against the plan and repository guidance; this is not an independent review.
+- No `/code-review` or `/security-review` command is available. Cloudflare Worker runtime and Supabase guidance were consulted.
+- The only unresolved Major finding is F-018, which requires explicit approval for a production Cloudflare security-setting change.
