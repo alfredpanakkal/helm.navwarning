@@ -545,3 +545,37 @@ The original six-phase SEO plan is implemented, but the whole-codebase review st
 - PR #274 latest run #1254 has passed Bun frozen-lockfile, TypeScript, Vitest, production build, Worker bundle, sitemap, local Worker smoke, SEO and 48 public browser tests. The 8 authenticated console tests are still running.
 - The “Manual Parser” → “Manual Ingest” copy was also updated in the Workspace card, admin gateway notice and UX DOM snapshots.
 - No merge has been performed. Merge order remains #272 → #273 → #274. `main` and production configuration remain untouched.
+
+
+## Priority 3 merge and integration verification — 2026-12-20
+
+### P3.7 — implementation PRs merged
+
+All three stacked implementation PRs were merged into `build/integration` in the required dependency order:
+
+- PR #272 — `fix(p3-7): fail closed on warning sync and secure imports`
+  - Merge commit: `7c2f0c6d8242bfa20bc1a8fb9319f49a1b52d75e`
+  - CI run #1244 (`50455233489`) passed both jobs.
+- PR #273 — `refactor(p3-7): replace legacy manual parser with backend workflow`
+  - Merge commit: `23edad143894c5a0844462df1ca866de54781ceb`
+  - CI run #1252 (`50456835057`) passed both jobs.
+- PR #274 — `refactor(p3-7): remove legacy AI bulk routes and console controls`
+  - Merge commit: `496913de167da109df4f5b83ed1c97b610219c73`
+  - CI run #1255 (`50457139831`) passed both jobs.
+
+The Node/TypeScript job on each run passed TypeScript, Vitest, production build, Cloudflare Worker bundle validation, sitemap validation, local Worker smoke, SEO policy checks, public portal browser tests and authenticated console reflow/accessibility tests. The Bun frozen-lockfile job passed on all three runs.
+
+Mergeability was refreshed after each preceding merge. Each merge used an expected head SHA; all three GitHub merge operations reported success. PRs #272, #273 and #274 are closed as merged.
+
+### P3.8 — integration verification
+
+- The final stacked PR #274 CI run passed against the cumulative implementation containing the preceding PR changes.
+- Cloudflare Worker bundle and local Worker smoke checks passed. No hosted Cloudflare PR preview is configured for feature branches; no Cloudflare setting was changed.
+- The legacy Vercel status is not a deployment gate for this Cloudflare-hosted project and was ignored as instructed. The combined status on the final merge commit only exposed a pending Vercel status; no post-merge GitHub Actions push run was returned for that merge SHA. Do not describe that pending Vercel status as a failed Cloudflare deployment.
+- No production Supabase data/schema/RLS/role, backend repository, Cloudflare production setting, secret, DNS or warning data was changed by these merges.
+- `main` was not modified by this merge sequence. No merge to `main` was performed.
+
+### Remaining Priority 3 item
+
+- P3.6 remains **partial**. The 19-record sample review was unblinded; an independent blind evaluation with retained model outputs and human-verified references is still required.
+- P3.7 implementation PRs are merged. P3.8 regression verification is supported by the passing cumulative PR CI; a post-merge push workflow was not observed on the final merge commit.
