@@ -522,3 +522,17 @@ The original six-phase SEO plan is implemented, but the whole-codebase review st
 - CI for PR #273 is pending. It is stacked on PR #272; do not merge/retarget until the base PR is integrated.
 - F-003 AI bulk routes and CSV/Markdown AI-only controls remain pending in a separate slice. Deterministic Markdown and structured file imports must remain.
 - No production/backend data or configuration changes were made.
+
+
+## P3.7 AI bulk route/UI removal — PR #274 prepared (2026-12-19)
+
+- Branch: `refactor/p3-7-remove-ai-bulk-routes`, stacked on PR #273 (which itself is stacked on #272).
+- Removed the three Express-only AI bulk/Markdown routes and their client wrappers.
+- Removed AI bulk sample fixtures, default AI bulk tab, AI batch audit button, rejected-item triage/override panel, and Markdown Gemini engine/model selector.
+- Default import tab is now deterministic Markdown. The local `parseMarkdownToWarnings` parser and samples are retained.
+- CSV/TSV/Excel, GPX, ZIP/S-124 and FreeOpenAPI import paths remain.
+- The separate Gemini diagnostic and existing backend ingestion/audit workflows remain.
+- Added `api/legacyAiBulkRoutesPolicy.test.ts` to enforce the route/UI removal and deterministic parser retention.
+- Updated UX inventory and authenticated console browser tests for the intentional “Manual Parser” → “Manual Ingest” rename.
+- CI for PR #274 is pending. PR #273's first run found an outdated test expectation for the renamed nav item; that expectation is updated on both the #273 and #274 branches and #273's CI job is being rerun.
+- No production Worker route, Cloudflare binding, Supabase data or backend service was changed.
