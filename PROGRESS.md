@@ -579,3 +579,37 @@ Mergeability was refreshed after each preceding merge. Each merge used an expect
 
 - P3.6 remains **partial**. The 19-record sample review was unblinded; an independent blind evaluation with retained model outputs and human-verified references is still required.
 - P3.7 implementation PRs are merged. P3.8 regression verification is supported by the passing cumulative PR CI; a post-merge push workflow was not observed on the final merge commit.
+
+
+## Priority 3 takeover — Step 0 baseline and remaining work (2026-12-20)
+
+### Repository baseline
+
+- Repository: `alfredpanakkal/helm.navwarning`.
+- Existing integration branch reused: `build/integration`; no replacement branch was created.
+- The integration branch was 108 commits ahead and one behind `main`. PR #275 merged the existing main-only snapshot refresh commit `506d6022f7fa59275e8daf2489d73e04d504f81f` into `build/integration` as merge commit `602b126f35646dcb5d52f37e0836e210c533a650`. Current comparison: 109 ahead, 0 behind. `main` was not modified by this takeover.
+- PR #275 changed only seven public NAVAREA snapshot JSON files. No Supabase records, schema, RLS, roles, secrets, DNS or Cloudflare settings were changed.
+- `PLAN.md`, `PROGRESS.md`, `README.md`, and `AGENTS.md` were inspected. Existing open PRs were left untouched.
+- A local checkout was unavailable in this environment. Dependency installation and all executable checks were therefore performed by GitHub Actions, not claimed as local runs.
+
+### Phase status
+
+| Phase | Status | Evidence / remaining work |
+|---|---|---|
+| P3.1–P3.5 | Done | Architecture, route decisions, AI Processing Kit, write safeguards, validation and human-approval controls documented. |
+| P3.6 | Partial | The earlier 19-record pilot was unblinded. A fresh sample and independent reference evaluator are still required; no score is claimed. |
+| P3.7 | Done | PRs #272, #273 and #274 merged into integration; their Node/TypeScript and Bun CI jobs passed. |
+| P3.8 | Partial | Baseline integration CI passed. Review fixes are in PR #276; production-grade Cloudflare rate limiting and a fresh-context independent reviewer remain outstanding. |
+
+### Verification baseline
+
+- CI #1262 on integration commit `e8e4b0030e8bf52cbbc24db88d8fb8f1a51d39d9` passed both jobs.
+- After syncing `main`, PR #275 CI #1263 passed both jobs, including dependency audit, TypeScript, Vitest, production build, Worker bundle, sitemap, local Worker smoke, SEO and browser checks.
+- Vercel preview is not a deployment gate. Cloudflare hosted PR preview deployment is not configured for feature branches; local Wrangler Worker smoke is the available CI preview evidence.
+- PR #276 is the P3.8 code-remediation PR. Its current CI run is recorded separately by GitHub Actions; do not mark P3.8 complete until the latest head passes.
+
+### Confirmed residual gates
+
+- F-018 in `REVIEW_FINDINGS.md`: production-grade rate limiting is absent for retained Worker admin routes. The current zone `http_ratelimit` ruleset contains only a leaked-credential rule. No production Cloudflare rule or Worker binding was changed; explicit approval is required.
+- P3.6 requires a fresh unseen warning sample and a separately held, independently verified answer key. The previous pilot cannot be relabelled blind.
+- No independent subagent/new-session reviewer or `/code-review` / `/security-review` command is available in this environment. The review is a direct self-review and must not be represented as independent.

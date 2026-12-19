@@ -567,9 +567,14 @@ export const CsvUploaderView: React.FC<CsvUploaderViewProps> = ({ onCommitWarnin
         // Also synchronize local state so map and all views update immediately
         onCommitWarnings(parsedWarnings);
       } else {
+        const savedCount = Math.max(0, Math.min(res.insertedCount, parsedWarnings.length));
+        if (savedCount > 0) onCommitWarnings(parsedWarnings.slice(0, savedCount));
+        const remainingCount = parsedWarnings.length - savedCount;
         setSupabaseSaveStatus({
           success: false,
-          message: `Supabase save failed: ${res.error || 'Check Supabase configuration or network connection'}. Warnings are kept in preview.`,
+          message: savedCount > 0
+            ? `Supabase sync stopped after ${savedCount} of ${parsedWarnings.length} warning(s) were saved. ${remainingCount} warning(s) remain for retry. Retrying is safe because warning IDs are upserted. ${res.error || 'Check Supabase configuration or network connection'}.`
+            : `Supabase save failed: ${res.error || 'Check Supabase configuration or network connection'}. No warnings were confirmed saved; the preview remains available.`,
         });
       }
     } catch (err: any) {
