@@ -58,4 +58,19 @@ describe('syncWarningsToSupabase atomic RPC boundary', () => {
     expect(rpc).toHaveBeenCalledTimes(1);
     expect(from).not.toHaveBeenCalled();
   });
+
+  it('reports the successful prefix when a later warning RPC fails', async () => {
+    rpc.mockResolvedValueOnce({ error: null }).mockResolvedValueOnce({
+      error: { message: 'second warning rejected' },
+    });
+
+    const result = await syncWarningsToSupabase([
+      warning,
+      { ...warning, canonical_id: 'NAVAREA XI 0002/26', warning_id: 'NAVAREA XI 0002/26' },
+    ]);
+
+    expect(result.success).toBe(false);
+    expect(result.insertedCount).toBe(1);
+    expect(result.error).toContain('second warning rejected');
+  });
 });
