@@ -158,3 +158,23 @@ The seven model-neutral documents under `docs/ai/` define read-only batch analys
 - F-003/AI bulk route and UI cleanup in PR #274: CI #1254 has passed Bun, TypeScript, Vitest, build, Worker bundle, sitemap, local Worker smoke, SEO and 48 public browser tests; authenticated console tests are pending.
 - One public snapshot-cache browser test timed out intermittently in earlier attempts; it passed in the latest PR #273 and #274 attempts.
 - Keep PRs open and stacked; no merge or production change has been made.
+
+
+## Priority 3 implementation merge disposition — 2026-12-20
+
+### Resolved by merged PRs
+
+- **F-012 — RPC fail-closed handling:** resolved by PR #272. Returned Supabase RPC errors and thrown exceptions are treated as failures; non-atomic direct master/geometry fallback is removed.
+- **F-013 — import persistence route:** resolved by PR #272. Imported warning persistence uses the existing authenticated Cloudflare Worker sync route; browser-side direct table-write fallback is removed.
+- **F-015 — duplicate persistence ownership:** resolved by PR #272. The import component/service owns the awaited persistence operation; the App callback updates local state only.
+- **F-014 — legacy manual parser path:** resolved by PR #273. The duplicate console parser and obsolete Express-only manual/JHOD routes/client wrappers are removed; the existing backend manual-ingest workflow is linked instead.
+- **F-003 legacy AI bulk routes/UI:** resolved for the approved removal scope by PR #274. Express-only AI bulk routes and their AI-only console controls/wrappers are removed. Deterministic Markdown and structured file imports, the Gemini diagnostic and backend ingestion/audit workflows are retained.
+
+### Verification and residual limitations
+
+- PR #272 CI run #1244, PR #273 run #1252 and PR #274 run #1255 all completed successfully. Both Node/TypeScript and Bun frozen-lockfile jobs passed for each PR.
+- The final stacked PR's CI included TypeScript, Vitest, production build, Worker bundle, sitemap, local Worker smoke, SEO policy, public browser and authenticated console browser checks.
+- No post-merge push workflow was returned for the final merge commit. The final merge commit's combined status exposed only a pending legacy Vercel status; Vercel is not the active deployment platform and is excluded from this verification.
+- Cloudflare hosted PR previews are not configured for feature branches; local Worker smoke is the available CI evidence. No Cloudflare build trigger or production configuration was changed.
+- P3.6 remains partial because the 19-record review was unblinded. Independent blind model evaluation remains outstanding.
+- No production Supabase data/schema/RLS/role, backend repository, secrets, DNS, Cloudflare production setting or warning data was changed. `main` remains untouched by this merge sequence.
