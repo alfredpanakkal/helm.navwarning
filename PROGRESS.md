@@ -507,3 +507,18 @@ The original six-phase SEO plan is implemented, but the whole-codebase review st
 - The code and regression tests were included in run #1239. Later branch commits changed only `PLAN.md`, `PROGRESS.md` and `REVIEW_FINDINGS.md`; no application/test source changed after that run.
 - Cloudflare Workers Build trigger inspection shows `branch_includes: ["main"]`. It does not build PR branches, so there is no hosted PR preview for #272. The local Wrangler Worker preview smoke suite passed. No Cloudflare trigger or production setting was changed.
 - PR #272 remains open against `build/integration`; do not merge until the hosted-preview gate is explicitly dispositioned. `main` remains untouched.
+
+
+## P3.7 manual workflow route cleanup — PR #273 prepared (2026-12-19)
+
+- Branch: `refactor/p3-7-manual-workflow-link`, based on the PR #272 implementation branch.
+- Replaced the 62 KB duplicate ManualParserView with a small backend manual-ingest workflow link component.
+- Updated console label to “Manual Ingest”.
+- Removed the App manual parser fallback, three legacy manual/JHOD client wrappers and the duplicate Express manual/JHOD routes.
+- Removed the Express-only `/api/supabase/save-warnings` route after PR #272 moved the only app caller to `/api/supabase/sync`.
+- Removed unused JHOD server imports; kept shared JHOD contract/corpus utilities and ECDIS editor because other tests/components still use them.
+- Added `api/manualIngestRoutePolicy.test.ts` covering route removal, client-wrapper removal and the verified backend workflow URL.
+- Static source inspection confirms no old manual/JHOD route path remains in `server.ts` or `src/services/api.ts`; App no longer references ManualParserView.
+- CI for PR #273 is pending. It is stacked on PR #272; do not merge/retarget until the base PR is integrated.
+- F-003 AI bulk routes and CSV/Markdown AI-only controls remain pending in a separate slice. Deterministic Markdown and structured file imports must remain.
+- No production/backend data or configuration changes were made.
