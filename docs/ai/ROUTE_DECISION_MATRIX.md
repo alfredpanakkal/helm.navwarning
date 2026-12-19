@@ -98,3 +98,13 @@ The implementation branch `refactor/p3-7-manual-workflow-link` is stacked on PR 
 The backend manual-ingest workflow itself is unchanged. It supports manual `workflow_dispatch` with optional NAVAREA and `raw_text`, and its scheduled run drains the existing paste queue. The backend repository is not modified.
 
 PR #273 remains a separate implementation slice. The three AI bulk routes and their CSV/Markdown UI controls are still pending the F-003 follow-up; deterministic Markdown and structured file-import utilities remain in scope to keep.
+
+
+### AI bulk route/UI cleanup (stacked PR #274)
+
+- Removed `POST /api/pipeline/parse-markdown`, `POST /api/pipeline/bulk-ingest-ai` and `POST /api/pipeline/bulk-audit-ai` from the Express development server.
+- Removed their browser wrappers and AI-only CSV/Markdown controls.
+- Deterministic Markdown parsing remains local; structured CSV/TSV/Excel, GPX and ZIP/S-124 imports remain.
+- The Gemini diagnostic endpoint and backend audit/ingestion workflows remain.
+- Regression policy test: `api/legacyAiBulkRoutesPolicy.test.ts`.
+- PR #274 is stacked on #273/#272; CI pending.

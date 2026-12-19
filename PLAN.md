@@ -344,3 +344,17 @@ A second isolated implementation slice is prepared on `refactor/p3-7-manual-work
 The backend workflow and backend parser are retained. No backend repository, production data, schema, RLS, Cloudflare settings or secrets are changed.
 
 F-003 remains open: remove the three legacy AI bulk routes and their AI-only CSV/Markdown UI while retaining deterministic Markdown and structured file-import functionality. Do not remove the existing backend ingestion parser or Gemini diagnostic.
+
+
+## P3.7 AI bulk route/UI removal — PR #274 prepared (2026-12-19)
+
+The `refactor/p3-7-remove-ai-bulk-routes` branch is stacked on PR #273 and implements the P3.2 REMOVE decisions:
+
+- Removes the Express-only `/api/pipeline/parse-markdown`, `/api/pipeline/bulk-ingest-ai` and `/api/pipeline/bulk-audit-ai` routes.
+- Removes their client API wrappers and AI-only request/response types.
+- Removes the default AI bulk ingestion tab, Gemini batch audit controls, rejected-item triage/override UI and Markdown AI engine/model selector.
+- Keeps deterministic `parseMarkdownToWarnings`, Markdown sample data, CSV/TSV/Excel, GPX, ZIP/S-124 and FreeOpenAPI import paths.
+- Keeps the separate Gemini diagnostic endpoint and backend automated ingestion/audit workflows.
+- Adds a regression test enforcing the route/UI removal and deterministic Markdown retention.
+
+No Cloudflare routes/bindings, backend services, Supabase data/schema/RLS, credentials or production configuration are changed. CI must pass before this slice is considered complete.
