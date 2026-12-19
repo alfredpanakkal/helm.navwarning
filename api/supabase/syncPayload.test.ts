@@ -24,7 +24,8 @@ describe('parseSupabaseSyncPayload', () => {
     if (result.ok) expect(result.payload.warnings).toBe(defaults.warnings);
   });
 
-  it('rejects a non-object payload', () => {
+  it('rejects null and other non-object payloads', () => {
+    expect(parseSupabaseSyncPayload(null, defaults)).toMatchObject({ ok: false });
     expect(parseSupabaseSyncPayload('invalid', defaults)).toMatchObject({ ok: false });
   });
 
