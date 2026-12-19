@@ -81,7 +81,7 @@ function queryRecord(url: URL): Record<string, string | string[]> {
   return query;
 }
 
-export const MAX_API_REQUEST_BYTES = 2 * 1024 * 1024;
+const MAX_API_REQUEST_BYTES = 2 * 1024 * 1024;
 
 class RequestBodyTooLargeError extends Error {
   constructor() {
