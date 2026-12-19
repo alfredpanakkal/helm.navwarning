@@ -497,3 +497,13 @@ The original six-phase SEO plan is implemented, but the whole-codebase review st
 - **Verification:** PR #272 CI was triggered (run #1239 initially queued on the first PR head). Documentation/status commits were then added; verify the latest head's run before merge. No local shell/test run is claimed.
 - No production Supabase query or mutation, schema/RLS/role change, secret, DNS, Cloudflare setting or warning-data change was performed. `main` remains untouched. PRs #251 and #252 remain untouched.
 - **Remaining P3.7:** F-014 manual parser UI/Express route removal remains a separate implementation slice. F-012/F-013/F-015 are not resolved until PR #272 CI and hosted Preview pass.
+
+
+### PR #272 verification update — 2026-12-19
+
+- PR #272 CI run #1239 completed successfully: both GitHub Actions jobs passed.
+- Node/TypeScript verification passed TypeScript, Vitest, production build, Wrangler Worker bundle, sitemap validation, local Worker route smoke, SEO policy validation, 48 public portal browser tests and 8 authenticated console reflow/accessibility tests.
+- Bun frozen-lockfile verification passed.
+- The code and regression tests were included in run #1239. Later branch commits changed only `PLAN.md`, `PROGRESS.md` and `REVIEW_FINDINGS.md`; no application/test source changed after that run.
+- Cloudflare Workers Build trigger inspection shows `branch_includes: ["main"]`. It does not build PR branches, so there is no hosted PR preview for #272. The local Wrangler Worker preview smoke suite passed. No Cloudflare trigger or production setting was changed.
+- PR #272 remains open against `build/integration`; do not merge until the hosted-preview gate is explicitly dispositioned. `main` remains untouched.
