@@ -22,3 +22,12 @@ This folder contains the shared, model-neutral instructions for Claude and ChatG
 The kit is read-only. The current Supabase connector runs as `postgres`; do not use it for AI-driven production writes. The model outputs structured proposal JSON only. Direct writes require a separately approved least-privilege database role or RPC.
 
 This kit is for second-pass review of existing warnings. New warnings and manual pastes continue through the existing `Helm.Warning.Backend` ingestion workflow. The public Helm.Warning application does not invoke AI when users view warnings.
+
+
+## Console route status after P3.7
+
+The legacy console AI bulk-ingest, AI bulk-audit and AI Markdown endpoints have been removed from the Express development server, together with their browser wrappers and AI-only UI controls. They are not part of the supported operator workflow.
+
+The supported console import paths are deterministic Markdown parsing and structured CSV/TSV/Excel, GPX, ZIP/S-124 and FreeOpenAPI imports. The AI Processing Kit in this directory remains the documented external operator workflow for read-only analysis, human-reviewed proposals and approved writes through the existing controlled backend path. It does not require restoring the removed console endpoints.
+
+The separate Gemini diagnostic and the existing backend deterministic-plus-AI fallback parser remain unchanged. Do not introduce new runtime AI endpoints or direct Supabase writes from the browser.
