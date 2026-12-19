@@ -640,34 +640,6 @@ export async function triggerPipelineRefresh(sourceId?: string): Promise<{
   }
 }
 
-export interface JhodParseResponse {
-  success: boolean;
-  warning?: NavWarning;
-  jhodOutput?: any;
-  hallucinationGuardTriggered?: boolean;
-  extractionMethod?: string;
-  auditNotes?: string[];
-  error?: string;
-}
-
-export async function parseJhodWarning(
-  rawText: string,
-  navarea = 'XI',
-  aiModel = 'gemini-3.1-flash-lite'
-): Promise<JhodParseResponse> {
-  const headers = await getAdminHeaders();
-  const res = await fetch('/api/ai/parse-jhod', {
-    method: 'POST',
-    headers,
-    body: JSON.stringify({ rawText, navarea, aiModel }),
-  });
-  if (!res.ok) {
-    const data = await res.json().catch(() => ({}));
-    throw new Error(data.error || 'Failed to parse JHOD telex with Gemini Structured Output');
-  }
-  return await res.json();
-}
-
 export async function fetchSupabaseStatus(): Promise<{
   connected: boolean;
   url: string | null;
