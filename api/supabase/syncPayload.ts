@@ -45,7 +45,7 @@ export function parseSupabaseSyncPayload(
   body: unknown,
   defaults: SupabaseSyncPayload,
 ): SupabaseSyncPayloadResult {
-  if (body === undefined || body === null) return { ok: true, payload: defaults };
+  if (body === undefined) return { ok: true, payload: defaults };
   if (!isRecord(body)) return { ok: false, error: 'Sync payload must be a JSON object.' };
 
   const warnings = readArray<NavWarning>(body, 'warnings', defaults.warnings);
