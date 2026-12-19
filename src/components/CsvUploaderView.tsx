@@ -6,7 +6,6 @@ import {
   FileText,
   CheckCircle2,
   AlertTriangle,
-  Layers,
   Save,
   RefreshCw,
   Key,
@@ -21,11 +20,6 @@ import {
   ShieldAlert,
   FileCode,
   Database,
-  ShieldCheck,
-  Filter,
-  Eye,
-  Sliders,
-  HelpCircle,
   Check,
 } from 'lucide-react';
 import { NavWarning, NavAreaId } from '../types';
