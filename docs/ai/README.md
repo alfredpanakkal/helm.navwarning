@@ -15,6 +15,7 @@ This folder contains the shared, model-neutral instructions for Claude and ChatG
 9. [Write Gate Design](WRITE_GATE_DESIGN.md) — future restricted proposal-write design, not deployed.
 10. [Validation Matrix](VALIDATION_MATRIX.md) — exact backend value checks and rejection rules.
 11. [Human Approval Workflow](HUMAN_APPROVAL_WORKFLOW.md) — pending, approval, apply and post-apply controls.
+12. [Historical Pilot Report](PILOT_REPORT.md) — preliminary triage results and remaining pilot gate.
 
 ## Important
 
