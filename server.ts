@@ -1000,6 +1000,7 @@ ${rawPayloadText.slice(0, 2500)}
       if (errors.length > 0) {
         return res.status(400).json({
           error: `Database Sync Failed: ${errors.join(' | ')}. Please ensure the required database tables exist in Supabase by running the DDL setup script below.`,
+          counts: { warnings: wRes.insertedCount, geometries: wRes.childCounts.geometries },
         });
       }
 
