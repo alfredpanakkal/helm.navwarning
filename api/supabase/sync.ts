@@ -51,7 +51,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       generations: [],
       sources: [],
     });
-    if (!parsed.ok) {
+    if (parsed.ok === false) {
       return res.status(400).json({ error: parsed.error, code: 'INVALID_SYNC_PAYLOAD' });
     }
     const { warnings, artifacts, generations, sources } = parsed.payload;
