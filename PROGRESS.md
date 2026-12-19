@@ -536,3 +536,12 @@ The original six-phase SEO plan is implemented, but the whole-codebase review st
 - Updated UX inventory and authenticated console browser tests for the intentional “Manual Parser” → “Manual Ingest” rename.
 - CI for PR #274 is pending. PR #273's first run found an outdated test expectation for the renamed nav item; that expectation is updated on both the #273 and #274 branches and #273's CI job is being rerun.
 - No production Worker route, Cloudflare binding, Supabase data or backend service was changed.
+
+
+### P3.7 CI update — 2026-12-19
+
+- PR #273 latest recorded CI run #1246 passed both jobs: TypeScript, 506 Vitest tests (1 expected fail), production build, Wrangler bundle, sitemap, local Worker smoke, SEO checks, 48 public browser tests and 8 authenticated console reflow/accessibility tests.
+- An earlier public map snapshot-cache test intermittently timed out; the latest #273 run passed the public suite.
+- PR #274 latest run #1254 has passed Bun frozen-lockfile, TypeScript, Vitest, production build, Worker bundle, sitemap, local Worker smoke, SEO and 48 public browser tests. The 8 authenticated console tests are still running.
+- The “Manual Parser” → “Manual Ingest” copy was also updated in the Workspace card, admin gateway notice and UX DOM snapshots.
+- No merge has been performed. Merge order remains #272 → #273 → #274. `main` and production configuration remain untouched.
