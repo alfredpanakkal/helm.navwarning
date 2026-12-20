@@ -226,3 +226,12 @@ PR #276 merged as `1518bb492772f03d2f4394d18e61797d0e0fc01b`. CI run #1273 compl
 - TDD: test-only run #1287 failed on the expected four unimplemented behaviours; run #1289 passed the first implementation suite. Run #1290 includes two additional regression tests and is the final verification run for this head.
 - Important limitation: Cloudflare Worker Rate Limiting counters are approximate and per-location. This mitigates per-IP bursts but is not a strict global quota. A hard global cap would require a Durable Object-backed limiter.
 - No production zone ruleset or security settings were changed. Keep F-018 open until the implementation is reviewed, production activation is explicitly approved, and deployment is verified.
+
+
+## F-018 — integration merge update (2026-12-20)
+
+- PR #278 merged into `build/integration` at `f0a88b72a35aabad7118f0df797a1a1f0a9651d5`.
+- CI run #1293 passed both jobs on final PR #278 head: 54 Vitest files, 526 passed and 1 expected failure; production build, Worker bundle, SEO, local Worker smoke, public portal browser tests and authenticated console accessibility tests also passed.
+- Cloudflare preview build completed successfully, but no preview URL was provided by the current preview configuration; no manual browser test is claimed.
+- **Production activation pending explicit approval.** Do not close F-018 as production-resolved until approved deployment and endpoint verification. Existing production zone ruleset remains unchanged.
+- Worker Rate Limiting is approximate and per-location, not a hard global quota. Keep this limitation in the residual-risk record.
