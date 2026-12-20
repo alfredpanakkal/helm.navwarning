@@ -103,3 +103,13 @@ P3.6 remains partial pending a fresh unseen sample and independent answer key. P
 - Added `docs/ai/F018_WORKER_RATE_LIMITING.md` with design, namespace checks, rollout and rollback guidance.
 - Worker Rate Limiting counters are approximate and per-location, not a strict global cap. A Durable Object is required if a strict global quota is needed.
 - Production activation remains blocked pending explicit approval. No zone-level security settings or production data were changed.
+
+
+## F-018 integration verification — 2026-12-20
+
+- PR #278 merged into `build/integration` at merge commit `f0a88b72a35aabad7118f0df797a1a1f0a9651d5`.
+- Final CI run #1293 (run ID `50606351664`) passed both jobs: TypeScript, 54 Vitest files (526 passed, 1 expected fail), production build, Worker bundle, sitemap/SEO, local Worker smoke, public portal browser tests and authenticated console reflow/accessibility tests.
+- Cloudflare Workers Builds preview build completed successfully for the branch head. No preview URL was exposed by the current configuration; manual browser verification is not claimed.
+- F-018 implementation is integrated but not production-active. Explicit approval is required before production deployment/security activation. No production zone ruleset or Worker settings were changed.
+- Worker Rate Limiting is approximate and per-location, not a strict global quota.
+- P3.6 and independent whole-codebase review remain open. PR #277 remains draft; `main` is untouched.
