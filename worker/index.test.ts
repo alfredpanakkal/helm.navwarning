@@ -245,8 +245,6 @@ describe('Cloudflare Worker admin rate limiting', () => {
       { name: 'ADMIN_GEMINI_LIMITER', namespace_id: '9277002', simple: { limit: 3, period: 60 } },
     ]);
   });
-});
-
 
   it('preserves the admin authorization guard when the rate limit allows a request', async () => {
     const limiter = { limit: vi.fn(async () => ({ success: true })) };
@@ -273,3 +271,5 @@ describe('Cloudflare Worker admin rate limiting', () => {
     expect(response.status).toBe(503);
     await expect(response.json()).resolves.toMatchObject({ code: 'RATE_LIMITER_UNAVAILABLE' });
   });
+
+});
