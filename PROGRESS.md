@@ -646,3 +646,14 @@ This section supersedes the earlier P3.8 pending-CI notes above.
 | P3.6 | Partial | Fresh blind sample and independent scoring still required. |
 | P3.7 | Done | PRs #272–#274 merged; CI passed. |
 | P3.8 | Partial | Sync validation/body-limit/partial-write fixes merged in #276; CI #1273 passed and Cloudflare preview deployed. Whole-codebase independent review and F-018 remain open. |
+
+
+## PR #277 CI completion and remaining gates — 2026-12-20
+
+- GitHub Actions run #1281 (run ID `50555369356`) completed successfully on the PR #277 head `2985be1a259dae513eb57057ecf84abf08b7b162`.
+- Both jobs passed: Bun 1.4.4 frozen-lockfile installation; Node 22 dependency audit, TypeScript, Vitest, production build, Cloudflare Worker bundle, sitemap/SEO checks, local Worker smoke tests, public portal Playwright tests and authenticated console reflow/accessibility tests.
+- Added `docs/ai/BLIND_EVALUATION_PROTOCOL.md` to define sample separation, answer-key custody, input/output hashing, model isolation and scoring. This is protocol preparation only; no new blind sample or independent answer key was available, and no accuracy result is claimed.
+- P3.6 remains blocked pending a fresh 20–30 warning sample and independent evaluator.
+- F-018 remains open pending explicit approval for a production Cloudflare rate-limiting configuration change.
+- Independent whole-codebase review remains outstanding; no independent reviewer is recorded.
+- PR #277 remains draft and unmerged. `main` remains untouched. No production database, warning data, secrets, DNS or Cloudflare security configuration was changed.
