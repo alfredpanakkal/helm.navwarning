@@ -80,3 +80,16 @@ Cloudflare Git integration reported the PR #276 Worker preview deployed. The pre
 | F-021 — partial warning writes not disclosed | Fixed; CI verified |
 
 P3.6 remains partial pending a fresh unseen sample and independent answer key. P3.8 CI and remediation are complete, but final whole-codebase independent review remains outstanding. No independent reviewer/subagent or review command was available in this environment. The integration branch has not been merged to `main`; no production database or Cloudflare security setting was changed.
+
+
+## PR #277 final CI verification — 2026-12-20
+
+- PR #277 head at verification: `2985be1a259dae513eb57057ecf84abf08b7b162`.
+- GitHub Actions run #1281 (run ID `50555369356`) completed successfully.
+- Bun 1.4.4 frozen-lockfile job: passed.
+- Node 22 job: passed dependency audit, TypeScript, Vitest, production build, Worker bundle validation, sitemap/SEO checks, local Worker smoke tests, public portal browser tests and authenticated console reflow/accessibility tests.
+- Added `docs/ai/BLIND_EVALUATION_PROTOCOL.md` as execution preparation. The protocol does not supply a fresh sample or independent answer key. P3.6 remains incomplete and no blind accuracy score is claimed.
+- F-018 remains open pending explicit approval for production Cloudflare rate-limiting configuration.
+- Independent whole-codebase review remains outstanding; no independent review is claimed.
+- PR #277 remains draft. Do not merge to `main` until all three gates are closed.
+- No production Supabase data/schema/RLS/role, Cloudflare security setting, secret, DNS or warning-data mutation was performed.
