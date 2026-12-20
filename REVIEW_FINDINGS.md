@@ -216,3 +216,13 @@ PR #276 merged as `1518bb492772f03d2f4394d18e61797d0e0fc01b`. CI run #1273 compl
 - The full repository still needs an independent review before merging the integration branch into `main`.
 - F-018 remains open because implementing it would modify production Cloudflare security configuration and explicit approval has not been given.
 - P3.6 remains pending a new blind sample and independent answer-key preparation/scoring.
+
+
+## F-018 — rate-limit remediation status (2026-12-20)
+
+- **Status:** Implementation prepared in PR #278; production activation pending explicit approval.
+- Live zone inspection found the existing Free-plan zone `http_ratelimit` rule is already occupied by leaked-credential protection. No second zone-level rule was added.
+- PR #278 adds Worker Rate Limiting bindings for `POST /api/supabase/sync` (5/60s/IP) and `POST /api/admin/test-gemini` (3/60s/IP), with fail-closed handling for missing/failing bindings and 429 for exceeded thresholds.
+- TDD: test-only run #1287 failed on the expected four unimplemented behaviours; run #1289 passed the first implementation suite. Run #1290 includes two additional regression tests and is the final verification run for this head.
+- Important limitation: Cloudflare Worker Rate Limiting counters are approximate and per-location. This mitigates per-IP bursts but is not a strict global quota. A hard global cap would require a Durable Object-backed limiter.
+- No production zone ruleset or security settings were changed. Keep F-018 open until the implementation is reviewed, production activation is explicitly approved, and deployment is verified.

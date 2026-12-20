@@ -657,3 +657,16 @@ This section supersedes the earlier P3.8 pending-CI notes above.
 - F-018 remains open pending explicit approval for a production Cloudflare rate-limiting configuration change.
 - Independent whole-codebase review remains outstanding; no independent reviewer is recorded.
 - PR #277 remains draft and unmerged. `main` remains untouched. No production database, warning data, secrets, DNS or Cloudflare security configuration was changed.
+
+
+## F-018 implementation prepared — 2026-12-20
+
+- Inspected the live Cloudflare zone and confirmed the Free Website plan has one zone-level `http_ratelimit` rule, currently occupied by the leaked-credential check. No zone ruleset was changed.
+- Inspected current Worker script settings and found no existing Rate Limiting bindings; reserved namespace IDs `9277001` and `9277002` for this Worker.
+- Created PR #278 on `fix/f018-worker-rate-limits` for route-specific Worker Rate Limiting bindings:
+  - `POST /api/supabase/sync`: 5 requests / 60 seconds / client IP.
+  - `POST /api/admin/test-gemini`: 3 requests / 60 seconds / client IP.
+- Enforcement runs before request-body buffering and admin authentication; OPTIONS preflight is exempt. Missing or failing bindings return 503 (fail closed); exceeded limits return 429.
+- TDD evidence: test-only CI run #1287 failed on the four expected missing behaviours; implementation then made those tests pass in run #1289. Two additional tests cover allow-through authorization and binding failure; run #1290 is verifying the final head.
+- Cloudflare Workers Rate Limiting counters are approximate and per-location, not a strict global quota. This limitation is documented in `docs/ai/F018_WORKER_RATE_LIMITING.md`.
+- Production activation remains pending explicit approval. No production Cloudflare ruleset/settings, DNS, secrets, Supabase data/schema/RLS/roles or warning data were changed.
