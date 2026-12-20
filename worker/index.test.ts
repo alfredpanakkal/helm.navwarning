@@ -246,3 +246,30 @@ describe('Cloudflare Worker admin rate limiting', () => {
     ]);
   });
 });
+
+
+  it('preserves the admin authorization guard when the rate limit allows a request', async () => {
+    const limiter = { limit: vi.fn(async () => ({ success: true })) };
+    const env = { ...createEnv().env, ADMIN_SYNC_LIMITER: limiter } as WorkerEnv;
+    const response = await dispatchApiRequest(new Request('https://navarea.example/api/supabase/sync', {
+      method: 'POST',
+      headers: { 'CF-Connecting-IP': '203.0.113.14', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ warnings: [] }),
+    }), env);
+
+    expect(limiter.limit).toHaveBeenCalledWith({ key: '203.0.113.14' });
+    expect(response.status).toBe(401);
+    await expect(response.json()).resolves.toMatchObject({ code: 'UNAUTHORIZED' });
+  });
+
+  it('fails closed when the rate-limit binding throws', async () => {
+    const limiter = { limit: vi.fn(async () => { throw new Error('binding unavailable'); }) };
+    const env = { ...createEnv().env, ADMIN_GEMINI_LIMITER: limiter } as WorkerEnv;
+    const response = await dispatchApiRequest(new Request('https://navarea.example/api/admin/test-gemini', {
+      method: 'POST',
+      headers: { 'CF-Connecting-IP': '203.0.113.15' },
+    }), env);
+
+    expect(response.status).toBe(503);
+    await expect(response.json()).resolves.toMatchObject({ code: 'RATE_LIMITER_UNAVAILABLE' });
+  });
