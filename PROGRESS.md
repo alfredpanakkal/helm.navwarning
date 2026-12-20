@@ -670,3 +670,13 @@ This section supersedes the earlier P3.8 pending-CI notes above.
 - TDD evidence: test-only CI run #1287 failed on the four expected missing behaviours; implementation then made those tests pass in run #1289. Two additional tests cover allow-through authorization and binding failure; run #1290 is verifying the final head.
 - Cloudflare Workers Rate Limiting counters are approximate and per-location, not a strict global quota. This limitation is documented in `docs/ai/F018_WORKER_RATE_LIMITING.md`.
 - Production activation remains pending explicit approval. No production Cloudflare ruleset/settings, DNS, secrets, Supabase data/schema/RLS/roles or warning data were changed.
+
+
+## F-018 merged into integration — 2026-12-20
+
+- PR #278 merged into `build/integration` with merge commit `f0a88b72a35aabad7118f0df797a1a1f0a9651d5`.
+- Final PR #278 CI run #1293 (run ID `50606351664`) passed both Bun and Node jobs on head `a730012dea251b9b890bd3fcd5dad51534c27db5`. TypeScript, Vitest (54 files; 526 passed, 1 expected fail), production build, Worker bundle, sitemap/SEO checks, local Worker smoke tests, public portal Playwright tests and authenticated console reflow/accessibility tests passed.
+- Cloudflare Workers Builds preview build for the PR branch and final commit completed successfully. No preview URL was exposed by the current preview configuration, so no manual browser verification is claimed.
+- F-018 implementation is now present on `build/integration`, but production activation remains pending explicit approval. The production Worker and zone ruleset were not changed.
+- Cloudflare Worker Rate Limiting remains approximate and per-location; it is not a strict global quota.
+- PR #277 remains draft. P3.6 blind evaluation and independent whole-codebase review remain outstanding. `main` remains untouched.
