@@ -93,3 +93,13 @@ P3.6 remains partial pending a fresh unseen sample and independent answer key. P
 - Independent whole-codebase review remains outstanding; no independent review is claimed.
 - PR #277 remains draft. Do not merge to `main` until all three gates are closed.
 - No production Supabase data/schema/RLS/role, Cloudflare security setting, secret, DNS or warning-data mutation was performed.
+
+
+## F-018 Worker rate-limit implementation — 2026-12-20
+
+- PR #278 prepares separate Cloudflare Worker Rate Limiting bindings for warning sync (5 requests / 60 seconds / client IP) and Gemini diagnostics (3 requests / 60 seconds / client IP).
+- Enforcement is performed before body buffering and admin authentication. CORS OPTIONS is exempt; missing or failing bindings return 503; exceeded thresholds return 429.
+- TDD run #1287 verified the new tests failed before implementation. Run #1289 passed after the first implementation. Run #1290 includes additional allow-through and binding-error tests and is the final head verification.
+- Added `docs/ai/F018_WORKER_RATE_LIMITING.md` with design, namespace checks, rollout and rollback guidance.
+- Worker Rate Limiting counters are approximate and per-location, not a strict global cap. A Durable Object is required if a strict global quota is needed.
+- Production activation remains blocked pending explicit approval. No zone-level security settings or production data were changed.
