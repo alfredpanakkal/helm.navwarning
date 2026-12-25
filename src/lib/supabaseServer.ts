@@ -166,7 +166,7 @@ export async function syncWarningsToSupabase(warnings: NavWarning[]): Promise<{
   ]);
   const toFullNavarea = (nav: unknown): string => {
     const raw = typeof nav === 'string' ? nav.trim().toUpperCase() : '';
-    const code = raw.replace(/^NAVAREA\\s+/, '').trim();
+    const code = raw.replace(/^NAVAREA\s+/, '').trim();
     if (!ALLOWED_NAVAREA_CODES.has(code)) {
       throw new Error(`Invalid or missing NAVAREA: ${raw || 'empty'}`);
     }
