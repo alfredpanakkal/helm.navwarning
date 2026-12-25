@@ -235,3 +235,18 @@ PR #276 merged as `1518bb492772f03d2f4394d18e61797d0e0fc01b`. CI run #1273 compl
 - Cloudflare preview build completed successfully, but no preview URL was provided by the current preview configuration; no manual browser test is claimed.
 - **Production activation pending explicit approval.** Do not close F-018 as production-resolved until approved deployment and endpoint verification. Existing production zone ruleset remains unchanged.
 - Worker Rate Limiting is approximate and per-location, not a hard global quota. Keep this limitation in the residual-risk record.
+
+
+## Fresh CI finding — 2026-12-25
+
+| ID | Severity | File / line | Problem | Fix / decision | Status |
+|---|---|---|---|---|---|
+| F-022 | High | `package.json`, `package-lock.json`, `bun.lock` | Fresh CI run #1303 failed at `npm audit --audit-level=moderate`: PapaParse 5.7.0 is affected by GHSA-2m3w-6mh6-8j3w (quadratic-time quoted CSV parsing can cause denial of service). | Updated direct dependency and both lockfiles to PapaParse 5.7.2 using the registry-published tarball URL and SHA-512 integrity. No audit threshold was changed and no force update was used. | Fix committed in `1dec8ce`, `27c32a4`, `45219aa`; fresh CI run #1307 is in progress. Do not close until npm audit and the complete CI suite pass. |
+
+### Review status — 2026-12-25
+
+- Targeted author-side review rechecked the atomic Supabase RPC boundary, authenticated sync client path, shared sync payload validator, Worker request-size cap and rate-limit enforcement, regression tests, legacy-route policy tests, manual-ingest replacement, and the model-neutral read-only AI kit / approval documents.
+- No additional Critical/Major defect was confirmed in those inspected modules. This is not a fresh-context independent review and does not satisfy the independent-review gate.
+- F-018 remains Major/open: production Worker rate-limit bindings require explicit production configuration/activation approval; Cloudflare's counters are approximate and per-location.
+- P3.6 remains partial: a new private held-out sample and independent answer-key custodian/evaluator are still unavailable. The previously exposed 19-record sample remains excluded from blind metrics.
+- Local full-repository review, npm install, tests, lint, typecheck and build could not be run from this session because no checkout is mounted and github.com DNS resolution fails in the execution container. GitHub Actions is the executable verification source.
