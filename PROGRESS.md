@@ -746,5 +746,5 @@ This section supersedes the earlier P3.8 pending-CI notes above.
 
 ### PapaParse remediation verification update
 
-- Run #1307 (`51750032415`) on the PapaParse 5.7.2 dependency update has passed npm audit, TypeScript, Vitest, production build, Worker bundle validation, sitemap validation, local Worker smoke, SEO policy validation and public portal Playwright tests. The authenticated console reflow/accessibility browser tests were still running at the latest check. Bun frozen-lockfile passed.
+- Run #1307 (`51750032415`) on the PapaParse 5.7.2 dependency update completed successfully: npm audit, TypeScript, Vitest, production build, Worker bundle validation, sitemap validation, local Worker smoke, SEO policy validation, public portal Playwright and authenticated console reflow/accessibility browser tests all passed. Bun frozen-lockfile passed.
 - This run predates the NAVAREA validation changes and is not final branch verification. Run #1325 is the current full-suite gate.
