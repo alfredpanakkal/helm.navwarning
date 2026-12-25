@@ -10,7 +10,7 @@ const defaults = {
 
 describe('parseSupabaseSyncPayload', () => {
   it('uses the submitted warning list instead of the local in-memory fallback', () => {
-    const submitted = [{ warning_id: 'NAVAREA XI 0002/26', raw_text: 'TEST' }];
+    const submitted = [{ warning_id: 'NAVAREA XI 0002/26', navarea: 'XI', raw_text: 'TEST' }];
     const result = parseSupabaseSyncPayload({ warnings: submitted }, defaults);
 
     expect(result.ok).toBe(true);
