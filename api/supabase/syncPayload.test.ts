@@ -39,10 +39,10 @@ describe('parseSupabaseSyncPayload', () => {
 
   it('rejects malformed raw text and geometry containers', () => {
     expect(parseSupabaseSyncPayload({
-      warnings: [{ warning_id: 'NAVAREA XI 0002/26', raw_text: 42 }],
+      warnings: [{ warning_id: 'NAVAREA XI 0002/26', navarea: 'XI', raw_text: 42 }],
     }, defaults)).toMatchObject({ ok: false });
     expect(parseSupabaseSyncPayload({
-      warnings: [{ warning_id: 'NAVAREA XI 0002/26', spatial: { geometries: {} } }],
+      warnings: [{ warning_id: 'NAVAREA XI 0002/26', navarea: 'XI', spatial: { geometries: {} } }],
     }, defaults)).toMatchObject({ ok: false });
   });
 
