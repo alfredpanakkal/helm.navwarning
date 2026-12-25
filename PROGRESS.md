@@ -734,3 +734,17 @@ This section supersedes the earlier P3.8 pending-CI notes above.
 - Verified by reading both lockfiles back from `build/integration`: package manifest and npm root dependency both specify `^5.7.2`; npm package lock resolves `5.7.2` with the registry SHA-512; Bun lock resolves `papaparse@5.7.2` with the same integrity.
 - Fresh push CI run #1307 (run ID `51750032415`) is in progress on the dependency fix. No tests/build/audit are marked passed until the run completes.
 - Added F-022 to `REVIEW_FINDINGS.md`; status is fix committed / CI pending.
+
+
+### Warning-sync data-integrity remediation — 2026-12-25
+
+- Targeted review found that `toFullNavarea` defaulted missing region metadata to `NAVAREA I`, accepted arbitrary region strings, and the persistence loop silently skipped warnings without a canonical identifier. The API validator did not require a valid NAVAREA. This could misclassify or silently drop navigational warnings.
+- Added test-first regression coverage in `src/lib/supabaseServer.test.ts` and `api/supabase/syncPayload.test.ts`. Run #1314 (`51750174987`) failed the five new assertions as expected.
+- Implemented strict allowlisting for NAVAREA I–XXI and BALTIC at both the shared sync payload boundary and the Supabase persistence boundary. Persistence preflight now validates every warning's string identifier and NAVAREA before the first write; it no longer defaults to NAVAREA I or skips a missing identifier.
+- Corrected a regex escaping issue after run #1320 and updated one valid sync-payload fixture to include its required NAVAREA after run #1323 identified that fixture gap. The new full CI run #1325 (`51750459669`) is queued against the corrected head; do not mark this fix verified until it completes.
+- Added F-023 (Major) to `REVIEW_FINDINGS.md`; implementation is committed, CI verification pending.
+
+### PapaParse remediation verification update
+
+- Run #1307 (`51750032415`) on the PapaParse 5.7.2 dependency update has passed npm audit, TypeScript, Vitest, production build, Worker bundle validation, sitemap validation, local Worker smoke, SEO policy validation and public portal Playwright tests. The authenticated console reflow/accessibility browser tests were still running at the latest check. Bun frozen-lockfile passed.
+- This run predates the NAVAREA validation changes and is not final branch verification. Run #1325 is the current full-suite gate.
