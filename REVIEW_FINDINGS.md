@@ -241,7 +241,7 @@ PR #276 merged as `1518bb492772f03d2f4394d18e61797d0e0fc01b`. CI run #1273 compl
 
 | ID | Severity | File / line | Problem | Fix / decision | Status |
 |---|---|---|---|---|---|
-| F-022 | High | `package.json`, `package-lock.json`, `bun.lock` | Fresh CI run #1303 failed at `npm audit --audit-level=moderate`: PapaParse 5.7.0 is affected by GHSA-2m3w-6mh6-8j3w (quadratic-time quoted CSV parsing can cause denial of service). | Updated direct dependency and both lockfiles to PapaParse 5.7.2 using the registry-published tarball URL and SHA-512 integrity. No audit threshold was changed and no force update was used. | Fix committed in `1dec8ce`, `27c32a4`, `45219aa`; fresh CI run #1307 is in progress. Do not close until npm audit and the complete CI suite pass. |
+| F-022 | High | `package.json`, `package-lock.json`, `bun.lock` | Fresh CI run #1303 failed at `npm audit --audit-level=moderate`: PapaParse 5.7.0 is affected by GHSA-2m3w-6mh6-8j3w (quadratic-time quoted CSV parsing can cause denial of service). | Updated direct dependency and both lockfiles to PapaParse 5.7.2 using the registry-published tarball URL and SHA-512 integrity. No audit threshold was changed and no force update was used. | Fix committed in `1dec8ce`, `27c32a4`, `45219aa`; CI run #1307 completed successfully: npm audit, typecheck, Vitest, build, Worker, sitemap, SEO and both browser suites passed. |
 
 ### Review status — 2026-12-25
 
