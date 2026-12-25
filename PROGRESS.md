@@ -723,3 +723,14 @@ This section supersedes the earlier P3.8 pending-CI notes above.
 3. P3.6 cannot be honestly completed without a new private sample and independent answer-key custodian/evaluator. Do not reuse the exposed 19-record sample or commit sensitive warning exports.
 4. F-018 production activation requires explicit approval for a production Cloudflare security/environment change; do not activate or deploy it without approval.
 5. Hosted preview deployment status and browser test evidence must be checked after the new CI run. If no preview URL is available, record that limitation rather than claiming manual browser verification.
+
+
+### CI security regression and remediation — 2026-12-25
+
+- Fresh PR CI run #1303 (`51749855265`) failed in `npm audit --audit-level=moderate` before typecheck/tests/build. The exact finding was PapaParse 5.7.0, high severity GHSA-2m3w-6mh6-8j3w (quadratic-time quoted CSV parsing denial of service). The Bun frozen-lockfile job passed.
+- Root cause: `package.json` allowed `^5.7.0`, but both lockfiles pinned the vulnerable 5.7.0 release. This was a real dependency issue, not an environment/network failure.
+- Updated `package.json`, `package-lock.json` and `bun.lock` to PapaParse 5.7.2. The package-lock tarball URL and SHA-512 integrity were copied from the npm registry metadata. No force update, audit suppression or threshold change was used.
+- Commits: `1dec8ceea2994e6be31fd6c849632782fcd9fa91` (package manifest), `27c32a48a795864bfe91544acfdbda0b2478faae` (npm lock), `45219aa2cc585f56ef1038429226ce9c20b2a869` (Bun lock), followed by review documentation commit `5fbc42fd367cd2bc1bb6241218b6dbbfcae46327`.
+- Verified by reading both lockfiles back from `build/integration`: package manifest and npm root dependency both specify `^5.7.2`; npm package lock resolves `5.7.2` with the registry SHA-512; Bun lock resolves `papaparse@5.7.2` with the same integrity.
+- Fresh push CI run #1307 (run ID `51750032415`) is in progress on the dependency fix. No tests/build/audit are marked passed until the run completes.
+- Added F-022 to `REVIEW_FINDINGS.md`; status is fix committed / CI pending.
