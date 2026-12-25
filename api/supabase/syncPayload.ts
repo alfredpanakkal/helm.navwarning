@@ -18,6 +18,18 @@ export type SupabaseSyncPayloadResult =
 
 type JsonRecord = Record<string, unknown>;
 
+const ALLOWED_NAVAREA_CODES = new Set([
+  'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X',
+  'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX', 'XXI',
+  'BALTIC',
+]);
+
+function isValidNavarea(value: unknown): boolean {
+  if (typeof value !== 'string') return false;
+  const code = value.trim().toUpperCase().replace(/^NAVAREA\\s+/, '').trim();
+  return ALLOWED_NAVAREA_CODES.has(code);
+}
+
 function isRecord(value: unknown): value is JsonRecord {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
@@ -62,6 +74,9 @@ export function parseSupabaseSyncPayload(
       .find((value) => typeof value === 'string' && value.trim().length > 0);
     if (typeof identifier !== 'string' || identifier.length > 255) {
       return { ok: false, error: `warnings[${index}] must include a valid warning identifier (maximum 255 characters).` };
+    }
+    if (!isValidNavarea(warning.navarea)) {
+      return { ok: false, error: `warnings[${index}].navarea must be one of NAVAREA I–XXI or NAVAREA BALTIC.` };
     }
     if (warning.raw_text !== undefined && typeof warning.raw_text !== 'string') {
       return { ok: false, error: `warnings[${index}].raw_text must be a string.` };
