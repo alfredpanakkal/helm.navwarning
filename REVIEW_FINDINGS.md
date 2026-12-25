@@ -250,3 +250,17 @@ PR #276 merged as `1518bb492772f03d2f4394d18e61797d0e0fc01b`. CI run #1273 compl
 - F-018 remains Major/open: production Worker rate-limit bindings require explicit production configuration/activation approval; Cloudflare's counters are approximate and per-location.
 - P3.6 remains partial: a new private held-out sample and independent answer-key custodian/evaluator are still unavailable. The previously exposed 19-record sample remains excluded from blind metrics.
 - Local full-repository review, npm install, tests, lint, typecheck and build could not be run from this session because no checkout is mounted and github.com DNS resolution fails in the execution container. GitHub Actions is the executable verification source.
+
+
+## Fresh warning-sync validation finding — 2026-12-25
+
+| ID | Severity | File / line | Problem | Fix / decision | Status |
+|---|---|---|---|---|---|
+| F-023 | Major | `src/lib/supabaseServer.ts` (`toFullNavarea`, sync batch preflight); `api/supabase/syncPayload.ts` | The sync payload accepted missing/unknown NAVAREA values. The persistence mapper defaulted a missing region to `NAVAREA I`, accepted arbitrary region strings, and silently skipped a warning with no canonical identifier. This could misfile navigational data or report a successful batch after dropping a record. | Added an explicit allowlist for NAVAREA I–XXI and BALTIC at the shared API validator and persistence boundary. Preflight now rejects missing/invalid NAVAREA and missing/invalid identifiers before the first write; canonical IDs must be strings. Added regression tests and corrected valid fixtures to include NAVAREA. | Implemented on `build/integration`; latest CI run #1325 (`51750459669`) is queued. Do not close until full CI passes. |
+
+### F-023 TDD evidence
+
+- Test-first commit run #1314 (`51750174987`) failed five new assertions as expected: missing/unknown NAVAREA was accepted and the persistence layer defaulted/skipped invalid records.
+- Implementation run #1320 (`51750298021`) exposed a regex-escaping error; corrected in commit `475b788` / `b424c4b`.
+- Run #1323 (`51750337734`) then passed the new rejection tests but exposed one previously valid fixture that lacked the now-required NAVAREA. Added the real region to that fixture in `9a47376`.
+- Run #1325 is the first full CI run for the corrected code and fixture. No result is claimed yet.
