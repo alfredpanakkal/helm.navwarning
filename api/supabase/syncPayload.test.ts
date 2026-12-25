@@ -45,4 +45,16 @@ describe('parseSupabaseSyncPayload', () => {
       warnings: [{ warning_id: 'NAVAREA XI 0002/26', spatial: { geometries: {} } }],
     }, defaults)).toMatchObject({ ok: false });
   });
+
+  it('rejects a warning without NAVAREA metadata', () => {
+    expect(parseSupabaseSyncPayload({
+      warnings: [{ warning_id: 'NAVAREA XI 0002/26', raw_text: 'TEST' }],
+    }, defaults)).toMatchObject({ ok: false, error: expect.stringContaining('navarea') });
+  });
+
+  it('rejects an unknown NAVAREA instead of accepting an invented region', () => {
+    expect(parseSupabaseSyncPayload({
+      warnings: [{ warning_id: 'NAVAREA XI 0002/26', navarea: 'ATLANTIC' }],
+    }, defaults)).toMatchObject({ ok: false, error: expect.stringContaining('navarea') });
+  });
 });
