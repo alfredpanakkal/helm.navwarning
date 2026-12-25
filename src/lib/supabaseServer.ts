@@ -159,11 +159,18 @@ export async function syncWarningsToSupabase(warnings: NavWarning[]): Promise<{
   const sha256Hex = (text: string): string =>
     crypto.createHash('sha256').update(text, 'utf8').digest('hex');
 
-  const toFullNavarea = (nav: any): string => {
-    const s = String(nav || '').trim().toUpperCase();
-    if (!s) return 'NAVAREA I';
-    if (s === 'BALTIC' || s === 'NAVAREA BALTIC') return 'NAVAREA BALTIC';
-    return s.startsWith('NAVAREA') ? s : 'NAVAREA ' + s;
+  const ALLOWED_NAVAREA_CODES = new Set([
+    'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X',
+    'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX', 'XXI',
+    'BALTIC',
+  ]);
+  const toFullNavarea = (nav: unknown): string => {
+    const raw = typeof nav === 'string' ? nav.trim().toUpperCase() : '';
+    const code = raw.replace(/^NAVAREA\\s+/, '').trim();
+    if (!ALLOWED_NAVAREA_CODES.has(code)) {
+      throw new Error(`Invalid or missing NAVAREA: ${raw || 'empty'}`);
+    }
+    return `NAVAREA ${code}`;
   };
 
   const ALLOWED_STATUS = ['active', 'cancelled', 'expired', 'superseded', 'unverified'];
@@ -230,7 +237,14 @@ export async function syncWarningsToSupabase(warnings: NavWarning[]): Promise<{
 
     // Preflight every geometry before the first write so invalid input cannot be silently omitted
     // or leave a partially synchronized batch.
-    for (const warning of warnings) {
+    for (const [index, warning] of warnings.entries()) {
+      const canonicalId = String((warning as any).canonical_id || warning.source_warning_id || warning.warning_id || '').trim();
+      if (!canonicalId || canonicalId.length > 255) {
+        throw new Error(`Invalid or missing warning identifier in warnings[${index}]; refusing the batch`);
+      }
+      // NAVAREA is part of the record identity. Never silently default an
+      // absent or unknown region to NAVAREA I.
+      toFullNavarea(warning.navarea);
       const rawGeometries = warning.spatial?.geometries || [];
       if (rawGeometries.some((geometry) => toRpcGeometry(geometry) === null)) {
         throw new Error(`Invalid or unsupported GeoJSON geometry in warning ${warning.warning_id || warning.source_warning_id || 'unknown'}; refusing the batch`);
@@ -239,7 +253,9 @@ export async function syncWarningsToSupabase(warnings: NavWarning[]): Promise<{
 
     for (const w of warnings) {
       const canonicalId = String((w as any).canonical_id || w.source_warning_id || w.warning_id || '').trim();
-      if (!canonicalId) continue;
+      if (!canonicalId || canonicalId.length > 255) {
+        throw new Error('Invalid or missing warning identifier; refusing the batch');
+      }
 
       let categories: string[] = [];
       if (Array.isArray(w.categories)) {
