@@ -26,7 +26,7 @@ const ALLOWED_NAVAREA_CODES = new Set([
 
 function isValidNavarea(value: unknown): boolean {
   if (typeof value !== 'string') return false;
-  const code = value.trim().toUpperCase().replace(/^NAVAREA\\s+/, '').trim();
+  const code = value.trim().toUpperCase().replace(/^NAVAREA\s+/, '').trim();
   return ALLOWED_NAVAREA_CODES.has(code);
 }
 
