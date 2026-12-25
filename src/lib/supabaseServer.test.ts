@@ -73,4 +73,37 @@ describe('syncWarningsToSupabase atomic RPC boundary', () => {
     expect(result.insertedCount).toBe(1);
     expect(result.error).toContain('second warning rejected');
   });
+
+  it('rejects a warning without a canonical identifier instead of silently skipping it', async () => {
+    const result = await syncWarningsToSupabase([
+      { ...warning, canonical_id: '', warning_id: '', source_warning_id: '' },
+    ]);
+
+    expect(result.success).toBe(false);
+    expect(result.insertedCount).toBe(0);
+    expect(result.error).toContain('identifier');
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it('rejects a missing NAVAREA instead of defaulting the warning to NAVAREA I', async () => {
+    const result = await syncWarningsToSupabase([
+      { ...warning, navarea: undefined },
+    ]);
+
+    expect(result.success).toBe(false);
+    expect(result.insertedCount).toBe(0);
+    expect(result.error).toContain('NAVAREA');
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it('rejects an unknown NAVAREA before writing any warning', async () => {
+    const result = await syncWarningsToSupabase([
+      { ...warning, navarea: 'ATLANTIC' },
+    ]);
+
+    expect(result.success).toBe(false);
+    expect(result.insertedCount).toBe(0);
+    expect(result.error).toContain('NAVAREA');
+    expect(rpc).not.toHaveBeenCalled();
+  });
 });
