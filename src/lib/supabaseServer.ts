@@ -164,6 +164,15 @@ export async function syncWarningsToSupabase(warnings: NavWarning[]): Promise<{
     'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX', 'XXI',
     'BALTIC',
   ]);
+  const getCanonicalId = (warning: NavWarning): string => {
+    const value = [
+      (warning as any).canonical_id,
+      warning.source_warning_id,
+      warning.warning_id,
+    ].find((candidate) => typeof candidate === 'string' && candidate.trim().length > 0);
+    return typeof value === 'string' ? value.trim() : '';
+  };
+
   const toFullNavarea = (nav: unknown): string => {
     const raw = typeof nav === 'string' ? nav.trim().toUpperCase() : '';
     const code = raw.replace(/^NAVAREA\s+/, '').trim();
@@ -238,7 +247,7 @@ export async function syncWarningsToSupabase(warnings: NavWarning[]): Promise<{
     // Preflight every geometry before the first write so invalid input cannot be silently omitted
     // or leave a partially synchronized batch.
     for (const [index, warning] of warnings.entries()) {
-      const canonicalId = String((warning as any).canonical_id || warning.source_warning_id || warning.warning_id || '').trim();
+      const canonicalId = getCanonicalId(warning);
       if (!canonicalId || canonicalId.length > 255) {
         throw new Error(`Invalid or missing warning identifier in warnings[${index}]; refusing the batch`);
       }
@@ -252,7 +261,7 @@ export async function syncWarningsToSupabase(warnings: NavWarning[]): Promise<{
     }
 
     for (const w of warnings) {
-      const canonicalId = String((w as any).canonical_id || w.source_warning_id || w.warning_id || '').trim();
+      const canonicalId = getCanonicalId(w);
       if (!canonicalId || canonicalId.length > 255) {
         throw new Error('Invalid or missing warning identifier; refusing the batch');
       }
