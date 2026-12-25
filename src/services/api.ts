@@ -640,96 +640,6 @@ export async function triggerPipelineRefresh(sourceId?: string): Promise<{
   }
 }
 
-export interface JhodParseResponse {
-  success: boolean;
-  warning?: NavWarning;
-  jhodOutput?: any;
-  hallucinationGuardTriggered?: boolean;
-  extractionMethod?: string;
-  auditNotes?: string[];
-  error?: string;
-}
-
-export async function parseJhodWarning(
-  rawText: string,
-  navarea = 'XI',
-  aiModel = 'gemini-3.1-flash-lite'
-): Promise<JhodParseResponse> {
-  const headers = await getAdminHeaders();
-  const res = await fetch('/api/ai/parse-jhod', {
-    method: 'POST',
-    headers,
-    body: JSON.stringify({ rawText, navarea, aiModel }),
-  });
-  if (!res.ok) {
-    const data = await res.json().catch(() => ({}));
-    throw new Error(data.error || 'Failed to parse JHOD telex with Gemini Structured Output');
-  }
-  return await res.json();
-}
-
-export interface JhodBatchParseResponse {
-  success: boolean;
-  total: number;
-  warnings: NavWarning[];
-  manifestSummary?: {
-    manifestId: string;
-    inForceNumbers: string[];
-    cancelledByManifest: string[];
-    reconciledActiveCount: number;
-    newlyDeactivatedCount: number;
-    deactivatedIds: string[];
-  } | null;
-  groundedCount: number;
-  fallbackCount: number;
-  error?: string;
-}
-
-export async function parseJhodBatch(
-  rawText: string,
-  navarea = 'XI',
-  aiModel = 'gemini-3.1-flash-lite',
-  autoReconcile = true
-): Promise<JhodBatchParseResponse> {
-  const headers = await getAdminHeaders();
-  const res = await fetch('/api/pipeline/parse-jhod-batch', {
-    method: 'POST',
-    headers,
-    body: JSON.stringify({ rawText, navarea, aiModel, autoReconcile }),
-  });
-  if (!res.ok) {
-    const data = await res.json().catch(() => ({}));
-    throw new Error(data.error || 'Failed to parse batch JHOD bulletins');
-  }
-  return await res.json();
-}
-
-export async function parseManualWarning(
-  rawText: string,
-  navarea?: string,
-  mode: 'hybrid' | 'llm' | 'regex' | 'jhod_structured' = 'hybrid',
-  aiModel: string = 'gemini-3.1-flash-lite'
-): Promise<{
-  warning: NavWarning;
-  extraction_method: 'deterministic' | 'llm_assisted' | 'gemini_structured_output' | 'deterministic_hallucination_fallback';
-  ai_parsing_failed?: boolean;
-  ai_error?: string | null;
-  jhodOutput?: any;
-}> {
-  const headers = await getAdminHeaders();
-  const res = await fetch('/api/pipeline/parse-manual', {
-    method: 'POST',
-    headers,
-    body: JSON.stringify({ rawText, navarea, mode, aiModel }),
-  });
-  if (!res.ok) {
-    const data = await res.json().catch(() => ({}));
-    throw new Error(data.error || 'Failed to parse warning text');
-  }
-  return await res.json();
-}
-
-
 export async function fetchSupabaseStatus(): Promise<{
   connected: boolean;
   url: string | null;
@@ -818,226 +728,34 @@ export async function saveImportedWarningsToSupabase(warnings: NavWarning[]): Pr
     return { success: true, insertedCount: 0 };
   }
 
-  // 1. First attempt via server endpoint which handles service_role and memory cache
   try {
-    const res = await fetch('/api/supabase/save-warnings', {
+    // All writes go through the authenticated Worker route, which delegates to
+    // the atomic upsert_nav_warning RPC. Never fall back to browser table writes.
+    const headers = await getAdminHeaders();
+    const res = await fetch('/api/supabase/sync', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       body: JSON.stringify({ warnings }),
     });
-    if (res.ok) {
-      const data = await res.json();
-      if (data.success) {
-        return { success: true, insertedCount: data.savedCount || warnings.length };
-      }
-    }
-  } catch {
-    // If server route is unavailable, proceed to direct client SDK attempt
-  }
+    const data = await res.json().catch(() => ({}));
 
-  // 2. Direct browser-side client SDK attempt (20261019/20 schema; canonical_id keyed)
-  try {
-    const { supabase } = await import('../lib/supabaseClient');
-    if (!supabase) {
-      return { success: false, insertedCount: 0, error: 'Supabase client not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY in settings.' };
-    }
-
-    const sha256Hex = async (text: string): Promise<string> => {
-      const data = new TextEncoder().encode(text);
-      const digest = await crypto.subtle.digest('SHA-256', data);
-      return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
-    };
-
-    const toFullNavarea = (nav: any): string => {
-      const s = String(nav || 'IV').trim().toUpperCase();
-      if (s === 'BALTIC' || s === 'NAVAREA BALTIC') return 'NAVAREA BALTIC';
-      return s.startsWith('NAVAREA') ? s : 'NAVAREA ' + s;
-    };
-
-    const rows = warnings.map((w) => {
-      const canonicalId = String((w as any).canonical_id || w.warning_id || w.source_warning_id || '').trim();
-
-      let categories: string[] = [];
-      if (Array.isArray(w.categories)) {
-        categories = (w.categories as unknown[]).map(String).map((s) => s.toLowerCase()).filter(Boolean);
-      } else if (typeof w.categories === 'string' && w.categories) {
-        categories = [w.categories.toLowerCase()];
-      } else if (w.hazard_category) {
-        categories = [String(w.hazard_category).toLowerCase()];
-      }
-      if (categories.length === 0) categories = ['general'];
-
-      const hasGeoms = (w.spatial?.geometries?.length ?? 0) > 0;
-      const status = ['active', 'cancelled', 'expired', 'superseded', 'unverified'].includes(String(w.status || 'active').toLowerCase())
-        ? String(w.status).toLowerCase()
-        : 'unverified';
-
+    if (!res.ok || data.success !== true) {
       return {
-        canonical_id: canonicalId,
-        navarea: toFullNavarea(w.navarea),
-        source_id: w.source_id || 'manual-import',
-        title: String(w.title || canonicalId).slice(0, 255),
-        area_text: w.area_text || null,
-        raw_text: w.raw_text || '',
-        status,
-        categories,
-        triage_tier: (w as any).triage_tier || (hasGeoms ? 'A' : 'C'),
-        data_quality: 'EXPLICIT',
-        parsing_method: 'RULE',
-        qa_flags: Array.isArray((w as any).qa_flags) ? (w as any).qa_flags : [],
-        unplotted_reason: (w as any).unplotted_reason || null,
-        valid_from: w.valid_from || w.issued_at || null,
-        valid_to: w.valid_to || null,
+        success: false,
+        insertedCount: Number(data.counts?.warnings) || 0,
+        error: data.error || `Warning sync failed (HTTP ${res.status})`,
       };
-    });
-
-    // Audit rows — checksum_sha256 is NOT NULL on raw_messages
-    const rawRows = await Promise.all(
-      warnings
-        .filter((w) => Boolean(w.raw_text))
-        .map(async (w) => ({
-          warning_id: String((w as any).canonical_id || w.warning_id || w.source_warning_id),
-          source_id: w.source_id || 'manual-import',
-          full_raw_text: w.raw_text,
-          subject_header: w.title || (w.series || 'WARNING') + ' ' + (w.warning_number || ''),
-          checksum_sha256: await sha256Hex(w.raw_text),
-        }))
-    );
-
-    if (rawRows.length > 0) {
-      try {
-        await supabase.from('raw_messages').upsert(rawRows, { onConflict: 'warning_id,source_id,checksum_sha256' });
-      } catch (err) {
-        console.warn('raw_messages insert notice:', err);
-      }
     }
 
-    const CHUNK_SIZE = 100;
-    let inserted = 0;
-    for (let i = 0; i < rows.length; i += CHUNK_SIZE) {
-      const chunk = rows.slice(i, i + CHUNK_SIZE);
-      const { error } = await supabase.from('nav_warnings').upsert(chunk, { onConflict: 'canonical_id' });
-      if (error) {
-        console.warn('Failed to upsert warnings to Supabase:', error.message);
-        return { success: false, insertedCount: inserted, error: error.message };
-      }
-      inserted += chunk.length;
-    }
-
-    return { success: true, insertedCount: inserted };
+    return {
+      success: true,
+      insertedCount: Number(data.counts?.warnings) || 0,
+    };
   } catch (err: any) {
     console.warn('saveImportedWarningsToSupabase error:', err);
-    return { success: false, insertedCount: 0, error: err.message };
+    return { success: false, insertedCount: 0, error: err?.message || String(err) };
   }
 }
-
-export async function parseMarkdownWithAI(
-  markdown: string,
-  navarea = 'AUTO',
-  aiModel = 'gemini-3.1-flash-lite'
-): Promise<{
-  warnings: NavWarning[];
-  engine: string;
-  count: number;
-}> {
-  const res = await fetch('/api/pipeline/parse-markdown', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ markdown, navarea, aiModel }),
-  });
-
-  if (!res.ok) {
-    const data = await res.json().catch(() => ({}));
-    throw new Error(data.error || 'Failed to parse markdown with AI');
-  }
-
-  return res.json();
-}
-
-export interface RejectedTriageItem {
-  id: string;
-  raw_snippet: string;
-  decision: 'REJECTED' | 'NEEDS_REVIEW';
-  confidence: number;
-  understanding_summary: string;
-  rejection_code: string;
-  rejection_reason: string;
-  warning_id?: string | null;
-  navarea?: string | null;
-  hazard_category?: string | null;
-  timestamp: string;
-}
-
-export interface BulkIngestAiResponse {
-  success: boolean;
-  acceptedWarnings: NavWarning[];
-  rejectedItems: RejectedTriageItem[];
-  allEvaluations: any[];
-  stats: {
-    total: number;
-    accepted: number;
-    rejected: number;
-    needsReview: number;
-    gpsCount: number;
-  };
-  aiModelUsed: string;
-  duration_ms: number;
-  error?: string;
-}
-
-export async function bulkIngestWithAI(
-  rawText: string,
-  navarea = 'AUTO',
-  aiModel = 'gemini-3.1-flash-lite',
-  strictness = 'standard'
-): Promise<BulkIngestAiResponse> {
-  const res = await fetch('/api/pipeline/bulk-ingest-ai', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ rawText, navarea, aiModel, strictness }),
-  });
-
-  if (!res.ok) {
-    const data = await res.json().catch(() => ({}));
-    throw new Error(data.error || 'Failed to ingest bulk data with Gemini');
-  }
-
-  return res.json();
-}
-
-export async function auditBatchWithAI(
-  warnings: NavWarning[],
-  aiModel = 'gemini-3.1-flash-lite'
-): Promise<{
-  success: boolean;
-  auditedWarnings: NavWarning[];
-  stats: {
-    total: number;
-    accepted: number;
-    rejected: number;
-    needsReview: number;
-  };
-  aiModelUsed: string;
-  duration_ms: number;
-}> {
-  const res = await fetch('/api/pipeline/bulk-audit-ai', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ warnings, aiModel }),
-  });
-
-  if (!res.ok) {
-    const data = await res.json().catch(() => ({}));
-    throw new Error(data.error || 'Failed to audit batch with Gemini');
-  }
-
-  return res.json();
-}
-
-
-
-
-
 
 export interface PipelineRunLedgerRow {
   run_id: string;

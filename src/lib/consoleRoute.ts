@@ -43,7 +43,7 @@ export const SECTION_VIEWS: Record<SectionType, { id: TabType; label: string }[]
     { id: 'workspace', label: 'Pipeline' },
     { id: 'sources', label: 'Sources' },
     { id: 'imports', label: 'Bulk Import' },
-    { id: 'manual', label: 'Manual Parser' },
+    { id: 'manual', label: 'Manual Ingest' },
   ],
   trace: [
     { id: 'audit', label: 'Audit Log' },

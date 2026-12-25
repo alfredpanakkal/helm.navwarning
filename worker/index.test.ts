@@ -137,6 +137,29 @@ describe('Cloudflare Worker API runtime', () => {
     await expect(second.json()).resolves.toEqual({ url: 'https://second.supabase.co' });
   });
 
+
+  it('rejects streamed API request bodies larger than the configured limit before invoking the handler', async () => {
+    const { env } = createEnv();
+    const handler = vi.fn(async (_req: any, res: any) => res.status(200).json({ ok: true }));
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(new Uint8Array(2 * 1024 * 1024 + 1));
+        controller.close();
+      },
+    });
+    const request = new Request('https://navarea.example/api/test', {
+      method: 'POST',
+      body,
+      duplex: 'half',
+    } as RequestInit);
+
+    const response = await dispatchApiRequest(request, env, { '/api/test': handler });
+
+    expect(response.status).toBe(413);
+    await expect(response.json()).resolves.toMatchObject({ code: 'REQUEST_TOO_LARGE' });
+    expect(handler).not.toHaveBeenCalled();
+  });
+
   it('adapts JSON bodies, query parameters and handler responses', async () => {
     const { env } = createEnv();
     const handler = vi.fn(async (req: any, res: any) => {
@@ -156,4 +179,97 @@ describe('Cloudflare Worker API runtime', () => {
     expect(response.status).toBe(201);
     await expect(response.json()).resolves.toEqual({ ok: true });
   });
+});
+
+
+describe('Cloudflare Worker admin rate limiting', () => {
+  it('blocks excessive warning sync requests before reading the request body', async () => {
+    const limiter = { limit: vi.fn(async () => ({ success: false })) };
+    const env = { ...createEnv().env, ADMIN_SYNC_LIMITER: limiter } as WorkerEnv;
+    const response = await dispatchApiRequest(new Request('https://navarea.example/api/supabase/sync', {
+      method: 'POST',
+      headers: { 'CF-Connecting-IP': '203.0.113.10', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ warnings: [] }),
+    }), env);
+
+    expect(limiter.limit).toHaveBeenCalledWith({ key: '203.0.113.10' });
+    expect(response.status).toBe(429);
+    expect(response.headers.get('retry-after')).toBe('60');
+    await expect(response.json()).resolves.toMatchObject({ code: 'RATE_LIMITED' });
+  });
+
+  it('uses a separate limiter for Gemini diagnostics', async () => {
+    const limiter = { limit: vi.fn(async () => ({ success: false })) };
+    const env = { ...createEnv().env, ADMIN_GEMINI_LIMITER: limiter } as WorkerEnv;
+    const response = await dispatchApiRequest(new Request('https://navarea.example/api/admin/test-gemini', {
+      method: 'POST',
+      headers: { 'CF-Connecting-IP': '203.0.113.11', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt: 'health check' }),
+    }), env);
+
+    expect(limiter.limit).toHaveBeenCalledWith({ key: '203.0.113.11' });
+    expect(response.status).toBe(429);
+    await expect(response.json()).resolves.toMatchObject({ code: 'RATE_LIMITED' });
+  });
+
+  it('fails closed when a protected route has no rate-limit binding', async () => {
+    const { env } = createEnv();
+    const response = await dispatchApiRequest(new Request('https://navarea.example/api/supabase/sync', {
+      method: 'POST',
+      headers: { 'CF-Connecting-IP': '203.0.113.12' },
+    }), env);
+
+    expect(response.status).toBe(503);
+    await expect(response.json()).resolves.toMatchObject({ code: 'RATE_LIMITER_UNAVAILABLE' });
+  });
+
+  it('does not consume a rate-limit token for CORS preflight requests', async () => {
+    const limiter = { limit: vi.fn(async () => ({ success: false })) };
+    const env = { ...createEnv().env, ADMIN_SYNC_LIMITER: limiter } as WorkerEnv;
+    const response = await dispatchApiRequest(new Request('https://navarea.example/api/supabase/sync', {
+      method: 'OPTIONS',
+      headers: { 'CF-Connecting-IP': '203.0.113.13' },
+    }), env);
+
+    expect(response.status).toBe(200);
+    expect(limiter.limit).not.toHaveBeenCalled();
+  });
+
+  it('declares distinct Worker rate-limit bindings for sync and Gemini diagnostics', () => {
+    const config = JSON.parse(readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8')) as {
+      ratelimits?: Array<{ name: string; namespace_id: string; simple: { limit: number; period: number } }>;
+    };
+
+    expect(config.ratelimits).toEqual([
+      { name: 'ADMIN_SYNC_LIMITER', namespace_id: '9277001', simple: { limit: 5, period: 60 } },
+      { name: 'ADMIN_GEMINI_LIMITER', namespace_id: '9277002', simple: { limit: 3, period: 60 } },
+    ]);
+  });
+
+  it('preserves the admin authorization guard when the rate limit allows a request', async () => {
+    const limiter = { limit: vi.fn(async () => ({ success: true })) };
+    const env = { ...createEnv().env, ADMIN_SYNC_LIMITER: limiter } as WorkerEnv;
+    const response = await dispatchApiRequest(new Request('https://navarea.example/api/supabase/sync', {
+      method: 'POST',
+      headers: { 'CF-Connecting-IP': '203.0.113.14', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ warnings: [] }),
+    }), env);
+
+    expect(limiter.limit).toHaveBeenCalledWith({ key: '203.0.113.14' });
+    expect(response.status).toBe(401);
+    await expect(response.json()).resolves.toMatchObject({ code: 'UNAUTHORIZED' });
+  });
+
+  it('fails closed when the rate-limit binding throws', async () => {
+    const limiter = { limit: vi.fn(async () => { throw new Error('binding unavailable'); }) };
+    const env = { ...createEnv().env, ADMIN_GEMINI_LIMITER: limiter } as WorkerEnv;
+    const response = await dispatchApiRequest(new Request('https://navarea.example/api/admin/test-gemini', {
+      method: 'POST',
+      headers: { 'CF-Connecting-IP': '203.0.113.15' },
+    }), env);
+
+    expect(response.status).toBe(503);
+    await expect(response.json()).resolves.toMatchObject({ code: 'RATE_LIMITER_UNAVAILABLE' });
+  });
+
 });

@@ -159,11 +159,27 @@ export async function syncWarningsToSupabase(warnings: NavWarning[]): Promise<{
   const sha256Hex = (text: string): string =>
     crypto.createHash('sha256').update(text, 'utf8').digest('hex');
 
-  const toFullNavarea = (nav: any): string => {
-    const s = String(nav || '').trim().toUpperCase();
-    if (!s) return 'NAVAREA I';
-    if (s === 'BALTIC' || s === 'NAVAREA BALTIC') return 'NAVAREA BALTIC';
-    return s.startsWith('NAVAREA') ? s : 'NAVAREA ' + s;
+  const ALLOWED_NAVAREA_CODES = new Set([
+    'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X',
+    'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX', 'XXI',
+    'BALTIC',
+  ]);
+  const getCanonicalId = (warning: NavWarning): string => {
+    const value = [
+      (warning as any).canonical_id,
+      warning.source_warning_id,
+      warning.warning_id,
+    ].find((candidate) => typeof candidate === 'string' && candidate.trim().length > 0);
+    return typeof value === 'string' ? value.trim() : '';
+  };
+
+  const toFullNavarea = (nav: unknown): string => {
+    const raw = typeof nav === 'string' ? nav.trim().toUpperCase() : '';
+    const code = raw.replace(/^NAVAREA\s+/, '').trim();
+    if (!ALLOWED_NAVAREA_CODES.has(code)) {
+      throw new Error(`Invalid or missing NAVAREA: ${raw || 'empty'}`);
+    }
+    return `NAVAREA ${code}`;
   };
 
   const ALLOWED_STATUS = ['active', 'cancelled', 'expired', 'superseded', 'unverified'];
@@ -223,14 +239,21 @@ export async function syncWarningsToSupabase(warnings: NavWarning[]): Promise<{
     };
   };
 
+  let inserted = 0;
+  let geometryCount = 0;
   try {
-    let inserted = 0;
-    let geometryCount = 0;
     const rawRows: any[] = [];
 
     // Preflight every geometry before the first write so invalid input cannot be silently omitted
     // or leave a partially synchronized batch.
-    for (const warning of warnings) {
+    for (const [index, warning] of warnings.entries()) {
+      const canonicalId = getCanonicalId(warning);
+      if (!canonicalId || canonicalId.length > 255) {
+        throw new Error(`Invalid or missing warning identifier in warnings[${index}]; refusing the batch`);
+      }
+      // NAVAREA is part of the record identity. Never silently default an
+      // absent or unknown region to NAVAREA I.
+      toFullNavarea(warning.navarea);
       const rawGeometries = warning.spatial?.geometries || [];
       if (rawGeometries.some((geometry) => toRpcGeometry(geometry) === null)) {
         throw new Error(`Invalid or unsupported GeoJSON geometry in warning ${warning.warning_id || warning.source_warning_id || 'unknown'}; refusing the batch`);
@@ -238,8 +261,10 @@ export async function syncWarningsToSupabase(warnings: NavWarning[]): Promise<{
     }
 
     for (const w of warnings) {
-      const canonicalId = String((w as any).canonical_id || w.source_warning_id || w.warning_id || '').trim();
-      if (!canonicalId) continue;
+      const canonicalId = getCanonicalId(w);
+      if (!canonicalId || canonicalId.length > 255) {
+        throw new Error('Invalid or missing warning identifier; refusing the batch');
+      }
 
       let categories: string[] = [];
       if (Array.isArray(w.categories)) {
@@ -289,57 +314,13 @@ export async function syncWarningsToSupabase(warnings: NavWarning[]): Promise<{
         .map(toRpcGeometry)
         .filter((g: any): g is NonNullable<ReturnType<typeof toRpcGeometry>> => g !== null);
 
-      // Atomic master + geometry write via RPC (deletes+reinserts children in one transaction)
-      let ok = false;
-      try {
-        await client.rpc('upsert_nav_warning', { p_payload: { master, geometries } });
-        ok = true;
-      } catch (rpcErr: any) {
-        console.warn('upsert_nav_warning RPC failed; falling back to direct upsert:', rpcErr?.message || rpcErr);
-      }
-
-      if (!ok) {
-        const { error } = await client.from('nav_warnings').upsert(master, { onConflict: 'canonical_id' });
-        if (error) {
-          console.error('Supabase nav_warnings upsert error:', error.message);
-          return {
-            success: false,
-            insertedCount: inserted,
-            childCounts: { geometries: 0, entities: 0, schedules: 0, charts: 0, cancellations: 0 },
-            error: 'nav_warnings: ' + error.message,
-          };
-        }
-        if (geometries.length > 0) {
-          const { data: got } = await client.from('nav_warnings').select('id').eq('canonical_id', canonicalId).single();
-          if (got?.id) {
-            await client.from('nav_warning_geometries').delete().eq('warning_id', got.id);
-            const geomRows = geometries
-              .map((g) => {
-                const converted = geojsonToEwkt(g.geojson);
-                if (!converted) return null;
-                return {
-                  warning_id: got.id,
-                  zone_label: g.zone_label,
-                  feature_type:
-                    (String(g.feature_type || '').toUpperCase() === 'CORRIDOR' && converted.featureType === 'LINE') ||
-                    (['SWEEP_ARC', 'BOUNDING_BOX'].includes(String(g.feature_type || '').toUpperCase()) && converted.featureType === 'POLYGON')
-                      ? String(g.feature_type).toUpperCase()
-                      : converted.featureType,
-                  geom_postgis: converted.ewkt,
-                  buffer_nm: g.buffer_nm,
-                  corridor_half_width_nm: g.corridor_half_width_nm ?? null,
-                  corridor_clearance_nm: g.corridor_clearance_nm ?? null,
-                  sweep_radius_nm: g.sweep_radius_nm ?? null,
-                  sweep_start_azimuth: g.sweep_start_azimuth ?? null,
-                  sweep_end_azimuth: g.sweep_end_azimuth ?? null,
-                };
-              })
-              .filter((row): row is NonNullable<typeof row> => row !== null);
-            if (geomRows.length > 0) {
-              await client.from('nav_warning_geometries').insert(geomRows);
-            }
-          }
-        }
+      // Each warning and its child geometries must be committed atomically.
+      // A returned Supabase error is a failure even when rpc() itself resolves.
+      const { error: rpcError } = await client.rpc('upsert_nav_warning', {
+        p_payload: { master, geometries },
+      });
+      if (rpcError) {
+        throw new Error(`upsert_nav_warning failed for ${canonicalId}: ${rpcError.message}`);
       }
 
       inserted++;
@@ -375,8 +356,8 @@ export async function syncWarningsToSupabase(warnings: NavWarning[]): Promise<{
     console.error('syncWarningsToSupabase execution exception:', err);
     return {
       success: false,
-      insertedCount: 0,
-      childCounts: { geometries: 0, entities: 0, schedules: 0, charts: 0, cancellations: 0 },
+      insertedCount: inserted,
+      childCounts: { geometries: geometryCount, entities: 0, schedules: 0, charts: 0, cancellations: 0 },
       error: err.message || String(err),
     };
   }
