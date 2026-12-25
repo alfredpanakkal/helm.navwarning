@@ -680,3 +680,46 @@ This section supersedes the earlier P3.8 pending-CI notes above.
 - F-018 implementation is now present on `build/integration`, but production activation remains pending explicit approval. The production Worker and zone ruleset were not changed.
 - Cloudflare Worker Rate Limiting remains approximate and per-location; it is not a strict global quota.
 - PR #277 remains draft. P3.6 blind evaluation and independent whole-codebase review remain outstanding. `main` remains untouched.
+
+
+## Autonomous single-PR takeover — 2026-12-25
+
+### Step 0 — repository and baseline
+
+- Authoritative plan: `PLAN.md` on `build/integration` (Priority 3 — NAVAREA AI Processing Architecture, revision 2026-12-19). The plan file exists on the integration branch and is treated as the sole plan authority.
+- Read `README.md`, `AGENTS.md`, `PLAN.md`, `PROGRESS.md`, `REVIEW_FINDINGS.md`, `package.json`, and `.github/workflows/ci.yml`. `CLAUDE.md` is absent. README and AGENTS were checked against current Cloudflare/Worker architecture.
+- Existing branch reused: `build/integration`. Existing draft PR #277 reused; no duplicate PR or phase branches created.
+- Initial comparison: `build/integration` was 150 commits ahead and 5 behind `main`; merge base was `506d6022f7fa59275e8daf2489d73e04d504f81f`.
+- The five-commit main-only delta changed only 11 public NAVAREA warning snapshot JSON files. Merged those exact current-main blob versions into the integration tree and created a two-parent merge commit (integration first parent, main second parent): `65663d835fc0b0e76063c1e7eb49dd724693e948`. The branch update used an expected-head check; no force push/rewrite was used. Post-merge comparison: 151 commits ahead, 0 behind. Main was not modified.
+- Local checkout/install/test/lint/typecheck/build could not be run: no repository worktree is mounted and the container cannot resolve github.com (`git ls-remote` failed with DNS resolution error). No local command is claimed as run or passed.
+- Latest pre-merge-head CI evidence: PR run #1299 (run ID `50606858462`) completed successfully on `40d3cb5ee5e7d2d17d323897ff21d0a65a32ac5f`. Both jobs passed: Bun frozen-lockfile install; Node install, npm audit, TypeScript, Vitest, production build, Wrangler dry-run, sitemap validation, local Worker smoke, SEO policy, public Playwright tests and authenticated console accessibility/reflow tests.
+- Fresh CI run #1301 (run ID `51749787050`) was queued for the new merge head `65663d835fc0b0e76063c1e7eb49dd724693e948` at the time of this update. Do not treat it as passed until completed.
+- Workflow triggers are configured for push to `main` and `build/integration`, and pull requests targeting either branch.
+
+### Phase status at takeover
+
+| Plan phase | Status | Evidence / remaining gate |
+|---|---|---|
+| P3.1 Baseline and repository audit | Done | Architecture audit, schema/dependency inventory and data-flow records exist in `docs/ai/ARCHITECTURE_AUDIT.md`; repo instructions and current branch state rechecked. |
+| P3.2 Legacy route/UI dispositions | Done | `docs/ai/ROUTE_DECISION_MATRIX.md`; obsolete AI/manual Express routes and controls removed by integrated PRs #272–#274; deterministic Markdown/file import and backend ingestion retained. |
+| P3.3 Shared AI Processing Kit | Done | Seven model-neutral kit documents exist under `docs/ai/`; read-only proposal output only; schema and 16-category taxonomy constraints documented. |
+| P3.4 Safe Supabase batch operations | Done | Read-only batch contract, idempotency/resume procedure and write-gate design documented. Direct AI writes remain prohibited because current connector identity is privileged. |
+| P3.5 Validation and human approval | Done | Validation matrix and approval workflow document strict allowlist, geometry/lifecycle rejection and protected apply path. |
+| P3.6 Historical-warning pilot | Partial | Preliminary 1,445-record audit and 19-record unblinded review documented. Blind protocol exists, but fresh 20–30-record unseen sample, separately held answer key and independent evaluator are not available. No accuracy/comparison score claimed. |
+| P3.7 Approved architecture implementation | Done | PRs #272–#274 integrated into `build/integration`; fail-closed RPC, authenticated sync, manual-ingest workflow link and legacy AI route/UI removal covered by regression tests. |
+| P3.8 Regression verification and final review | Partial | PR #277 CI #1299 passed all jobs before latest-main snapshot merge; fresh run #1301 queued. F-017/F-019/F-020/F-021 fixed and tested. Independent whole-codebase review and manual browser exercise of a preview URL remain unavailable. F-018 production activation is approval-gated and not performed. |
+
+### Single-PR execution rules
+
+- All remaining work stays on `build/integration`; PR #277 is the sole integration PR to `main`.
+- Earlier phase implementation PRs #272–#276 and #278 are already merged into `build/integration`; they are historical inputs, not additional release PRs. Unrelated open PRs #251 and #252 remain untouched.
+- No production Supabase schema/RLS/role/data, Cloudflare production bindings/security settings, secrets, DNS or hosting settings were changed.
+- The plan's P3.7 wording permits isolated PRs; the current user instruction requires one PR. Ruling: consolidate all remaining work and evidence into existing PR #277 without creating additional phase PRs; this changes packaging only, not plan scope.
+
+### Current blockers / next actions
+
+1. Wait for CI run #1301 on merge head; inspect every job and resolve failures before further implementation.
+2. Continue whole-codebase review in modules and update `REVIEW_FINDINGS.md` with verified findings; no independent reviewer/subagent or `/code-review` / `/security-review` command is available in this environment, so any direct review must be labelled self-review.
+3. P3.6 cannot be honestly completed without a new private sample and independent answer-key custodian/evaluator. Do not reuse the exposed 19-record sample or commit sensitive warning exports.
+4. F-018 production activation requires explicit approval for a production Cloudflare security/environment change; do not activate or deploy it without approval.
+5. Hosted preview deployment status and browser test evidence must be checked after the new CI run. If no preview URL is available, record that limitation rather than claiming manual browser verification.
