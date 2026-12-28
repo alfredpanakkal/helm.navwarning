@@ -94,11 +94,14 @@ describe('Cloudflare Worker API runtime', () => {
     expect(String(fetchMock.mock.calls[0][0])).toContain('tile.openstreetmap.org/4/8/6.png');
   });
 
-  it('fails closed when the CARTO secret is missing', async () => {
+  it('returns a local 404 for the retired CARTO tile path without upstream fetch', async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
     const { env } = createEnv();
     const response = await dispatchApiRequest(new Request('https://navarea.example/api/tiles/carto/voyager/4/8/6'), env);
-    expect(response.status).toBe(503);
-    await expect(response.json()).resolves.toMatchObject({ code: 'CARTO_KEY_MISSING' });
+    expect(response.status).toBe(404);
+    await expect(response.json()).resolves.toMatchObject({ code: 'NOT_FOUND' });
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it('rejects malformed JSON before invoking a handler', async () => {

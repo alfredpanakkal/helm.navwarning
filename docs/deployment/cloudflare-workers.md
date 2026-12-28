@@ -8,7 +8,7 @@ The production application runs entirely on Cloudflare Workers with Static Asset
 - **API runtime:** `worker/index.ts` dispatches the nine production API routes directly to their existing handler logic. It adapts Fetch requests to the application API request/response contract; it does not proxy to another hosting provider.
 - **Database and authentication:** Supabase Postgres/PostGIS and Supabase Auth remain external managed services. Server-only operations use the Supabase secret/service-role key through Worker bindings.
 - **AI diagnostics:** The admin Gemini diagnostic uses the server-side `GEMINI_API_KEY` binding.
-- **Map tiles:** CARTO, OSM and OpenSeaMap requests are served by the Worker tile handler.
+- **Map tiles:** OSM and OpenSeaMap requests are served by the Worker tile handler.
 - **Ingestion:** The separate `Helm.Warning.Backend` repository and its GitHub Actions ingestion workflows remain unchanged. This frontend Worker does not replace that pipeline.
 
 ## Workers Builds settings
@@ -31,7 +31,6 @@ Configure these in Workers & Pages → helm-navwarning → Settings → Variable
 - `SUPABASE_URL`: project URL.
 - `SUPABASE_SECRET_KEY` or `SUPABASE_SERVICE_ROLE_KEY`: server-only Supabase secret/service-role key. Required for privileged sync and admin-table fallback checks.
 - `GEMINI_API_KEY`: required for the admin Gemini connectivity diagnostic.
-- `CARTO_API_KEY`: required if the CARTO tile provider is enabled.
 
 Never use a Supabase secret/service-role key in a `VITE_*` variable or browser bundle.
 
@@ -54,7 +53,7 @@ The repository has public publishable-key fallbacks for the existing project, bu
 - `GET /api/pipeline/runs`
 - `GET /api/supabase/status`
 - `POST /api/supabase/sync`
-- `GET /api/tiles` plus existing CARTO, OSM and OpenSeaMap URL rewrites
+- `GET /api/tiles` plus existing OSM and OpenSeaMap URL rewrites
 
 Unknown `/api/*` paths return a local 404. There is no `API_ORIGIN`, Vercel rewrite, or cross-provider API proxy.
 
