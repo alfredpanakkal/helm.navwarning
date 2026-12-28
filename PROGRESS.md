@@ -340,3 +340,17 @@ The original six-phase SEO plan is implemented, but the whole-codebase review st
 - **Correction to the earlier final-integration snapshot:** PR #262 is merged and production is deployed. The earlier line saying it was open/not merged describes the pre-merge state only.
 - Still pending: execute `npm run seo:production-audit` end-to-end (the session had no local shell/worktree); perform Search Console URL Inspection and Validate Fix (private affected-URL samples/account access unavailable); manually verify the JavaScript-driven live map and current warning data in a real browser.
 - F-003 remains blocked pending approval/provisioning of the Cloudflare rate-limiting binding required before exposing the AI-ingestion Worker endpoints.
+
+
+## NAVAREA basemap provider migration — plan preparation
+
+- **Plan:** `docs/MAP_PROVIDER_MIGRATION_PLAN.md`
+- **Status:** Planning document committed; implementation has not started.
+- **Plan branch:** `docs/map-provider-migration-plan`; based on `main` to keep the unrelated Priority 3 AI-processing PR #277 untouched.
+- **Plan commit:** `6445ddeedeabe8a0d58dc530a4582f0f2f3aa270`.
+- **Current-state evidence:** `index.html` exposes OSM, CARTO Voyager and CARTO Dark Matter in desktop/mobile settings. `public/assets/js/public.js` defines these providers and stores the selected ID in `helm_map_preferences_v1`. OSM and OpenSeaMap overlays are separate from CARTO basemaps.
+- **Proposed target choices:** OpenStreetMap, OpenFreeMap Liberty and OpenFreeMap Dark. This is explicitly marked as a planning assumption pending provider endpoint, terms, attribution, usage-limit and no-key/no-cost verification before implementation.
+- **Preference policy:** OSM default in light appearance; OpenFreeMap Dark default in dark/night appearance; manual selection remains stable across theme changes. Legacy CARTO IDs are migrated without discarding overlay preferences.
+- **Scope protections:** preserve Leaflet, warnings, geometry, route planner, region selection, OpenSeaMap seamarks and soundings overlays; no production data, database, secrets, Worker bindings, DNS or hosting changes.
+- **Baseline commands:** not run for this plan-only change; no application code changed. CI will run against the plan PR.
+- **Next step:** review the plan PR and provider feasibility evidence before starting implementation on `build/integration`. No production deployment is authorized.
