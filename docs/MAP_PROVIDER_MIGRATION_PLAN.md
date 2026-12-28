@@ -1,9 +1,9 @@
 # NAVAREA Basemap Provider Migration Plan
 
-**Status:** Planning only — no application code or production configuration changes.
+**Status:** Implementation in progress — isolated draft PR; production remains untouched.
 **Repository:** `alfredpanakkal/helm.navwarning`
 **Plan branch:** `docs/map-provider-migration-plan`
-**Target implementation branch:** `build/integration`
+**Target implementation branch:** `feat/navarea-openfreemap-migration`
 **Production:** `https://navarea.helmology.com/`
 **Plan owner:** Helm.Warning maintainers
 
@@ -15,7 +15,7 @@ Remove CARTO as a basemap provider from the public NAVAREA map and retain exactl
 2. **OpenFreeMap Liberty** — light/general-purpose style.
 3. **OpenFreeMap Dark** — dark style.
 
-This is a basemap-only migration. It must not change the Leaflet map architecture, NAVAREA warning data, warning geometry, route planning, filters, map overlays, or the separate ingestion/backend services.
+This is a basemap-only migration. Keep Leaflet as the primary map and use the documented MapLibre GL Leaflet integration only for OpenFreeMap vector styles. Do not change NAVAREA warning data, warning geometry, route planning, filters, map overlays, or separate ingestion/backend services.
 
 > **Planning assumption:** The three choices above are the intended replacement set: keep OpenStreetMap and replace CARTO Voyager + CARTO Dark Matter with OpenFreeMap Liberty + OpenFreeMap Dark. The current repository confirms the existing choices are OpenStreetMap, CARTO Voyager and CARTO Dark Matter. Provider endpoint, raster compatibility, attribution and usage-policy checks are mandatory before implementation. If either OpenFreeMap style cannot meet the requirements without an API key, paid plan, or incompatible client architecture, stop that provider choice and record evidence rather than silently substituting another service.
 
@@ -28,7 +28,7 @@ The current `main` branch was inspected read-only:
 - Saved preferences use `helm_map_preferences_v1`; the allowed base-map IDs currently include `auto`, `osm`, `carto-voyager` and `carto-dark`.
 - Automatic selection currently chooses OSM for light appearance and CARTO Dark Matter for dark/night appearance. Explicit user selection is intended to remain stable when the appearance theme changes.
 - OpenSeaMap seamarks and ocean-soundings are independent overlays, not basemaps. They remain separate from the basemap selector.
-- The public map uses Leaflet. No new mapping library is planned.
+- The public map uses Leaflet. OpenFreeMap's official Quick Start documents a MapLibre GL style URL and a Leaflet integration through `@maplibre/maplibre-gl-leaflet`; it does not document a plain raster XYZ endpoint suitable for the existing `L.tileLayer` flow. Therefore the approved implementation approach is a hybrid Leaflet + MapLibre GL integration, not an all-raster tile-layer substitution.
 
 Before implementation, inspect the Worker tile proxy/dispatch, tests, attribution rendering, saved preference migration, map settings UI and all repository references to CARTO. Confirm whether CARTO routes are used anywhere other than the public basemap.
 
@@ -36,7 +36,7 @@ Before implementation, inspect the Worker tile proxy/dispatch, tests, attributio
 
 - Remove CARTO Voyager and CARTO Dark Matter from the public basemap choices and stop requesting CARTO tiles after migration.
 - Keep exactly the three choices listed in §1; do not add an automatic-match radio option.
-- Preserve the existing Leaflet implementation and current map interaction.
+- Preserve Leaflet as the primary map and current map interaction. Use MapLibre only as a Leaflet-integrated renderer for OpenFreeMap styles.
 - Keep the provider layer separate from NAVAREA warning data and backend persistence.
 - Preserve map centre, zoom, selected region, warning markers, clusters, lines, polygons, circles, sectors, displacement geometries, route overlays and selected-warning state when changing the basemap.
 - Preserve OpenSeaMap seamarks and ocean-soundings as independent overlays with their existing toggles and stacking behaviour.
@@ -65,7 +65,7 @@ Before implementation, inspect the Worker tile proxy/dispatch, tests, attributio
 - Inspect the complete basemap lifecycle: settings UI, preference persistence, theme listeners, layer creation/switching, Worker tile routes, cache policy and attribution.
 - Verify current official OpenFreeMap documentation and service terms: available raster style endpoints, supported zoom levels, attribution requirements, usage limits, commercial/production use, API-key requirements and reliability.
 - Verify the OpenStreetMap tile usage policy and current proxy behaviour.
-- Confirm whether OpenFreeMap can be used directly through Leaflet `L.tileLayer` or requires a compatible raster endpoint. No vector-rendering rewrite is in scope.
+- Use the official documented `@maplibre/maplibre-gl-leaflet` integration for OpenFreeMap vector styles; verify package compatibility, WebGL lifecycle, attribution, resize handling and mobile resource use before broad rollout. No full map rewrite is in scope.
 - Record current screenshots and test baseline where available.
 
 **Verification**
@@ -78,7 +78,7 @@ Before implementation, inspect the Worker tile proxy/dispatch, tests, attributio
 ### Phase 1 — Provider configuration and tile delivery
 
 **Work**
-- Add the OpenFreeMap Liberty and Dark provider definitions using verified endpoints and exact attribution.
+- Add OpenFreeMap Liberty and Dark style definitions using the verified `https://tiles.openfreemap.org/styles/liberty` endpoint and corresponding documented Dark style endpoint, rendered through the Leaflet MapLibre integration.
 - Keep the existing OSM provider and its current route unless the audit proves a narrowly scoped correction is required.
 - If a Worker proxy is required, use the existing tile proxy pattern with strict provider-host allowlisting, safe path/coordinate validation, suitable cache headers and bounded upstream behaviour.
 - Remove CARTO provider definitions and CARTO-only proxy routes only after proving no remaining caller depends on them.
@@ -150,7 +150,7 @@ The migration is complete only when all are true:
 
 ## 7. Explicitly out of scope
 
-- Replacing Leaflet or migrating to MapLibre.
+- Replacing Leaflet as the primary map framework; MapLibre is permitted only as a Leaflet-integrated basemap renderer.
 - Changing NAVAREA warning parsing, ingestion, database schema or geometry.
 - Removing OpenSeaMap seamarks or ocean-soundings overlays.
 - Changing route planning, warning filters, map controls or unrelated public/admin UI.
