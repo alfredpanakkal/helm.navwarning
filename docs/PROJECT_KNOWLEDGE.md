@@ -20,9 +20,10 @@
   assets and Node compatibility. The Express `server.ts` runtime remains
   local-development only. Frontend reads Supabase directly via PostgREST.
 - The Worker implements the previous clean-URL, sources redirect, warning
-  detail shell, admin/console entry points and CARTO/OSM/OpenSeaMap tile routes.
-  Server-only Supabase, Gemini and CARTO credentials are Cloudflare Worker
-  secrets; never put service-role credentials in Vite variables.
+  detail shell, admin/console entry points and OSM/OpenSeaMap tile routes
+  (CARTO was removed in the REMOVE_CARTO_KEEP_OSM execution, PR #281).
+  Server-only Supabase and Gemini credentials are Cloudflare Worker secrets;
+  never put service-role credentials in Vite variables.
 - The daily `/api/scrape-navwarn` cron was removed with the legacy frontend
   scraper (PR #82); ingestion remains backend-driven in the separate
   Helm.Warning.Backend repository and its GitHub Actions.

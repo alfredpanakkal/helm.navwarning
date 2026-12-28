@@ -405,12 +405,12 @@ Head at run: `b564da8ddb50adf60ddc701918e57f2dd69abaae`.
 
 | Phase | Scope | Status | Evidence / next action |
 |---|---|---|---|
-| 0 | Preflight, repository audit and exposed-key handling | Partial | Plan and repository baseline read; current source references mapped. Confirm archived key revocation with maintainer; finish repository-wide audit before code changes. |
-| 1 | Public map and saved preferences | Not started | Remove public CARTO UI/runtime and add preference migration/browser regressions. |
-| 2 | Admin map layer removal | Not started | Remove three CARTO definitions and preserve exact non-CARTO layer set. |
-| 3 | CARTO backend/config removal | Not started | Remove proxy only after public/admin callers are absent. |
-| 4 | OSM tile policy alignment | Not started | Verify current official OSM policy; adjust host, User-Agent and cache consistently only if supported. |
-| 5 | Documentation, full audit and final review | Not started | Update docs, add REVIEW_FINDINGS.md, run final CI and preview checks. |
+| 0 | Preflight, repository audit and exposed-key handling | Complete (revocation pending maintainer) | Archived key redacted (`fad9f023`); full-repo CARTO scan done; maintainer must still revoke/rotate the historical key and remove any Cloudflare CARTO secret. |
+| 1 | Public map and saved preferences | Complete | `94686c2a` - public UI/runtime CARTO-free, legacy IDs migrate to auto, OSM-only browser tests updated. |
+| 2 | Admin map layer removal | Complete | `4be44959` - three CARTO base layers removed; OSM/OpenSeaMap/Esri Ocean retained; exact-set config test. |
+| 3 | CARTO backend/config removal | Complete | `25863791` - proxy route, Worker rewrite/binding, CSP host, env docs removed; retired path returns local 404 without upstream fetch. |
+| 4 | OSM tile policy alignment | Complete | `b4083e0b` - canonical host, Helm.Warning User-Agent (+ site contact URL), Referer passthrough, 7-day OSM cache; OpenSeaMap cache policy unchanged. |
+| 5 | Documentation, full audit and final review | Complete | This commit: docs updated, migration plan marked superseded, final audit recorded. CI on the final PR head is the merge gate. |
 
 ### Decisions and blockers
 - Keep this work isolated in one feature PR (#281); do not merge the unrelated #277 Priority 3 branch or its changes.
@@ -420,3 +420,40 @@ Head at run: `b564da8ddb50adf60ddc701918e57f2dd69abaae`.
 - No code changes have been made in this execution yet.
 
 ## Execution log
+
+### 2026-12-28/29 - implementation complete (commits `fad9f023`, `94686c2a`, `4be44959`, `25863791`, `b4083e0b`)
+
+**Phase 0 (commit `fad9f023`)**
+- Full-repository CARTO scan (GitHub code search on `main`): 37 files matched; every live-code caller is covered by Phases 1-3. Historical records (`docs/archive/`, `docs/ux-audit/` DOM captures, `docs/superpowers/`, `metadata.json`, `docs/performance/`) intentionally retain explanatory mentions and contain no credential values.
+- The exposed key in `docs/archive/CODE_REVIEW.md` was replaced with `[REDACTED - revoked; historical exposure]` on this branch. The credential value was never printed, copied or used; it must still be revoked/rotated by the maintainer in the CARTO dashboard (git history retains it), and any Cloudflare `CARTO_API_KEY` secret removed after this change ships.
+- `AGENTS.md` contains no CARTO-specific rule (verified by repository code search), so no instruction rewrite was needed.
+
+**Phase 1 (commit `94686c2a`) - public map (`public/assets/js/public.js`, `index.html`, `public/manual/index.html`, `scripts/ux-audit/tests/public-portal-performance.spec.ts`)**
+- Accepted public base-map preferences reduced to `auto` / `osm`; `resolveBaseMapId` resolves `osm` for every theme and system appearance; both CARTO layer definitions and the CARTO attribution branch removed; desktop + mobile radio choices removed; settings copy and manual updated; saved overlay/master preferences untouched and legacy IDs (`carto-voyager`, `carto-dark`, `carto-positron`, unknown) migrate to `auto`.
+- Browser tests rewritten: one base-map radio on desktop and mobile, OSM tile URL asserted in dark/night/light/system themes, legacy migration list extended with the CARTO IDs, a routed `**/api/tiles/carto/**` interceptor asserts zero CARTO tile requests, and manual `osm` persistence + reset-to-defaults still covered.
+
+**Phase 2 (commit `4be44959`) - admin map (`src/config/mapLayers.ts`, `src/hooks/useMapLayers.ts`, `scripts/test_map_rendering_config.test.ts`, `scripts/ux-audit/tests/do-not-break.spec.ts`, `scripts/ux-audit/capture.ts`)**
+- `carto-voyager` / `carto-dark` / `carto-positron` removed from `BASE_LAYERS`; `openseamap-base`, `osm-standard` and `esri-ocean` retained. `isDarkBasemap` is now a constant `false` (no retained dark base layer) with the hook contract, vector styling and dependency arrays unchanged.
+- Config test now asserts the exact retained ID set and the absence of all three CARTO IDs.
+- The browser test and capture script previously clicked `button[title="CARTO Voyager"]`, which no longer exists in the admin UI (base layers are radio inputs in the "Layers & Chart Type" popover); both were re-pointed at the retained `input[name="admin-basemap"]` controls so base-switch coverage is preserved, not deleted.
+
+**Phase 3 (commit `25863791`) - backend (`api/tiles/index.ts`, `worker/index.ts`, `worker/index.test.ts`, `server.ts`, `server/securityHeaders.ts`, `.env.example`, `docs/deployment/cloudflare-workers.md`)**
+- Precondition held: after Phases 1-2 no runtime caller of `/api/tiles/carto/` remains.
+- Removed: the CARTO provider branch, style validation and URL matching in the tile handler; the Express `/api/tiles/carto/...` route (OSM/OpenSeaMap routes and the shared `/api/tiles` rate limiter untouched); the Worker CARTO rewrite and `CARTO_API_KEY` binding; the `basemaps.cartocdn.com` CSP `img-src` host; the env example and deployment-doc references.
+- Worker test replaced: the retired `/api/tiles/carto/...` path must return a local 404 (`NOT_FOUND`) without any upstream fetch. OSM and OpenSeaMap rewrite coverage retained.
+- The orphaned `getRuntimeEnv` import in the tile handler was removed with the CARTO key read.
+
+**Phase 4 (commit `b4083e0b`) - OSM policy alignment (checked against the current official OSMF tile usage policy)**
+- OSM upstream now uses exactly `https://tile.openstreetmap.org/{z}/{x}/{y}.png` (randomized `a/b/c` subdomains removed) in both the Worker handler and the local Express route.
+- A stable, identifiable User-Agent is sent: `Helm.Warning/1.0 (+https://navarea.helmology.com)` - project contact URL, no invented email. The shared header object is also used for OpenSeaMap as before (its UA string changes from the generic proxy name; OpenSeaMap publishes no UA requirement).
+- The browser `Referer` is forwarded end-to-end to OSM (the policy forbids stripping it behind a proxy).
+- OSM tile cache policy is 7 days (`max-age=604800, s-maxage=604800`) in the handler; the Worker outer layer now long-caches only successful tile responses (HTTP 200) and applies `no-store` to errors and empty overlay responses, so upstream failures are never cached as imagery. OpenSeaMap keeps its existing one-day policy.
+- Worker tests assert the exact OSM host, User-Agent, forwarded Referer, the 7-day cache header, OpenSeaMap's unchanged policy, and `no-store` on tile errors.
+
+**Phase 5 (this commit)**
+- `docs/MAP_PROVIDER_MIGRATION_PLAN.md` marked superseded by this plan (OpenFreeMap steps must not be implemented); `docs/PROJECT_KNOWLEDGE.md` architecture note updated; this log records the phase ledger.
+
+**Verification status (read-back + CI, not local runs - this session has no repo checkout or shell)**
+- Every changed file was read back from the branch after its commit; anchor counts and CARTO-token scans verified (remaining "carto" matches are the English word "cartography" only).
+- Local gates (`npm run lint`, `npm test`, `npm run build`, `npm run ux:smoke`, `npx tsx scripts/test_map_rendering_config.test.ts`) could not be executed here; CI on the final PR head is the gate. Playwright public tests run in CI; the authenticated admin group still requires maintainer credentials.
+- Final acceptance for the maintainer before merge: CI green on the PR head (incl. Vitest + Playwright), preview browser checks (OSM in light/dark/night, desktop + mobile, zero CARTO requests, retained admin layers), and the outstanding security follow-up: revoke/rotate the historical CARTO key and remove any Cloudflare `CARTO_API_KEY` secret after this ships. No production deployment, secret deletion or history rewrite was performed.
