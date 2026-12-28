@@ -101,7 +101,7 @@ describe('Cloudflare Worker API runtime', () => {
   });
 
   it('rewrites OpenSeaMap tile paths and keeps their existing cache policy', async () => {
-    const fetchMock = vi.fn(async () => new Response('tile', { status: 200 }));
+    const fetchMock = vi.fn(async (..._args: any[]) => new Response('tile', { status: 200 }));
     vi.stubGlobal('fetch', fetchMock);
     const { env } = createEnv();
     const response = await dispatchApiRequest(new Request('https://navarea.example/api/tiles/openseamap/4/8/6'), env);
@@ -111,7 +111,7 @@ describe('Cloudflare Worker API runtime', () => {
   });
 
   it('does not cache tile handler errors', async () => {
-    const fetchMock = vi.fn(async () => new Response('upstream missing', { status: 404 }));
+    const fetchMock = vi.fn(async (..._args: any[]) => new Response('upstream missing', { status: 404 }));
     vi.stubGlobal('fetch', fetchMock);
     const { env } = createEnv();
     const response = await dispatchApiRequest(new Request('https://navarea.example/api/tiles/osm/0/0/0'), env);
