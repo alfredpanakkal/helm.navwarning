@@ -195,7 +195,7 @@ the table records what must stay admin-only (never leak into public surfaces).
 | View | Heading | Key elements | Must remain Admin-only |
 | --- | --- | --- | --- |
 | Pipeline (Workspace) | CANDIDATE DISCOVERY & INGESTION TOOLS | status strip (Registered Feeds / Active NAVWARNs / Supabase), 6 tool cards, INGESTION PIPELINE OVERVIEW stages 01–04 (latency, accuracy, confidence %), INGESTION TERMINAL LOGS, SOURCE HEALTH list, "MANAGE ALL" | Yes — pipeline internals, terminal logs, engine splits (Regex vs Gemini) |
-| Manual Parser | MANUAL WARNING PARSER & OVERRIDE WORKFLOW | NAVAREA select, ENGINE select (Rules / AI), AI ESCALATION select, paste area, LOAD SAMPLE BULK TEXT, PARSE & EXTRACT GEOMETRY | Yes — AI engine names |
+| Manual Ingest | Manual warning ingest | Link to the existing backend manual-ingest workflow; GitHub workflow_dispatch accepts NAVAREA and raw_text | Yes — external workflow link |
 | Bulk Import | BULK INGESTION & NAVAREA IMPORTER | paste tabs (.MD / CSV / file upload), FREEOPENAPI LIVE SYNC, sample stream loaders, model/pipeline selects, TRIAGE & INGEST | Yes — model names, ingest internals |
 | Audit Log | ATOMIC GENERATION POINTER INSPECTOR | CURRENT PUBLISHED SOURCE POINTERS table (generation IDs), IMMUTABLE INGESTION GENERATION LOG | Yes — generation pointers/IDs |
 | Evidence Locker | PRIVATE OBJECT STORAGE EVIDENCE LOCKER | artifact cards, gs:// paths, SHA-256 hash, payload preview | Yes — storage paths + hashes |

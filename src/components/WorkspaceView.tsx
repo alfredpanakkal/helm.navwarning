@@ -205,8 +205,8 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
               <ArrowRight className="w-3.5 h-3.5 text-ink-tertiary group-hover:text-ink-primary group-hover:translate-x-0.5 transition-all" />
             </div>
             <div className="mt-2">
-              <div className="text-xs sm:text-sm font-semibold text-ink-primary">Manual Parser</div>
-              <div className="text-[10px] text-ink-secondary mt-0.5">Deterministic &amp; Gemini</div>
+              <div className="text-xs sm:text-sm font-semibold text-ink-primary">Manual Ingest</div>
+              <div className="text-[10px] text-ink-secondary mt-0.5">Backend workflow</div>
             </div>
           </button>
 

@@ -38,6 +38,9 @@ jobs:
       - name: Install Node Dependencies
         run: npm install --no-audit --no-fund
 
+      - name: Audit dependencies for moderate or higher vulnerabilities
+        run: npm audit --audit-level=moderate
+
       - name: Typecheck TypeScript
         run: npx tsc --noEmit
 

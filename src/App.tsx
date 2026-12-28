@@ -7,7 +7,7 @@ import { LeafletMap } from './components/LeafletMap';
 import { DataBankV2 } from './components/DataBankV2';
 import { WorkspaceView } from './components/WorkspaceView';
 import { SourceRegistryView } from './components/SourceRegistryView';
-import { ManualParserView } from './components/ManualParserView';
+import { ManualIngestWorkflowView } from './components/ManualIngestWorkflowView';
 import { CsvUploaderView } from './components/CsvUploaderView';
 import { GenerationInspectorView } from './components/GenerationInspectorView';
 import { EvidenceLockerView } from './components/EvidenceLockerView';
@@ -30,14 +30,12 @@ import {
   fetchGenerations,
   fetchArtifacts,
   triggerPipelineRefresh,
-  parseManualWarning,
   fetchArchivedWarnings,
   deriveExtractionConfidence,
   mapSupabaseRowToNavWarning,
   bufferCirclesFromGeometries,
 } from './services/api';
 import { saveWarningEdit } from './services/warningEditApi';
-import { parseCoordinatesDeterministic } from './utils/coordinateParser';
 import {
   fetchActiveSpatialRows,
   fetchUnverifiedSpatialRows,
@@ -415,18 +413,12 @@ export default function App() {
     ? unverifiedCandidates.findIndex((w) => w.warning_id === selectedWarning.warning_id)
     : -1;
 
-  const handleCommitWarnings = async (newWarnings: NavWarning[]) => {
+  const handleCommitWarnings = (newWarnings: NavWarning[]) => {
+    // Import components own the single awaited persistence operation.
+    // This callback only updates local presentation state.
     setWarnings((prev) => [...newWarnings, ...prev]);
     setDataBankStatusFilter('ALL');
     setActiveTab('databank');
-
-    // Also persist to Supabase in the background if connected
-    try {
-      const { saveImportedWarningsToSupabase } = await import('./services/api');
-      await saveImportedWarningsToSupabase(newWarnings);
-    } catch (e) {
-      console.warn('Background Supabase persistence error:', e);
-    }
   };
 
   const handleToggleSource = (sourceId: string, enabled: boolean) => {
@@ -461,71 +453,6 @@ export default function App() {
     }
   };
 
-  const handleParseManual = async (
-    rawText: string,
-    navarea: string,
-    mode: 'hybrid' | 'llm' | 'regex' | 'jhod_structured' = 'hybrid',
-    aiModel: string = 'gemini-3.1-flash-lite'
-  ): Promise<{ warning: NavWarning; ai_parsing_failed?: boolean; ai_error?: string | null }> => {
-    try {
-      const res = await parseManualWarning(rawText, navarea, mode, aiModel);
-      if (res.warning) {
-        setWarnings((prev) => [res.warning, ...prev]);
-        return { warning: res.warning, ai_parsing_failed: res.ai_parsing_failed, ai_error: res.ai_error };
-      }
-    } catch (err: any) {
-      console.warn('Manual API error, using deterministic client parser:', err);
-    }
-
-    // Client-side fallback deterministic parsing
-    const spatial = parseCoordinatesDeterministic(rawText, navarea as any);
-    const nowIso = new Date().toISOString();
-    const newWarn: NavWarning = {
-      schema_version: 1,
-      warning_id: `warn-manual-${Date.now()}`,
-      publisher_id: 'manual-entry',
-      source_id: 'manual-paste-workflow',
-      navarea: navarea as any,
-      series: `NAVAREA ${navarea}`,
-      source_warning_id: `MANUAL/${new Date().getFullYear()}`,
-      warning_number: `${Math.floor(1000 + Math.random() * 9000)}`,
-      warning_year: new Date().getFullYear(),
-      issued_at: nowIso,
-      issued_date: nowIso.split('T')[0],
-      issued_time_precision: 'day',
-      issued_text: nowIso.split('T')[0],
-      valid_from: nowIso,
-      valid_to: null,
-      cancelled_at: null,
-      status: 'active',
-      status_basis: 'manual_user_override',
-      area_text: 'Manual Override Region',
-      original_language: 'en',
-      raw_text: rawText,
-      translated_text: null,
-      spatial,
-      supersedes: [],
-      cancels: [],
-      source_url: 'Manual Paste',
-      raw_artifact_ref: 'local-session',
-      content_hash: 'hash-' + Date.now(),
-      parser_version: 'deterministic-v1',
-      extraction_method: 'deterministic',
-      extraction_confidence: spatial.geometries.length > 0 ? 0.95 : 0.5,
-      first_seen_at: nowIso,
-      last_seen_at: nowIso,
-      not_in_force_observed_at: null,
-      generation_id: 'gen-manual-session',
-      validation: {
-        identity: 'passed',
-        dates: 'passed',
-        geometry: spatial.validation_status,
-      },
-    };
-
-    setWarnings((prev) => [newWarn, ...prev]);
-    return { warning: newWarn, ai_parsing_failed: true, ai_error: 'Network connection or AI unavailable' };
-  };
 
   const activeCount = warnings.filter((w) => w.status === 'active').length;
   const isMapView = activeTab === 'map';
@@ -737,15 +664,9 @@ export default function App() {
           <CsvUploaderView onCommitWarnings={handleCommitWarnings} />
         </div>
 
-        {/* Manual Warning Parser & Override */}
+        {/* Manual warning ingestion is owned by the backend workflow */}
         <div className={activeTab === 'manual' ? 'block' : 'hidden'}>
-          <ManualParserView
-            onParseManual={handleParseManual}
-            onSelectWarning={(w) => {
-              setSelectedWarning(w);
-              setActiveTab('databank');
-            }}
-          />
+          <ManualIngestWorkflowView />
         </div>
 
         {/* Generation Audit Log & Atomic Pointers */}

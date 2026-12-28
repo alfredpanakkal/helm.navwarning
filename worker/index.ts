@@ -26,6 +26,8 @@ export interface WorkerEnv {
   VITE_SUPABASE_PUBLISHABLE_KEY?: string;
   GEMINI_API_KEY?: string;
   CARTO_API_KEY?: string;
+  ADMIN_SYNC_LIMITER?: { limit(options: { key: string }): Promise<{ success: boolean }> };
+  ADMIN_GEMINI_LIMITER?: { limit(options: { key: string }): Promise<{ success: boolean }> };
 }
 
 type ApiHandler = (request: any, response: any) => Promise<unknown> | unknown;
@@ -81,10 +83,99 @@ function queryRecord(url: URL): Record<string, string | string[]> {
   return query;
 }
 
+const ADMIN_RATE_LIMIT_ROUTES = {
+  '/api/supabase/sync': 'ADMIN_SYNC_LIMITER',
+  '/api/admin/test-gemini': 'ADMIN_GEMINI_LIMITER',
+} as const;
+
+async function enforceAdminRateLimit(
+  route: string,
+  request: Request,
+  env: WorkerEnv,
+): Promise<Response | null> {
+  if (request.method !== 'POST' || !(route in ADMIN_RATE_LIMIT_ROUTES)) return null;
+
+  const bindingName = ADMIN_RATE_LIMIT_ROUTES[route as keyof typeof ADMIN_RATE_LIMIT_ROUTES];
+  const limiter = env[bindingName];
+  if (!limiter) {
+    return Response.json(
+      { error: 'The administrative rate limiter is unavailable.', code: 'RATE_LIMITER_UNAVAILABLE' },
+      { status: 503, headers: { 'Cache-Control': 'no-store' } },
+    );
+  }
+
+  try {
+    // Cloudflare supplies CF-Connecting-IP for requests reaching this Worker.
+    // The fallback keeps local/test invocations fail-safe by sharing one bucket.
+    const clientIp = request.headers.get('CF-Connecting-IP')?.trim() || 'unknown';
+    const { success } = await limiter.limit({ key: clientIp });
+    if (!success) {
+      return Response.json(
+        { error: 'Too many requests. Try again later.', code: 'RATE_LIMITED' },
+        { status: 429, headers: { 'Cache-Control': 'no-store', 'Retry-After': '60' } },
+      );
+    }
+    return null;
+  } catch (error) {
+    console.error('[Worker API] Admin rate limiter failed:', error);
+    return Response.json(
+      { error: 'The administrative rate limiter is temporarily unavailable.', code: 'RATE_LIMITER_UNAVAILABLE' },
+      { status: 503, headers: { 'Cache-Control': 'no-store' } },
+    );
+  }
+}
+
+const MAX_API_REQUEST_BYTES = 2 * 1024 * 1024;
+
+class RequestBodyTooLargeError extends Error {
+  constructor() {
+    super('Request body exceeds the 2 MiB API limit.');
+    this.name = 'RequestBodyTooLargeError';
+  }
+}
+
+async function readLimitedRequestBody(request: Request): Promise<string> {
+  const declaredLength = request.headers.get('content-length');
+  if (declaredLength !== null) {
+    const parsedLength = Number(declaredLength);
+    if (Number.isFinite(parsedLength) && parsedLength > MAX_API_REQUEST_BYTES) {
+      throw new RequestBodyTooLargeError();
+    }
+  }
+
+  const reader = request.body?.getReader();
+  if (!reader) return '';
+
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > MAX_API_REQUEST_BYTES) {
+        await reader.cancel().catch(() => undefined);
+        throw new RequestBodyTooLargeError();
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const bytes = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(bytes);
+}
+
 async function createApiRequest(request: Request, url: URL) {
   let body: unknown;
   if (request.method !== 'GET' && request.method !== 'HEAD') {
-    const raw = await request.text();
+    const raw = await readLimitedRequestBody(request);
     if (raw) {
       if ((request.headers.get('content-type') || '').includes('application/json')) {
         try { body = JSON.parse(raw); }
@@ -145,6 +236,9 @@ export async function dispatchApiRequest(
   }
 
   try {
+    const rateLimitResponse = await enforceAdminRateLimit(route, request, env);
+    if (rateLimitResponse) return addHeaders(rateLimitResponse, SECURITY_HEADERS);
+
     const apiResponse = await runWithRuntimeEnvironment(
       env as unknown as Record<string, unknown>,
       async () => {
@@ -161,6 +255,9 @@ export async function dispatchApiRequest(
         : 'no-store',
     });
   } catch (error) {
+    if (error instanceof RequestBodyTooLargeError) {
+      return addHeaders(Response.json({ error: error.message, code: 'REQUEST_TOO_LARGE' }, { status: 413 }), SECURITY_HEADERS);
+    }
     if (error instanceof SyntaxError) {
       return addHeaders(Response.json({ error: error.message, code: 'INVALID_JSON' }, { status: 400 }), SECURITY_HEADERS);
     }

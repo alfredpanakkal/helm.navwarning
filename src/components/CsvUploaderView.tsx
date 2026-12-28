@@ -6,7 +6,6 @@ import {
   FileText,
   CheckCircle2,
   AlertTriangle,
-  Layers,
   Save,
   RefreshCw,
   Key,
@@ -21,15 +20,6 @@ import {
   ShieldAlert,
   FileCode,
   Database,
-  Bot,
-  Zap,
-  XCircle,
-  ShieldCheck,
-  Filter,
-  CheckSquare,
-  Eye,
-  Sliders,
-  HelpCircle,
   Check,
 } from 'lucide-react';
 import { NavWarning, NavAreaId } from '../types';
@@ -40,48 +30,12 @@ import {
   SAMPLE_MARKDOWN_TABLE,
   SAMPLE_MARKDOWN_BULLETINS,
 } from '../utils/markdownParser';
-import {
-  saveImportedWarningsToSupabase,
-  parseMarkdownWithAI,
-  bulkIngestWithAI,
-  auditBatchWithAI,
-  RejectedTriageItem,
-  BulkIngestAiResponse,
-} from '../services/api';
+import { saveImportedWarningsToSupabase } from '../services/api';
 import { useModalBehavior } from '../hooks/useModalBehavior';
 
 interface CsvUploaderViewProps {
   onCommitWarnings: (warnings: NavWarning[]) => void;
 }
-
-const SAMPLE_AI_BULK_MIXED = `NAVAREA XVII 90/2026 15-09-2026
-PELLY ISLAND RACON, 69-37.4N 135-29.3W, RACON AND DAYBEACON TEMPORARILY OUT OF SERVICE. CANCELS NAVAREA XVII 85/26.
-
-=== NOTICE TO VISITORS: By continuing to browse this website, you agree to our use of cookies and privacy policy. Click Accept to continue. ===
-
-NAVAREA IV 0812/26
-WESTERN NORTH ATLANTIC. HAZARDOUS OPERATIONS, ROCKET LAUNCHING.
-AREA BOUNDED BY 28-35N 080-30W, 28-45N 079-50W, 28-10N 079-45W, 28-05N 080-25W.
-CANCEL AT 162200Z SEP 26.
-
-ERROR 0x88F9A MALFORMED BINARY CORRUPTION @@#$$%^&* INVALID BYTE STREAM CANNOT PARSE NON-MARITIME JUNK 12903810293810293810
-
-NAVAREA I 0140/26
-ENGLISH CHANNEL, DOVER STRAIT.
-DRIFTING CONTAINER IN 50-55.4N 001-22.8E. NAVIGATION HAZARD.
-
-NAVAREA XVIII 94/2026 01-09-2026
-ARCTIC, CORONATION GULF. SHOALS OF UNKNOWN DEPTH LOCATED AT: 68-16.1N 066-01.1W. DEPTH LESS THAN 5 METERS REPORTED.`;
-
-const SAMPLE_AI_BULK_ARCTIC = `NAVAREA XVII 90/2026 15-09-2026 BEAUFORT SEA. PELLY ISLAND RACON, 69-37.4N 135-29.3W, RACON AND DAYBEACON TEMPORARILY OUT OF SERVICE. CANCELS NAVAREA XVII 85/26.
-
-NAVAREA XVII 89/2026 2026-09-15 BEAUFORT SEA. PITT ISLAND RACON, 69-09.2N 136-10.7W, PERMANENTLY REMOVED, DAYBEACON TEMPORARILY OUT OF SERVICE. CANCELS NAVAREA XVII 92/25.
-
-NAVAREA XVII 88/2026 2026-09-15 BEAUFORT SEA. SHINGLE POINT RACON, 69-00.5N 137-34.4W, PERMANENTLY REMOVED, DAYBEACON TEMPORARILY OUT OF SERVICE. CANCEL NAVAREA XVII 58/22.
-
-NAVAREA XVII 84/2026 2026-09-09 BEAUFORT SEA, SHIPPING SAFETY CONTROL ZONE 12. RELIEF ISLET RACON 70-08.8N 130-49.7W INOPERATIVE.
-
-NAVAREA XVIII 93/2026 2026-08-31 ARCTIC. ROYAL GEOGRAPHIC SOCIETY ISLAND DAY BEACON AT 69-00N 100-39W RE-ESTABLISHED TO 69-00.2N 100-38.9W. CANCELS NAVAREA XVIII 91/26 AND NAVAREA XVIII 92/26.`;
 
 const SAMPLE_NAVAREA_XVII = `ID\tPosition\tDate\tTitle\tAreas\tCharts\tDescription\tAids\tCancellation\tUrl
 NAVAREA XVII 90/2026\t69° 37.437'N 135° 29.262'W\t15-09-2026\tAids to Navigation - Racon\tBeaufort Sea\t7662(NAD83)\t1. PELLY ISLAND RACON, 69-37N 135-29W, RACON AND DAYBEACON TEMPORARILY OUT OF SERVICE. 2. CANCELS NAVAREA XVII 85/26.\tPelly Island Racon \tCancels NAVAREA XVII 85/2026\thttps://nis.ccg-gcc.gc.ca/public/rest/messages/en/message/185370
@@ -99,12 +53,11 @@ export const CsvUploaderView: React.FC<CsvUploaderViewProps> = ({ onCommitWarnin
   const [error, setError] = useState<string | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
 
-  // Tabs: 'ai_bulk' | 'markdown' | 'paste' | 'file' | 'api'
-  const IMPORT_TAB_IDS = ['ai_bulk', 'markdown', 'paste', 'file', 'api'] as const;
+  // Deterministic and structured import methods.
+  const IMPORT_TAB_IDS = ['markdown', 'paste', 'file', 'api'] as const;
   type ImportTabId = typeof IMPORT_TAB_IDS[number];
-  const [activeImportTab, setActiveImportTab] = useState<ImportTabId>('ai_bulk');
+  const [activeImportTab, setActiveImportTab] = useState<ImportTabId>('markdown');
   const tabButtonRefs = useRef<Record<ImportTabId, HTMLButtonElement | null>>({
-    ai_bulk: null,
     markdown: null,
     paste: null,
     file: null,
@@ -138,25 +91,8 @@ export const CsvUploaderView: React.FC<CsvUploaderViewProps> = ({ onCommitWarnin
     }
   };
 
-  // AI Bulk Ingestion & Triage State
-  const [aiBulkText, setAiBulkText] = useState<string>(SAMPLE_AI_BULK_MIXED);
-  const [aiBulkStrictness, setAiBulkStrictness] = useState<'standard' | 'strict' | 'permissive'>('standard');
-  const [rejectedItems, setRejectedItems] = useState<RejectedTriageItem[]>([]);
-  const [aiBulkStats, setAiBulkStats] = useState<{
-    total: number;
-    accepted: number;
-    rejected: number;
-    needsReview: number;
-    gpsCount: number;
-    duration_ms?: number;
-  } | null>(null);
-  const [previewSubTab, setPreviewSubTab] = useState<'accepted' | 'rejected' | 'all'>('accepted');
-  const [isAuditingBatch, setIsAuditingBatch] = useState(false);
-
   // Markdown Tab state
   const [markdownContent, setMarkdownContent] = useState<string>(SAMPLE_MARKDOWN_TABLE);
-  const [markdownEngine, setMarkdownEngine] = useState<'deterministic' | 'ai'>('deterministic');
-  const [aiModel, setAiModel] = useState<string>('gemini-3.1-flash-lite');
 
   // Supabase Saving state
   const [isSavingToSupabase, setIsSavingToSupabase] = useState(false);
@@ -597,144 +533,7 @@ export const CsvUploaderView: React.FC<CsvUploaderViewProps> = ({ onCommitWarnin
   };
 
   /**
-   * AI-Powered Bulk Ingestion & Triage Handler
-   * Feeds bulk data stream to Gemini to understand and accept valid notices, or reject corrupt/non-maritime inputs.
-   */
-  const handleAiBulkIngest = async () => {
-    if (!aiBulkText.trim()) return;
-    setIsProcessing(true);
-    setError(null);
-    setSupabaseSaveStatus(null);
-    setAiBulkStats(null);
-
-    try {
-      const res = await bulkIngestWithAI(aiBulkText, csvNavArea, aiModel, aiBulkStrictness);
-      if (res.success) {
-        setParsedWarnings(res.acceptedWarnings);
-        setRejectedItems(res.rejectedItems || []);
-        setAiBulkStats({
-          ...res.stats,
-          duration_ms: res.duration_ms,
-        });
-        if (res.acceptedWarnings.length === 0 && (res.rejectedItems || []).length > 0) {
-          setPreviewSubTab('rejected');
-        } else {
-          setPreviewSubTab('accepted');
-        }
-      } else {
-        setError(res.error || 'Failed to ingest bulk data with Gemini');
-      }
-    } catch (err: any) {
-      setError(`Gemini Bulk Ingestion Error: ${err.message || String(err)}`);
-    } finally {
-      setIsProcessing(false);
-    }
-  };
-
-  /**
-   * Batch Audit with Gemini AI
-   * Runs second-pass AI verification on staged warnings to review authenticity and coordinate validity.
-   */
-  const handleAuditBatchWithAI = async () => {
-    if (parsedWarnings.length === 0) return;
-    setIsAuditingBatch(true);
-    setError(null);
-
-    try {
-      const res = await auditBatchWithAI(parsedWarnings, aiModel);
-      if (res.success && res.auditedWarnings) {
-        setParsedWarnings(res.auditedWarnings);
-        setSupabaseSaveStatus({
-          success: true,
-          message: `Gemini batch audit complete in ${res.duration_ms}ms: ${res.stats.accepted} accepted, ${res.stats.needsReview} needs review, ${res.stats.rejected} rejected.`,
-        });
-      }
-    } catch (err: any) {
-      setError(`Gemini Batch Audit Error: ${err.message || String(err)}`);
-    } finally {
-      setIsAuditingBatch(false);
-    }
-  };
-
-  /**
-   * Allows human operator to override an AI-rejected item and stage it as an accepted warning
-   */
-  const handleOverrideRejectToAccept = (item: RejectedTriageItem) => {
-    const now = new Date();
-    const nowIso = now.toISOString();
-    const navarea = item.navarea || (csvNavArea !== 'AUTO' ? csvNavArea : 'IV');
-
-    const recoveredWarning: NavWarning = {
-      schema_version: 1,
-      warning_id: `warn-override-${Date.now()}`,
-      publisher_id: 'operator-override',
-      source_id: 'bulk-override-import',
-      navarea: navarea as any,
-      series: `NAVAREA ${navarea}`,
-      source_warning_id: item.warning_id || `OVERRIDE-${Date.now().toString().slice(-4)}`,
-      warning_number: item.warning_id || `OVERRIDE`,
-      warning_year: now.getFullYear(),
-      issued_at: nowIso,
-      issued_date: nowIso.slice(0, 10),
-      issued_time_precision: 'day',
-      issued_text: nowIso.slice(0, 10),
-      valid_from: nowIso,
-      valid_to: null,
-      cancelled_at: null,
-      status: 'active',
-      status_basis: 'manual_user_override',
-      area_text: item.understanding_summary || `Recovered from rejected stream`,
-      original_language: 'en',
-      raw_text: item.raw_snippet || item.understanding_summary,
-      translated_text: null,
-      spatial: {
-        geometries: [],
-        circles: [],
-        raw_coordinate_text: [],
-        validation_status: 'not_present',
-      },
-      supersedes: [],
-      cancels: [],
-      title: item.warning_id ? `Notice ${item.warning_id}` : 'Operator Overridden Notice',
-      authority: 'Manual Operator Override',
-      sub_area: null,
-      risk_level: 'medium',
-      latitude: null,
-      longitude: null,
-      source_url: '',
-      raw_artifact_ref: 'override',
-      content_hash: 'override',
-      parser_version: 'operator-v1',
-      extraction_method: 'manual_paste',
-      extraction_confidence: 1.0,
-      first_seen_at: nowIso,
-      last_seen_at: nowIso,
-      not_in_force_observed_at: null,
-      generation_id: `gen-override-${Date.now()}`,
-      validation: {
-        identity: 'passed',
-        dates: 'passed',
-        geometry: 'not_present',
-      },
-      ai_triage: {
-        decision: 'ACCEPTED',
-        confidence: 1.0,
-        understanding_summary: item.understanding_summary,
-        rejection_code: 'NONE',
-        rejection_reason: `Operator manually approved item that was flagged as [${item.rejection_code}]`,
-        hazard_category: item.hazard_category || 'Manually Overridden',
-        risk_level: 'medium',
-        coordinate_sanity: 'missing',
-        reviewed_at: nowIso,
-      },
-    };
-
-    setParsedWarnings(prev => [recoveredWarning, ...prev]);
-    setRejectedItems(prev => prev.filter(r => r.id !== item.id));
-  };
-
-  /**
-   * Parses Markdown content copied from maritime sites (CCG, Navareas, etc.)
+   * Parses Markdown content locally using the deterministic maritime bulletin parser.
    */
   const handleParseMarkdown = async () => {
     if (!markdownContent.trim()) return;
@@ -743,35 +542,15 @@ export const CsvUploaderView: React.FC<CsvUploaderViewProps> = ({ onCommitWarnin
     setSupabaseSaveStatus(null);
 
     try {
-      if (markdownEngine === 'ai') {
-        const res = await parseMarkdownWithAI(markdownContent, csvNavArea, aiModel);
-        if (res.warnings && res.warnings.length > 0) {
-          setParsedWarnings(res.warnings);
-        } else {
-          // Fallback to deterministic regex
-          const localWarnings = parseMarkdownToWarnings(markdownContent, csvNavArea);
-          setParsedWarnings(localWarnings);
-        }
-      } else {
-        const localWarnings = parseMarkdownToWarnings(markdownContent, csvNavArea);
-        setParsedWarnings(localWarnings);
-      }
+      const localWarnings = parseMarkdownToWarnings(markdownContent, csvNavArea);
+      setParsedWarnings(localWarnings);
     } catch (err: any) {
-      console.warn('Markdown parsing error, attempting local fallback:', err);
-      try {
-        const localWarnings = parseMarkdownToWarnings(markdownContent, csvNavArea);
-        setParsedWarnings(localWarnings);
-      } catch (localErr: any) {
-        setError(`Failed to parse Markdown: ${err.message || localErr.message}`);
-      }
+      setError(`Failed to parse Markdown: ${err.message || String(err)}`);
     } finally {
       setIsProcessing(false);
     }
   };
 
-  /**
-   * Persists all parsed warnings directly to the Supabase database
-   */
   const handleSaveToSupabase = async () => {
     if (parsedWarnings.length === 0) return;
     setIsSavingToSupabase(true);
@@ -788,9 +567,14 @@ export const CsvUploaderView: React.FC<CsvUploaderViewProps> = ({ onCommitWarnin
         // Also synchronize local state so map and all views update immediately
         onCommitWarnings(parsedWarnings);
       } else {
+        const savedCount = Math.max(0, Math.min(res.insertedCount, parsedWarnings.length));
+        if (savedCount > 0) onCommitWarnings(parsedWarnings.slice(0, savedCount));
+        const remainingCount = parsedWarnings.length - savedCount;
         setSupabaseSaveStatus({
           success: false,
-          message: `Supabase save failed: ${res.error || 'Check Supabase configuration or network connection'}. Warnings are kept in preview.`,
+          message: savedCount > 0
+            ? `Supabase sync stopped after ${savedCount} of ${parsedWarnings.length} warning(s) were saved. ${remainingCount} warning(s) remain for retry. Retrying is safe because warning IDs are upserted. ${res.error || 'Check Supabase configuration or network connection'}.`
+            : `Supabase save failed: ${res.error || 'Check Supabase configuration or network connection'}. No warnings were confirmed saved; the preview remains available.`,
         });
       }
     } catch (err: any) {
@@ -828,11 +612,9 @@ export const CsvUploaderView: React.FC<CsvUploaderViewProps> = ({ onCommitWarnin
     }
   };
 
-  const handleTabSwitch = (tab: 'ai_bulk' | 'markdown' | 'paste' | 'file' | 'api') => {
+  const handleTabSwitch = (tab: ImportTabId) => {
     setActiveImportTab(tab);
     setParsedWarnings([]);
-    setRejectedItems([]);
-    setAiBulkStats(null);
     setError(null);
     setSupabaseSaveStatus(null);
   };
@@ -870,27 +652,6 @@ export const CsvUploaderView: React.FC<CsvUploaderViewProps> = ({ onCommitWarnin
 
       {/* Tabs */}
       <div role="tablist" aria-label="Import methods" className="flex flex-wrap border-b border-gw-secondary gap-2">
-        <button
-          ref={(el) => { tabButtonRefs.current['ai_bulk'] = el; }}
-          type="button"
-          id="import-tab-ai_bulk"
-          role="tab"
-          tabIndex={activeImportTab === 'ai_bulk' ? 0 : -1}
-          aria-selected={activeImportTab === 'ai_bulk'}
-          aria-controls="import-panel-ai_bulk"
-          onClick={() => handleTabSwitch('ai_bulk')}
-          onKeyDown={(e) => handleTabKeyDown(e, 'ai_bulk')}
-          className={`px-4 py-2 text-xs sm:text-sm font-medium uppercase tracking-wider border-b-2 transition-all flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 focus-visible:ring-offset-1 ${
- activeImportTab === 'ai_bulk'
- ? 'border-sky-600 text-sky-800 bg-sky-50 '
- : 'border-transparent text-gw-accent hover:text-gw-primary'
- }`}
-        >
-          <Bot className="w-4 h-4 text-sky-600" />
-          <span>AI Bulk Ingestion & Triage</span>
-          <span className="text-[10px] bg-sky-200 text-sky-900 font-extrabold px-1.5 py-0.5 rounded uppercase">Gemini</span>
-        </button>
-
         <button
           ref={(el) => { tabButtonRefs.current['markdown'] = el; }}
           type="button"
@@ -972,142 +733,6 @@ export const CsvUploaderView: React.FC<CsvUploaderViewProps> = ({ onCommitWarnin
         </button>
       </div>
 
-      {/* Tab 0: AI Bulk Ingestion & Triage */}
-      {activeImportTab === 'ai_bulk' && (
-        <div id="import-panel-ai_bulk" role="tabpanel" tabIndex={0} aria-labelledby="import-tab-ai_bulk" className="bg-gw-panel border-2 border-sky-600 p-5 sm:p-6 rounded-xl sm:rounded-2xl shadow-sm space-y-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-600">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h2 className="text-sm font-bold text-sky-900 uppercase tracking-wider flex items-center gap-2">
-                <Bot className="w-5 h-5 text-sky-600" />
-                <span>AI-Powered Bulk Ingestion & NAVAREA Importer</span>
-                <span className="text-[10px] bg-sky-100 text-sky-800 border border-sky-300 font-extrabold px-2 py-0.5 rounded">
-                  Gemini Semantic Reasoning
-                </span>
-              </h2>
-              <p className="text-xs text-gw-accent mt-0.5 max-w-3xl">
-                Feed mixed unstructured maritime feeds, dirty web dumps, or bulletins. Gemini parses and extracts valid navigational warnings with coordinates, while automatically filtering out corrupt noise, web cookies, or non-maritime content.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
-              <button
-                type="button"
-                onClick={() => setAiBulkText(SAMPLE_AI_BULK_MIXED)}
-                className="bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-300 text-xs font-medium uppercase px-3 py-1.5 rounded flex items-center gap-1.5 transition-colors"
-                title="Load mixed stream with authentic notices, web cookie noise, and corrupt binary fragments"
-              >
-                <Sparkles className="w-3.5 h-3.5 text-sky-600" />
-                <span>Load Mixed Stream (Authentic + Noise)</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setAiBulkText(SAMPLE_AI_BULK_ARCTIC)}
-                className="bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-300 text-xs font-medium uppercase px-3 py-1.5 rounded flex items-center gap-1.5 transition-colors"
-                title="Load high-latitude Arctic NAVAREA XVII / XVIII bulletins"
-              >
-                <FileText className="w-3.5 h-3.5 text-indigo-600" />
-                <span>Load Arctic MSI Stream</span>
-              </button>
-
-              {aiBulkText && (
-                <button
-                  type="button"
-                  onClick={() => setAiBulkText('')}
-                  className="text-gw-accent hover:text-red-600 text-xs font-medium uppercase px-2.5 py-1.5 rounded flex items-center gap-1 transition-colors"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                  <span>Clear</span>
-                </button>
-              )}
-            </div>
-          </div>
-
-          {/* AI Settings Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-4 bg-sky-50/60 border border-sky-200 p-3.5 rounded-xl text-xs">
-            <div className="flex flex-wrap items-center gap-4 min-w-0 max-w-full">
-              <div className="flex items-center gap-2 max-w-full">
-                <span className="font-bold text-sky-900 uppercase tracking-wide">Gemini Model:</span>
-                <select
-                  aria-label="Gemini model"
-                  value={aiModel}
-                  onChange={(e) => setAiModel(e.target.value)}
-                  className="min-w-0 max-w-full bg-gw-panel border border-sky-300 text-sky-900 text-xs px-2.5 py-1 rounded font-bold focus:outline-none focus:ring-1 focus:ring-sky-500"
-                >
-                  <option value="gemini-3.1-flash-lite">Gemini 3.1 Flash-Lite (Fast / Recommended)</option>
-                  <option value="gemini-flash-latest">Gemini Flash Latest</option>
-                  <option value="gemini-3.8-flash">Gemini 3.8 Flash (High Reasoning)</option>
-                </select>
-              </div>
-
-              <div className="flex items-center gap-2 max-w-full">
-                <span className="font-bold text-sky-900 uppercase tracking-wide">Ingestion Strictness:</span>
-                <select
-                  aria-label="Ingestion strictness"
-                  value={aiBulkStrictness}
-                  onChange={(e) => setAiBulkStrictness(e.target.value as any)}
-                  className="min-w-0 max-w-full bg-gw-panel border border-sky-300 text-sky-900 text-xs px-2.5 py-1 rounded font-bold focus:outline-none focus:ring-1 focus:ring-sky-500"
-                >
-                  <option value="standard">Standard (Balanced Noise Filtering)</option>
-                  <option value="strict">Strict (Require Coordinates & Strict IDs)</option>
-                  <option value="permissive">Permissive (Accept InForce Lists & Advisories)</option>
-                </select>
-              </div>
-            </div>
-
-            <div className="text-[11px] text-sky-800 font-medium flex items-center gap-1.5">
-              <ShieldCheck className="w-4 h-4 text-sky-600" />
-              <span>Automated NAVAREA Coordinate Bounds Verification Active</span>
-            </div>
-          </div>
-
-          {/* Textarea */}
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-xs text-gw-accent">
-              <span className="font-bold uppercase tracking-wider text-gw-primary">Raw Bulk Stream Content:</span>
-              <span className="font-mono text-[11px]">
-                {aiBulkText.split('\n').filter(Boolean).length} lines · {(new Blob([aiBulkText]).size / 1024).toFixed(1)} KB
-              </span>
-            </div>
-            <textarea
-              value={aiBulkText}
-              onChange={(e) => setAiBulkText(e.target.value)}
-              placeholder="Paste unstructured NAVAREA messages, scraped website text, raw bulletin feeds, or tabular rows..."
-              className="w-full h-56 font-mono text-xs p-3 bg-gw-primary text-emerald-300 border-2 border-sky-600/40 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-600 leading-relaxed shadow-inner"
-            />
-          </div>
-
-          {/* Action Row */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
-            <div className="text-[11px] text-gw-accent flex items-center gap-1.5">
-              <HelpCircle className="w-3.5 h-3.5 text-sky-600" />
-              <span>
-                Gemini will assign acceptance confidence scores and flag rejections with standardized codes: <code className="bg-red-50 text-red-700 px-1 py-0.5 rounded font-mono">NON_MARITIME</code>, <code className="bg-red-50 text-red-700 px-1 py-0.5 rounded font-mono">CORRUPT_DATA</code>, <code className="bg-red-50 text-red-700 px-1 py-0.5 rounded font-mono">OUT_OF_BOUNDS</code>.
-              </span>
-            </div>
-
-            <button
-              type="button"
-              onClick={handleAiBulkIngest}
-              disabled={isProcessing || !aiBulkText.trim()}
-              className="w-full sm:w-auto bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 disabled:opacity-50 text-white text-xs font-medium uppercase tracking-wider px-6 py-3 rounded flex items-center justify-center gap-2.5 transition-all "
-            >
-              {isProcessing ? (
-                <>
-                  <RefreshCw className="w-4 h-4 animate-spin" />
-                  <span>Gemini Reasoning & Triaging Bulk Data...</span>
-                </>
-              ) : (
-                <>
-                  <Sparkles className="w-4 h-4 text-sky-200" />
-                  <span>Triage & Ingest Bulk Data with Gemini</span>
-                </>
-              )}
-            </button>
-          </div>
-        </div>
-      )}
-
       {/* Tab 0: Paste Markdown (.md) */}
       {activeImportTab === 'markdown' && (
         <div id="import-panel-markdown" role="tabpanel" tabIndex={0} aria-labelledby="import-tab-markdown" className="bg-gw-panel border-2 border-gw-primary p-5 sm:p-6 rounded-xl sm:rounded-2xl shadow-sm space-y-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-gw-primary">
@@ -1154,52 +779,6 @@ export const CsvUploaderView: React.FC<CsvUploaderViewProps> = ({ onCommitWarnin
                 </button>
               )}
             </div>
-          </div>
-
-          {/* Engine Selector */}
-          <div className="flex flex-wrap items-center justify-between gap-3 bg-gw-bg border border-gw-secondary p-3 rounded-xl text-xs">
-            <div className="flex items-center gap-4">
-              <span className="font-bold text-gw-primary uppercase tracking-wide">Parser Engine:</span>
-              <label className="flex items-center gap-1.5 cursor-pointer font-bold text-gw-primary">
-                <input
-                  type="radio"
-                  name="md-engine"
-                  checked={markdownEngine === 'deterministic'}
-                  onChange={() => setMarkdownEngine('deterministic')}
-                  className="accent-gw-primary"
-                />
-                <Zap className="w-3.5 h-3.5 text-amber-500" />
-                <span>Instant Regex (0.01s, Local)</span>
-              </label>
-
-              <label className="flex items-center gap-1.5 cursor-pointer font-bold text-gw-primary">
-                <input
-                  type="radio"
-                  name="md-engine"
-                  checked={markdownEngine === 'ai'}
-                  onChange={() => setMarkdownEngine('ai')}
-                  className="accent-gw-primary"
-                />
-                <Bot className="w-3.5 h-3.5 text-blue-500" />
-                <span>Gemini AI Extractor</span>
-              </label>
-            </div>
-
-            {markdownEngine === 'ai' && (
-              <div className="flex items-center gap-2 max-w-full">
-                <span className="font-bold text-gw-accent">Model:</span>
-                <select
-                  aria-label="Markdown parsing model"
-                  value={aiModel}
-                  onChange={(e) => setAiModel(e.target.value)}
-                  className="min-w-0 max-w-full bg-gw-panel border border-gw-secondary text-gw-primary text-xs px-2 py-1 rounded font-bold"
-                >
-                  <option value="gemini-3.1-flash-lite">Gemini 3.1 Flash-Lite (Fast/Recommended)</option>
-                  <option value="gemini-flash-latest">Gemini Flash Latest</option>
-                  <option value="gemini-3.8-flash">Gemini 3.8 Flash</option>
-                </select>
-              </div>
-            )}
           </div>
 
           {/* Markdown Text Area */}
@@ -1440,55 +1019,8 @@ export const CsvUploaderView: React.FC<CsvUploaderViewProps> = ({ onCommitWarnin
       )}
 
       {/* Parsed & Triaged Warnings Preview Card */}
-      {(parsedWarnings.length > 0 || rejectedItems.length > 0) && (
+      {parsedWarnings.length > 0 && (
         <div className="bg-gw-panel border-2 border-gw-primary rounded-xl sm:rounded-2xl overflow-hidden shadow-sm flex flex-col space-y-0">
-          {/* AI Triage Summary KPI Metrics Strip */}
-          {aiBulkStats && (
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 p-4 bg-gw-primary text-gw-bg border-b-2 border-gw-primary">
-              <div className="bg-gw-primary/90 p-2.5 rounded-lg border border-gw-secondary">
-                <div className="text-[10px] uppercase font-bold text-gw-accent">Total Evaluated</div>
-                <div className="text-xl font-black text-white">{aiBulkStats.total}</div>
-              </div>
-              <div className="bg-emerald-950/70 p-2.5 rounded-lg border border-emerald-700/60">
-                <div className="text-[10px] uppercase font-bold text-emerald-300 flex items-center gap-1">
-                  <CheckCircle2 className="w-3 h-3 text-emerald-400" />
-                  <span>AI Accepted</span>
-                </div>
-                <div className="text-xl font-black text-emerald-400">{aiBulkStats.accepted}</div>
-              </div>
-              <div className="bg-red-950/70 p-2.5 rounded-lg border border-red-700/60">
-                <div className="text-[10px] uppercase font-bold text-red-300 flex items-center gap-1">
-                  <XCircle className="w-3 h-3 text-red-400" />
-                  <span>AI Rejected</span>
-                </div>
-                <div className="text-xl font-black text-red-400">{aiBulkStats.rejected}</div>
-              </div>
-              <div className="bg-amber-950/70 p-2.5 rounded-lg border border-amber-700/60">
-                <div className="text-[10px] uppercase font-bold text-amber-300 flex items-center gap-1">
-                  <AlertTriangle className="w-3 h-3 text-amber-400" />
-                  <span>Needs Review</span>
-                </div>
-                <div className="text-xl font-black text-amber-400">{aiBulkStats.needsReview}</div>
-              </div>
-              <div className="bg-sky-950/70 p-2.5 rounded-lg border border-sky-700/60">
-                <div className="text-[10px] uppercase font-bold text-sky-300 flex items-center gap-1">
-                  <Compass className="w-3 h-3 text-sky-400" />
-                  <span>GPS Points</span>
-                </div>
-                <div className="text-xl font-black text-sky-400">{aiBulkStats.gpsCount}</div>
-              </div>
-              <div className="bg-indigo-950/70 p-2.5 rounded-lg border border-indigo-700/60">
-                <div className="text-[10px] uppercase font-bold text-indigo-300 flex items-center gap-1">
-                  <Zap className="w-3 h-3 text-indigo-400" />
-                  <span>Latency</span>
-                </div>
-                <div className="text-xl font-black text-indigo-300">
-                  {aiBulkStats.duration_ms ? `${aiBulkStats.duration_ms}ms` : 'Fast'}
-                </div>
-              </div>
-            </div>
-          )}
-
           {/* Supabase Save Status Banner */}
           {supabaseSaveStatus && (
             <div
@@ -1521,163 +1053,9 @@ export const CsvUploaderView: React.FC<CsvUploaderViewProps> = ({ onCommitWarnin
             </div>
           )}
 
-          {/* Sub-Tabs: Accepted Warnings vs Rejected by Gemini */}
-          <div className="px-4 pt-3 pb-0 flex flex-wrap items-center justify-between gap-3 border-b border-gw-secondary/30 bg-gw-bg">
-            <div role="tablist" aria-label="Staged warnings preview" className="flex items-center gap-2">
-              <button
-                type="button"
-                id="preview-tab-accepted"
-                role="tab"
-                tabIndex={previewSubTab === 'accepted' ? 0 : -1}
-                aria-selected={previewSubTab === 'accepted'}
-                aria-controls="preview-panel-accepted"
-                onClick={() => setPreviewSubTab('accepted')}
-                className={`px-4 py-2 text-xs font-medium uppercase rounded-t-lg transition-colors flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 ${
- previewSubTab === 'accepted'
- ? 'bg-gw-panel text-emerald-800 border-t-2 border-x-2 border-emerald-600 '
- : 'text-gw-accent hover:text-gw-primary'
- }`}
-              >
-                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                <span>Accepted Warnings ({parsedWarnings.length})</span>
-              </button>
-
-              {rejectedItems.length > 0 && (
-                <button
-                  type="button"
-                  id="preview-tab-rejected"
-                  role="tab"
-                  tabIndex={previewSubTab === 'rejected' ? 0 : -1}
-                  aria-selected={previewSubTab === 'rejected'}
-                  aria-controls="preview-panel-rejected"
-                  onClick={() => setPreviewSubTab('rejected')}
-                  className={`px-4 py-2 text-xs font-medium uppercase rounded-t-lg transition-colors flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 ${
- previewSubTab === 'rejected'
- ? 'bg-gw-panel text-red-800 border-t-2 border-x-2 border-red-600 '
- : 'text-gw-accent hover:text-red-600'
- }`}
-                >
-                  <XCircle className="w-4 h-4 text-red-600" />
-                  <span>Rejected by Gemini ({rejectedItems.length})</span>
-                  <span className="text-[10px] bg-red-100 text-red-800 font-black px-1.5 py-0.5 rounded-full">
-                    {rejectedItems.length}
-                  </span>
-                </button>
-              )}
-            </div>
-
-            {/* AI Batch Audit Button */}
-            {parsedWarnings.length > 0 && (
-              <button
-                type="button"
-                onClick={handleAuditBatchWithAI}
-                disabled={isAuditingBatch}
-                className="mb-1 text-xs font-medium uppercase tracking-wide text-indigo-800 bg-indigo-50 hover:bg-indigo-100 border border-indigo-300 px-3.5 py-1.5 rounded flex items-center gap-1.5 transition-colors "
-                title="Runs a secondary Gemini verification pass across all staged warnings for sanity & coordinate validation"
-              >
-                {isAuditingBatch ? (
-                  <RefreshCw className="w-3.5 h-3.5 animate-spin text-indigo-600" />
-                ) : (
-                  <Bot className="w-3.5 h-3.5 text-indigo-600" />
-                )}
-                <span>{isAuditingBatch ? 'Auditing Batch with Gemini...' : 'Audit Batch with Gemini AI'}</span>
-              </button>
-            )}
-          </div>
-
-          {/* Sub-View 1: REJECTED ITEMS */}
-          {previewSubTab === 'rejected' && (
-            <div id="preview-panel-rejected" role="tabpanel" tabIndex={0} aria-labelledby="preview-tab-rejected" className="p-4 space-y-3 bg-red-50/40 focus:outline-none">
-              <div className="p-3.5 bg-red-100 border border-red-300 rounded-xl text-xs text-red-950 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <ShieldAlert className="w-5 h-5 text-red-600 shrink-0" />
-                  <span>
-                    Gemini evaluated and rejected the following <strong>{rejectedItems.length} item(s)</strong> to keep non-maritime content, corrupt fragments, and out-of-bounds records out of the database.
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setRejectedItems([])}
-                  className="touch-hit text-xs font-medium text-red-800 hover:underline uppercase self-end sm:self-auto"
-                >
-                  Clear Rejected List
-                </button>
-              </div>
-
-              <div className="max-h-[600px] overflow-y-auto space-y-3">
-                {rejectedItems.map((rej, idx) => (
-                  <div key={rej.id || idx} className="bg-gw-panel border-2 border-red-300 rounded-xl p-4 flex flex-col gap-3 shadow-xs">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-xs font-bold bg-red-600 text-white px-2.5 py-1 rounded flex items-center gap-1">
-                          <XCircle className="w-3.5 h-3.5" />
-                          <span>REJECTED</span>
-                        </span>
-                        <span className="text-xs font-mono font-bold text-red-900 bg-red-100 border border-red-300 px-2 py-0.5 rounded">
-                          [{rej.rejection_code}]
-                        </span>
-                        {rej.warning_id && (
-                          <span className="text-xs font-bold text-gw-primary">
-                            ID: {rej.warning_id}
-                          </span>
-                        )}
-                        {rej.navarea && (
-                          <span className="text-xs font-bold text-gw-accent bg-gw-secondary px-2 py-0.5 rounded">
-                            NAVAREA {rej.navarea}
-                          </span>
-                        )}
-                        {rej.hazard_category && (
-                          <span className="text-xs font-medium text-gw-accent">
-                            Category: {rej.hazard_category}
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="flex items-center gap-3">
-                        <span className="text-[11px] font-semibold text-gw-accent">
-                          Confidence: {(rej.confidence * 100).toFixed(0)}%
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => handleOverrideRejectToAccept(rej)}
-                          className="bg-gw-secondary hover:bg-gw-tertiary text-gw-primary border border-gw-secondary text-xs font-medium uppercase px-3 py-1.5 rounded flex items-center gap-1.5 transition-colors "
-                          title="Override Gemini's rejection and force acceptance of this notice into the staged warnings"
-                        >
-                          <CheckSquare className="w-3.5 h-3.5 text-gw-primary" />
-                          <span>Force Accept / Override</span>
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Rejection Reason from Gemini */}
-                    <div className="bg-red-50/80 border border-red-200 rounded-lg p-3 text-xs text-red-950 space-y-1">
-                      <div className="font-bold uppercase tracking-wider text-[10px] text-red-700 flex items-center gap-1">
-                        <Bot className="w-3.5 h-3.5 text-red-600" />
-                        <span>Gemini Rejection Reasoning:</span>
-                      </div>
-                      <div className="leading-relaxed font-medium">
-                        {rej.rejection_reason}
-                      </div>
-                      {rej.understanding_summary && (
-                        <div className="text-[11px] text-gw-accent pt-1.5 border-t border-red-200 mt-1">
-                          <strong>Snippet Context:</strong> {rej.understanding_summary}
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Raw Snippet */}
-                    <div className="text-[11px] font-mono text-gw-accent bg-gw-secondary p-2.5 rounded border border-gw-secondary whitespace-pre-wrap max-h-28 overflow-y-auto leading-relaxed">
-                      {rej.raw_snippet}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Sub-View 2: ACCEPTED WARNINGS */}
-          {previewSubTab === 'accepted' && (
-            <div id="preview-panel-accepted" role="tabpanel" tabIndex={0} aria-labelledby="preview-tab-accepted" className="flex flex-col focus:outline-none">
+          {/* Staged warnings */}
+          {parsedWarnings.length > 0 && (
+            <div id="preview-panel-accepted" role="region" aria-label="Staged warnings preview" className="flex flex-col focus:outline-none">
               {/* Header Action Bar */}
               <div className="p-4 border-b-2 border-gw-primary flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gw-bg">
                 <div>
@@ -1738,7 +1116,6 @@ export const CsvUploaderView: React.FC<CsvUploaderViewProps> = ({ onCommitWarnin
                     const firstGeomCoords = warn.spatial?.geometries?.[0]?.coordinates as number[] | undefined;
                     const latDisplay = warn.latitude != null ? warn.latitude : firstGeomCoords?.[1];
                     const lngDisplay = warn.longitude != null ? warn.longitude : firstGeomCoords?.[0];
-                    const isAiAssessed = Boolean(warn.ai_triage);
 
                     return (
                       <div key={warn.warning_id || i} className="bg-gw-panel border-2 border-gw-primary rounded-xl p-4 flex flex-col gap-3 shadow-xs">
@@ -1763,31 +1140,8 @@ export const CsvUploaderView: React.FC<CsvUploaderViewProps> = ({ onCommitWarnin
                             )}
                           </div>
 
-                          {/* AI & GPS Status Pills */}
+                          {/* Warning risk and coordinate status */}
                           <div className="flex flex-wrap items-center gap-2">
-                            {isAiAssessed && warn.ai_triage && (
-                              <span
-                                className={`flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded uppercase border ${
-                                  warn.ai_triage.decision === 'ACCEPTED'
-                                    ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
-                                    : 'bg-amber-50 text-amber-800 border-amber-300'
-                                }`}
-                              >
-                                <Bot className="w-3 h-3" />
-                                <span>
-                                  {warn.ai_triage.decision === 'ACCEPTED'
-                                    ? `AI ACCEPTED (${(warn.ai_triage.confidence * 100).toFixed(0)}%)`
-                                    : 'NEEDS REVIEW'}
-                                </span>
-                              </span>
-                            )}
-
-                            {warn.ai_triage?.hazard_category && (
-                              <span className="text-[10px] font-bold bg-sky-50 text-sky-800 border border-sky-200 px-2 py-0.5 rounded uppercase">
-                                {warn.ai_triage.hazard_category}
-                              </span>
-                            )}
-
                             {warn.risk_level && (
                               <span
                                 className={`text-[10px] font-bold px-2 py-0.5 rounded uppercase ${
@@ -1819,31 +1173,6 @@ export const CsvUploaderView: React.FC<CsvUploaderViewProps> = ({ onCommitWarnin
                             )}
                           </div>
                         </div>
-
-                        {/* Gemini AI Understanding Box */}
-                        {warn.ai_triage?.understanding_summary && (
-                          <div className="bg-sky-50/80 border border-sky-200 rounded-lg p-3 text-xs text-sky-950 space-y-1">
-                            <div className="flex items-center justify-between">
-                              <span className="font-bold text-sky-900 uppercase text-[10px] flex items-center gap-1">
-                                <Bot className="w-3.5 h-3.5 text-sky-600" />
-                                <span>Gemini AI Understanding:</span>
-                              </span>
-                              {warn.ai_triage.coordinate_sanity && (
-                                <span className="text-[10px] font-semibold text-gw-accent">
-                                  Bounds Check: <span className="uppercase font-mono">{warn.ai_triage.coordinate_sanity}</span>
-                                </span>
-                              )}
-                            </div>
-                            <div className="leading-relaxed font-medium">
-                              {warn.ai_triage.understanding_summary}
-                            </div>
-                            {warn.ai_triage.rejection_reason && (
-                              <div className="text-[11px] text-amber-800 font-semibold pt-1 border-t border-sky-200/60 mt-1">
-                                Notice Note: {warn.ai_triage.rejection_reason}
-                              </div>
-                            )}
-                          </div>
-                        )}
 
                         {/* Sub info */}
                         <div className="flex flex-wrap items-center gap-4 text-xs text-gw-accent">
