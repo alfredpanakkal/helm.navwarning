@@ -354,3 +354,16 @@ The original six-phase SEO plan is implemented, but the whole-codebase review st
 - **Scope protections:** preserve Leaflet, warnings, geometry, route planner, region selection, OpenSeaMap seamarks and soundings overlays; no production data, database, secrets, Worker bindings, DNS or hosting changes.
 - **Baseline commands:** not run for this plan-only change; no application code changed. CI will run against the plan PR.
 - **Next step:** review the plan PR and provider feasibility evidence before starting implementation on `build/integration`. No production deployment is authorized.
+
+
+## NAVAREA basemap migration — Phase 0 repository and provider feasibility (2026-12-29)
+
+- **Branch / PR:** `feat/navarea-openfreemap-migration` / [PR #280](https://github.com/alfredpanakkal/helm.navwarning/pull/280), still open and draft.
+- **Phase 0 status:** Repository architecture and provider feasibility reviewed. Automated baseline run #1343 was still in progress at the time of the record; it is a docs-only run, not application-code validation. Live bandwidth measurement and browser screenshots remain pending because no repository worktree or connected browser is available in this execution environment.
+- **Architecture confirmed:** Public map uses `index.html` + `public/assets/js/public.js`; React console map uses `src/components/LeafletMap.tsx`, `src/config/mapLayers.ts` and `src/hooks/useMapLayers.ts`. Keep this PR scoped to the public map. Preserve shared CARTO routes used by the React map.
+- **Provider feasibility:** OpenFreeMap Liberty/Dark are viable through MapLibre GL + `@maplibre/maplibre-gl-leaflet`; the documented Vite worker setup is required. Adapter 0.1.4 peer range accepts repository Leaflet 1.9.4. Public service is free/no key/no request cap but as-is/no SLA; attribution is required. Adapter limitations (no pitch/bearing, stricter latitude, performance overhead) are recorded in `docs/MAP_PROVIDER_MIGRATION_PLAN.md`.
+- **OSM policy finding:** Current proxy uses rotating OSM subdomains and one-day cache headers, and does not explicitly forward the browser Referer. Phase 1 must switch to the canonical host and implement policy-compliant caching/Referer behaviour with tests, while preserving the OpenSeaMap overlay path.
+- **CI trigger clarification:** PR trigger branch filters select the base branch; PR #280 targets `main` and therefore already triggers CI. Direct push to the feature branch is not included by the current push filter. No workflow change is required for PR checks.
+- **Branch state:** At review, PR branch was 3 commits ahead / 1 behind `main`; PR diff contained only the plan document. Reconcile with current `main` before application changes. PR #277 and `build/integration` remain untouched.
+- **No application code, dependencies, lockfiles, Cloudflare configuration, production, DNS, secrets, database or Supabase settings were changed during Phase 0.
+- **Next:** Close the CI #1343 baseline record, then begin Phase 1 provider configuration and OSM tile-delivery correction. Capture measured network transfer in a hosted PR preview before claiming bandwidth improvements.
