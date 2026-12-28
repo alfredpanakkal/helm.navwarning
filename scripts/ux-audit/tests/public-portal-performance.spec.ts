@@ -1157,7 +1157,7 @@ test.describe('public NAVAREA snapshot cache', () => {
       JSON.parse(localStorage.getItem('helm_map_preferences_v1') || '{}').baseMap
     );
     expect(resetPreference).toBe('auto');
-    await expect.poll(baseMapUrl).toContain('/dark_all/');
+    await expect.poll(baseMapUrl).toContain('/api/tiles/osm/');
 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.reload({ waitUntil: 'domcontentloaded' });
