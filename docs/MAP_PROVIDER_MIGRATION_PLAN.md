@@ -2,8 +2,9 @@
 
 **Status:** Implementation in progress — isolated draft PR; production remains untouched.
 **Repository:** `alfredpanakkal/helm.navwarning`
-**Plan branch:** `docs/map-provider-migration-plan`
-**Target implementation branch:** `feat/navarea-openfreemap-migration`
+**Implementation / documentation branch:** `feat/navarea-openfreemap-migration` (PR #280 → `main`)
+**PR:** https://github.com/alfredpanakkal/helm.navwarning/pull/280
+**Scope boundary:** PR #277 and `build/integration` remain untouched.
 **Production:** `https://navarea.helmology.com/`
 **Plan owner:** Helm.Warning maintainers
 
@@ -32,6 +33,53 @@ The current `main` branch was inspected read-only:
 - The public map uses Leaflet. OpenFreeMap's official Quick Start documents a MapLibre GL style URL and a Leaflet integration through `@maplibre/maplibre-gl-leaflet`; it does not document a plain raster XYZ endpoint suitable for the existing `L.tileLayer` flow. Therefore the approved implementation approach is a hybrid Leaflet + MapLibre GL integration, not an all-raster tile-layer substitution.
 
 Before implementation, inspect the Worker tile proxy/dispatch, tests, attribution rendering, saved preference migration, map settings UI and all repository references to CARTO. Confirm whether CARTO routes are used anywhere other than the public basemap.
+
+### 2.1 Repository analysis and implementation implications
+
+A read-only inspection of the implementation branch identified two independent Leaflet map implementations. This distinction controls the migration boundary:
+
+| Area | Main files | Current behaviour | Migration decision |
+|---|---|---|---|
+| Public NAVAREA map | `index.html`, `public/assets/js/public.js` | Public basemap selector, preference lifecycle, warning and voyage overlays | Primary target of this plan |
+| React application map | `src/components/LeafletMap.tsx`, `src/config/mapLayers.ts`, `src/hooks/useMapLayers.ts` | Separate Leaflet map, six configured base layers including CARTO choices, separate layer lifecycle | Leave unchanged in this PR unless scope is explicitly expanded |
+
+The public map currently defines OSM, CARTO Voyager and CARTO Dark Matter in `public/assets/js/public.js`. Desktop and mobile selectors are separately declared in `index.html`; both must be updated and kept synchronised. The public preference key is `helm_map_preferences_v1`. Its current accepted IDs include `auto`, `osm`, `carto-voyager` and `carto-dark`.
+
+CARTO references also exist outside the public selector:
+
+- `api/tiles/index.ts` and `worker/index.ts`: Worker tile proxy/dispatch and provider configuration.
+- `worker/index.test.ts`: Worker proxy tests.
+- `server.ts`: local development proxy.
+- `src/config/mapLayers.ts`: React map provider definitions.
+- `scripts/ux-audit/tests/public-portal-performance.spec.ts` and `scripts/test_map_rendering_config.test.ts`: browser/configuration tests.
+- Historical documentation may mention CARTO without representing an active runtime dependency.
+
+**Removal rule:** remove CARTO from the public provider definitions and stop public CARTO requests, but do not delete shared proxy routes or React-map provider definitions until all callers and tests are accounted for. The React map is not part of the approved public-map scope.
+
+#### OpenFreeMap integration constraints
+
+The existing public map uses Leaflet `L.tileLayer` for raster XYZ tiles. OpenFreeMap documents vector style URLs and a Leaflet adapter that embeds MapLibre GL. Therefore the OpenFreeMap implementation must use `maplibre-gl` with `@maplibre/maplibre-gl-leaflet`; substituting the style URL into `L.tileLayer` is not valid.
+
+Implementation checks required before and during Phase 1:
+
+- Configure the MapLibre worker correctly for the Vite/browser build and include the required MapLibre CSS.
+- Confirm package versions and peer dependencies against the repository's Leaflet version (`^1.9.4`).
+- Verify MapLibre layer creation, removal and cleanup during repeated basemap switches; avoid leaked WebGL contexts or detached canvases.
+- Verify resize handling, attribution, supported zoom range and geographic bounds. The adapter documents limitations around map rotation/pitch and zoom/bounds synchronisation; keep the current Leaflet interaction model.
+- Detect WebGL unavailability or renderer failure and fall back to OSM without disabling warning geometry, controls or overlays.
+- Keep OpenSeaMap and soundings in their existing independent Leaflet overlay lifecycle and stacking order.
+
+#### OSM proxy policy finding
+
+The current OSM proxy implementation should be rechecked against the official tile usage policy. The repository analysis found that the proxy constructs subdomain hosts rather than using the canonical `https://tile.openstreetmap.org/{z}/{x}/{y}.png` endpoint, and applies a one-day cache lifetime. The official policy requires the canonical endpoint, visible attribution, an identifying User-Agent, browser Referer behaviour, and compliant caching (respect upstream cache headers, or use at least seven days when those headers cannot be read). Treat this as a narrowly scoped provider-delivery correction in Phase 1, with tests for URL construction, request headers and cache behaviour. Do not broaden it into unrelated Worker refactoring.
+
+#### CI and branch findings
+
+At the time of this analysis, PR #280 was open and draft, targeting `main`. Its head was `7471763343a0181ce0c72a910e933b67e3076690`. The branch had diverged from `main` (two commits ahead and one behind); the only changed file was this plan document. CI run #1342 succeeded against that docs-only change, so it is not evidence that application code or the new map integration passes.
+
+The existing `.github/workflows/ci.yml` pull-request branch filter was found to include `main` and `build/integration`, but not `feat/navarea-openfreemap-migration`. Before relying on CI for this PR, inspect the complete workflow and adjust the PR trigger so this feature branch receives the intended checks without changing unrelated workflow behaviour. Record the first application-code CI result separately from the docs-only baseline.
+
+**Required pre-implementation checks:** refresh/reconcile PR #280 with the current `main` safely; confirm the branch head before each write; capture current test, typecheck, build and browser-test baselines; and verify the workflow trigger. Do not modify PR #277 or `build/integration`.
 
 ## 3. Non-negotiable constraints
 
@@ -147,9 +195,9 @@ The migration is complete only when all are true:
 7. Attribution and provider usage comply with current official terms.
 8. Tile delivery is resilient and does not introduce an unbounded proxy or excess tile traffic.
 9. Tests, lint/typecheck, production build, Worker checks, CI and preview browser checks pass.
-12. A documented bandwidth comparison covers cold and warm sessions and style switching; the selected vector approach has no material unexpected increase in transferred data for representative NAVAREA workflows.
-10. No production data, database policy, secret, binding, DNS or hosting configuration was changed.
-11. `PROGRESS.md` and `REVIEW_FINDINGS.md` accurately record evidence and remaining gaps.
+10. A documented bandwidth comparison covers cold and warm sessions and style switching; the selected vector approach has no material unexpected increase in transferred data for representative NAVAREA workflows.
+11. No production data, database policy, secret, binding, DNS or hosting configuration was changed.
+12. `PROGRESS.md` and `REVIEW_FINDINGS.md` accurately record evidence and remaining gaps.
 
 ## 7. Explicitly out of scope
 
@@ -162,7 +210,7 @@ The migration is complete only when all are true:
 
 ## 8. Rollout and safety
 
-- Implementation must be isolated on `build/integration` and delivered through one draft PR to `main`; reuse the existing integration PR only if its scope is genuinely this map migration. Do not mix this plan with unrelated Priority 3 AI-processing work.
+- Implementation and documentation must remain isolated on `feat/navarea-openfreemap-migration` and delivered through the existing draft PR #280 to `main`. Do not modify PR #277 or `build/integration`. Do not mix this plan with unrelated Priority 3 AI-processing work.
 - Keep production untouched until the user explicitly approves a separately verified release.
 - Do not delete legacy preference values or routes until migration tests and repository-wide caller searches demonstrate safe removal.
 - If provider feasibility fails, stop that provider-specific implementation, record the exact evidence and propose a compatible no-key/no-cost alternative for approval rather than silently changing scope.
