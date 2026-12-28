@@ -164,11 +164,9 @@
         <thead><tr><th>Basemap</th><th>Use</th></tr></thead>
         <tbody>
           <tr><td>OpenStreetMap</td><td>General reference map.</td></tr>
-          <tr><td>CARTO Voyager</td><td>Light basemap with a different visual hierarchy.</td></tr>
-          <tr><td>CARTO Dark Matter</td><td>Dark basemap for low-light viewing.</td></tr>
         </tbody>
       </table></div>
-      <p>With the basemap set to <strong>Auto</strong>, the app chooses a map style based on the active appearance theme. Selecting a basemap manually overrides that automatic choice.</p>
+      <p>The map uses OpenStreetMap as its base map across all appearance themes.</p>
       <h3>Maritime overlays</h3>
       <ul>
         <li><strong>Hazard Points:</strong> warning locations shown as point markers.</li>
@@ -271,7 +269,7 @@
         <li><strong>Red Watch:</strong> dim red-toned display for reduced-light viewing.</li>
       </ul>
       <p>The theme choice is saved on the device. Severity colours keep the same meaning across themes. Red Watch has not been tested or certified for bridge displays; adjust screen brightness and follow your vessel's night-vision procedures.</p>
-      <p>The map basemap can follow the theme automatically, or you can choose a different basemap from the map settings.</p>
+      <p>The map uses OpenStreetMap as its base map across all appearance themes.</p>
     </section>
 
     <section class="manual-section" id="troubleshooting" data-manual-section>
@@ -279,7 +277,7 @@
       <h3>The map is blank or tiles do not load</h3>
       <ul>
         <li>Check the internet connection. Map tiles are loaded from external map services.</li>
-        <li>Try another basemap in Layers &amp; Chart Type.</li>
+        <li>Reload the page so the map tiles are requested again.</li>
         <li>Turn optional overlays off and reload the map.</li>
         <li>If one tile provider is unavailable, its tiles may remain blank while other app data still loads.</li>
       </ul>
