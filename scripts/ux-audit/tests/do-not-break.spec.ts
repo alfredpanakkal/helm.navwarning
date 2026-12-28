@@ -363,15 +363,17 @@ test.describe('map (authenticated)', () => {
     await page.locator('button[title="Expand active warnings drawer"]').click();
     await expect(page.locator('button[title="Collapse active warnings drawer"]')).toBeVisible();
 
-    const voyagerIsActive = () =>
-      page.evaluate(
-        "(() => { const b = document.querySelector('button[title=\"CARTO Voyager\"]'); return b ? b.className.includes('bg-gw-primary') : false; })()",
-      );
-
-    expect(await voyagerIsActive()).toBe(false);
-    await page.locator('button[title="CARTO Voyager"]').click();
-    await expect.poll(voyagerIsActive).toBe(true);
-    await page.locator('button[title="ESRI Ocean Base"]').click();
+    // Base cartography switches through the Layers & Chart Type popover.
+    // (The retired CARTO quick-toggle buttons were removed with the CARTO layers.)
+    await page.locator('button[title="Layers & Chart Type"]').click();
+    const openseamapBase = page.locator('input[name="admin-basemap"][value="openseamap-base"]');
+    await expect(openseamapBase).toBeVisible();
+    await expect(openseamapBase).not.toBeChecked();
+    await openseamapBase.check();
+    await expect(openseamapBase).toBeChecked();
+    await page.locator('input[name="admin-basemap"][value="esri-ocean"]').check();
+    await expect(page.locator('input[name="admin-basemap"][value="esri-ocean"]')).toBeChecked();
+    await page.keyboard.press('Escape');
 
     // Anchored on the public label prefix only — never on Leaflet pane
     // identifiers (constraint 10; the pane-ID cleanup must not fail this test,
