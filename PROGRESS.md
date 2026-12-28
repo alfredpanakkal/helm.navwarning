@@ -354,3 +354,69 @@ The original six-phase SEO plan is implemented, but the whole-codebase review st
 - **Scope protections:** preserve Leaflet, warnings, geometry, route planner, region selection, OpenSeaMap seamarks and soundings overlays; no production data, database, secrets, Worker bindings, DNS or hosting changes.
 - **Baseline commands:** not run for this plan-only change; no application code changed. CI will run against the plan PR.
 - **Next step:** review the plan PR and provider feasibility evidence before starting implementation on `build/integration`. No production deployment is authorized.
+
+
+---
+
+# CARTO removal / OpenStreetMap retention — execution log
+
+**Authoritative plan:** `docs/plans/REMOVE_CARTO_KEEP_OSM_PLAN.md`  
+**Source plan:** `docs/plans/REMOVE_CARTO_KEEP_OSM_SOURCE.md`  
+**Execution PR:** https://github.com/alfredpanakkal/helm.navwarning/pull/281  
+**Execution branch:** `docs/remove-carto-keep-osm-plan`  
+**Baseline main SHA:** `97da7735e4853cfeb438c6ba2a403e34076d96fe`  
+**Started:** 2026-12-29
+
+## Step 0 — baseline and takeover
+
+### Repository and instruction audit
+- Read the authoritative plan, README.md, AGENTS.md, package.json, and .github/workflows/ci.yml.
+- Root `CLAUDE.md` is absent.
+- Production architecture is Cloudflare Workers + Static Assets; `server.ts` is local Express runtime only.
+- Existing CI triggers on pushes to `main` and `build/integration`, and pull requests targeting either branch. No trigger change is required.
+- Existing open PRs at audit: #281 (this plan/documentation PR), #277 (separate Priority 3 integration), #252 (voyage-planner corridor), and #251 (landing page). Leave unrelated PRs untouched.
+- `build/integration` exists and is the head of unrelated PR #277. The authoritative OSM plan requires one feature branch from main; this execution reuses PR #281's feature branch and does not import unrelated #277 work.
+- GitHub Actions is reachable. This session has no mounted repository worktree or shell, so dependency installation and local commands cannot be executed. Use CI evidence where available; do not claim local verification.
+
+### Baseline source findings (main SHA above)
+- Public map: `public/assets/js/public.js` allows `auto`, `osm`, `carto-voyager`, `carto-dark`; dark/night automatic resolution selects CARTO Dark Matter.
+- Public settings: `index.html` has desktop and mobile CARTO choices; `public/manual/index.html` documents them.
+- Admin map: `src/config/mapLayers.ts` has three CARTO base layers (Voyager, Dark Matter, Positron) alongside three non-CARTO base layers.
+- Backend: `api/tiles/index.ts` includes CARTO, OSM and OpenSeaMap. `worker/index.ts` rewrites CARTO paths and exposes a CARTO key binding. `server.ts` has a CARTO proxy route. `server/securityHeaders.ts` allows the CARTO tile host.
+- OSM currently uses randomized `a/b/c.tile.openstreetmap.org` subdomains and a one-day proxy cache policy. Phase 4 must check current official policy before changing this.
+- Phase 0 plan requires checking archived review material for a historically exposed CARTO key. Do not print or copy the credential value into this log, commits, or PR text. Revocation is a maintainer action; no credential was used.
+
+### Baseline automated verification
+CI run #1346: https://github.com/alfredpanakkal/helm.navwarning/actions/runs/52379388957  
+Head at run: `b564da8ddb50adf60ddc701918e57f2dd69abaae`.
+- Bun frozen-lockfile install: passed.
+- Node dependency install: passed.
+- TypeScript `npx tsc --noEmit`: passed.
+- Vitest `npm test`: passed.
+- Production build `npm run build`: passed.
+- Wrangler Worker bundle dry-run: passed.
+- Generated sitemap validation: passed.
+- Local Worker route smoke test: passed.
+- SEO policy validation: passed.
+- Playwright Chromium installation and public/authenticated browser groups: pending at time of this record.
+- No local install, lint, test, typecheck or build was executed in this session; the results above are CI results, not local results.
+
+### Phase status at takeover
+
+| Phase | Scope | Status | Evidence / next action |
+|---|---|---|---|
+| 0 | Preflight, repository audit and exposed-key handling | Partial | Plan and repository baseline read; current source references mapped. Confirm archived key revocation with maintainer; finish repository-wide audit before code changes. |
+| 1 | Public map and saved preferences | Not started | Remove public CARTO UI/runtime and add preference migration/browser regressions. |
+| 2 | Admin map layer removal | Not started | Remove three CARTO definitions and preserve exact non-CARTO layer set. |
+| 3 | CARTO backend/config removal | Not started | Remove proxy only after public/admin callers are absent. |
+| 4 | OSM tile policy alignment | Not started | Verify current official OSM policy; adjust host, User-Agent and cache consistently only if supported. |
+| 5 | Documentation, full audit and final review | Not started | Update docs, add REVIEW_FINDINGS.md, run final CI and preview checks. |
+
+### Decisions and blockers
+- Keep this work isolated in one feature PR (#281); do not merge the unrelated #277 Priority 3 branch or its changes.
+- Follow the authoritative plan's no-deploy/no-secret-change/no-history-rewrite gates. Maintainer must revoke any exposed historical CARTO key; agent will not access or use it.
+- Do not claim OSM proxy policy compliance until checked against the current official policy.
+- Phase 0 remains Partial until the security follow-up is confirmed and the full source scan is complete.
+- No code changes have been made in this execution yet.
+
+## Execution log
