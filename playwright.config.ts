@@ -13,7 +13,7 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   retries: 0,
-  reporter: [['list']],
+  reporter: [['github']], // TEMP diagnostic: expose failing test titles as CI annotations; revert to [['list']]
   use: {
     baseURL: 'http://localhost:3000',
     browserName: 'chromium',
