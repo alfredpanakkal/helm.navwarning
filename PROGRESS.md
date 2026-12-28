@@ -367,3 +367,13 @@ The original six-phase SEO plan is implemented, but the whole-codebase review st
 - **Branch state:** At review, PR branch was 3 commits ahead / 1 behind `main`; PR diff contained only the plan document. Reconcile with current `main` before application changes. PR #277 and `build/integration` remain untouched.
 - **No application code, dependencies, lockfiles, Cloudflare configuration, production, DNS, secrets, database or Supabase settings were changed during Phase 0.
 - **Next:** Close the CI #1343 baseline record, then begin Phase 1 provider configuration and OSM tile-delivery correction. Capture measured network transfer in a hosted PR preview before claiming bandwidth improvements.
+
+
+### Phase 0 baseline close-out — 2026-12-29
+
+- **CI run #1344:** completed successfully on PR #280 head `9bc997a236803ecc491134af79eb0a1282dda058`. Both jobs passed: Node install, TypeScript, Vitest, production build, Worker bundle, sitemap, local Worker smoke, SEO policy, public portal Playwright, authenticated console Playwright, and Bun frozen-lockfile install.
+- This is a valid automated baseline for the current application tree, although the PR diff itself remains documentation-only. It does not validate the not-yet-implemented MapLibre integration or OSM policy changes.
+- **Corrected branch snapshot:** PR #280 is 5 commits ahead and 1 commit behind current `main`; the current PR diff contains two files: `PROGRESS.md` and `docs/MAP_PROVIDER_MIGRATION_PLAN.md`. The earlier 3-ahead / 1-behind and one-file statements above are historical snapshots and are superseded by this check.
+- PR #280 remains open and draft. PR #277 remains open and draft on `build/integration`; no changes were made to it or that branch.
+- **Phase 0 disposition:** automated baseline is green. Browser screenshots and measured network/bandwidth comparison remain outstanding because this execution environment has no connected repository worktree/browser. These measurements must be captured on the hosted PR preview before acceptance; no savings claim is made.
+- **Next gate:** synchronize the feature branch with latest `main` using a normal merge (no force push), then begin Phase 1. The available GitHub actions in this session expose file/ref operations but no safe branch-merge operation; do not emulate a merge by moving the branch ref or rewriting history. Phase 1 source changes are therefore held until a supported non-rewriting merge path is available.
