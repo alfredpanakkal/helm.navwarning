@@ -16,8 +16,9 @@ import type { ApiRequest, ApiResponse } from '../types.js';
 const TILE_PROVIDERS = ['osm', 'openseamap'] as const;
 type TileProvider = typeof TILE_PROVIDERS[number];
 
+// OSM tile policy: a clear, unique User-Agent naming the app with a contact URL.
 const UPSTREAM_UA_HEADERS = {
-  'User-Agent': 'NavWarn-Maritime-Proxy/1.0 (maritime safety information viewer)',
+  'User-Agent': 'Helm.Warning/1.0 (+https://navarea.helmology.com)',
   'Accept': 'image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8',
 };
 
@@ -82,10 +83,15 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     }
 
     if (provider === 'osm') {
-      const subdomains = ['a', 'b', 'c'];
-      const sub = subdomains[Math.floor(Math.random() * subdomains.length)];
-      const osmUrl = `https://${sub}.tile.openstreetmap.org/${zoom}/${tileX}/${tileY}.png`;
-      upstreamResponse = await fetch(osmUrl, { headers: UPSTREAM_UA_HEADERS });
+      // OSM tile policy: use the canonical host exactly, identify the app, and
+      // keep the browser Referer end-to-end through the proxy.
+      const osmUrl = `https://tile.openstreetmap.org/${zoom}/${tileX}/${tileY}.png`;
+      const osmHeaders: Record<string, string> = { ...UPSTREAM_UA_HEADERS };
+      const referer = req.headers && (req.headers['referer'] || req.headers['referrer']);
+      if (typeof referer === 'string' && referer.length > 0) {
+        osmHeaders['Referer'] = referer;
+      }
+      upstreamResponse = await fetch(osmUrl, { headers: osmHeaders });
     } else {
       missingTileIsNoContent = true;
       const seamarkUrl = `https://tiles.openseamap.org/seamark/${zoom}/${tileX}/${tileY}.png`;
@@ -104,7 +110,11 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
 
     const contentType = upstreamResponse.headers.get('content-type') || 'image/png';
     res.setHeader('Content-Type', contentType);
-    res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800');
+    // OSM tiles: 7-day cache per the OSMF tile policy. OpenSeaMap keeps its
+    // existing one-day policy.
+    res.setHeader('Cache-Control', provider === 'osm'
+      ? 'public, max-age=604800, s-maxage=604800'
+      : 'public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800');
 
     const arrayBuffer = await upstreamResponse.arrayBuffer();
     return res.status(200).send(Buffer.from(arrayBuffer));

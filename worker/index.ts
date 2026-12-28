@@ -147,8 +147,10 @@ export async function dispatchApiRequest(
     );
     return addHeaders(apiResponse, {
       ...SECURITY_HEADERS,
-      'Cache-Control': route === '/api/tiles'
-        ? 'public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800'
+      // Long-lived cache only for successful tile responses; never cache
+      // errors or empty overlay responses as imagery.
+      'Cache-Control': route === '/api/tiles' && apiResponse.status === 200
+        ? (apiResponse.headers.get('cache-control') || 'public, max-age=604800, s-maxage=604800')
         : 'no-store',
     });
   } catch (error) {

@@ -2447,22 +2447,24 @@ Instructions:
         return res.status(400).json({ error: 'Zoom out of range' });
       }
 
-      const subdomains = ['a', 'b', 'c'];
-      const sub = subdomains[Math.floor(Math.random() * subdomains.length)];
-      const osmUrl = `https://${sub}.tile.openstreetmap.org/${zoom}/${tileX}/${tileY}.png`;
+      // OSM tile policy: canonical host, identifiable User-Agent with contact
+      // URL, and the browser Referer kept end-to-end through the proxy.
+      const osmUrl = `https://tile.openstreetmap.org/${zoom}/${tileX}/${tileY}.png`;
 
-      const response = await fetch(osmUrl, {
-        headers: {
-          'User-Agent': 'NavWarn-Maritime-Proxy/1.0 (maritime safety information viewer)',
-          'Accept': 'image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8',
-        },
-      });
+      const osmHeaders: Record<string, string> = {
+        'User-Agent': 'Helm.Warning/1.0 (+https://navarea.helmology.com)',
+        'Accept': 'image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8',
+      };
+      const referer = typeof req.headers['referer'] === 'string' ? req.headers['referer'] : undefined;
+      if (referer) osmHeaders['Referer'] = referer;
+
+      const response = await fetch(osmUrl, { headers: osmHeaders });
       if (!response.ok) {
         return res.status(response.status).send(response.statusText);
       }
       const contentType = response.headers.get('content-type') || 'image/png';
       res.setHeader('Content-Type', contentType);
-      res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=86400');
+      res.setHeader('Cache-Control', 'public, max-age=604800, s-maxage=604800');
       const arrayBuffer = await response.arrayBuffer();
       res.send(Buffer.from(arrayBuffer));
     } catch (err: any) {
