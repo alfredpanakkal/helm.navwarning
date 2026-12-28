@@ -77,9 +77,9 @@ The current OSM proxy implementation should be rechecked against the official ti
 
 At the time of this analysis, PR #280 was open and draft, targeting `main`. Its head was `7471763343a0181ce0c72a910e933b67e3076690`. The branch had diverged from `main` (two commits ahead and one behind); the only changed file was this plan document. CI run #1342 succeeded against that docs-only change, so it is not evidence that application code or the new map integration passes.
 
-The existing `.github/workflows/ci.yml` pull-request branch filter was found to include `main` and `build/integration`, but not `feat/navarea-openfreemap-migration`. Before relying on CI for this PR, inspect the complete workflow and adjust the PR trigger so this feature branch receives the intended checks without changing unrelated workflow behaviour. Record the first application-code CI result separately from the docs-only baseline.
+The existing `.github/workflows/ci.yml` uses `pull_request.branches: [main, build/integration]`. For a `pull_request` event, this filter selects the PR's **base branch**, not its head branch. PR #280 targets `main`, so it correctly triggers this workflow; no feature-branch addition is required for PR validation. The separate `push.branches` filter does not include `feat/navarea-openfreemap-migration`, so direct pushes to that feature branch do not run this workflow. Keep this distinction explicit and do not widen push triggers unnecessarily. Run #1343 was triggered for the documentation-only PR update and was still in progress when this Phase 0 record was prepared.
 
-**Required pre-implementation checks:** refresh/reconcile PR #280 with the current `main` safely; confirm the branch head before each write; capture current test, typecheck, build and browser-test baselines; and verify the workflow trigger. Do not modify PR #277 or `build/integration`.
+**Required pre-implementation checks:** confirm the branch head before each write; capture current test, typecheck, build and browser-test baselines; and retain the PR-base trigger behaviour described above. PR #280 is currently three commits ahead and one behind `main`, while its PR diff contains only this plan document. Reconcile the branch with current `main` before application implementation, using a non-force update and preserving PR #277 / `build/integration` untouched.
 
 ## 3. Non-negotiable constraints
 
@@ -214,3 +214,40 @@ The migration is complete only when all are true:
 - Keep production untouched until the user explicitly approves a separately verified release.
 - Do not delete legacy preference values or routes until migration tests and repository-wide caller searches demonstrate safe removal.
 - If provider feasibility fails, stop that provider-specific implementation, record the exact evidence and propose a compatible no-key/no-cost alternative for approval rather than silently changing scope.
+
+
+### Phase 0 execution record — 2026-12-29
+
+**Status: Repository/provider feasibility reviewed; automated baseline and live bandwidth measurement remain outstanding.**
+
+#### Repository and branch verification
+
+- Read `AGENTS.md`; no `CLAUDE.md` exists at the repository root.
+- PR #280 remains open and draft, targeting `main`. The implementation branch is `feat/navarea-openfreemap-migration`.
+- At the time of review, the branch compared to `main` as three commits ahead and one behind; the PR diff contains only `docs/MAP_PROVIDER_MIGRATION_PLAN.md`. Reconcile with the current `main` before application-code changes. Do not touch PR #277 or `build/integration`.
+- The public map and React console map are separate Leaflet implementations. This migration remains limited to the public map. The React map and its CARTO definitions are known remaining callers, so shared CARTO Worker routes, environment declarations and development proxy support must not be removed in this PR without an explicit scope change.
+- Public provider configuration is in `public/assets/js/public.js`; public desktop/mobile controls are in `index.html`; public preference key is `helm_map_preferences_v1`. Worker tile dispatch is in `worker/index.ts`; provider handling is in `api/tiles/index.ts`; local development proxy is in `server.ts`.
+- Existing Worker tests cover OSM path rewriting and missing CARTO-secret failure, but do not yet cover the OSM policy details or MapLibre integration (the latter belongs to implementation phases).
+
+#### Provider feasibility evidence
+
+- OpenFreeMap Quick Start documents Liberty at `https://tiles.openfreemap.org/styles/liberty`, Dark as a built-in style, and the Leaflet adapter integration using `maplibre-gl` plus `@maplibre/maplibre-gl-leaflet`. It explicitly documents Vite worker setup with `setWorkerUrl` and the worker URL import. [Official Quick Start](https://openfreemap.org/quick_start/).
+- OpenFreeMap states its public instance is free, has no request/view limits, registration, user database, API keys or cookies, and permits commercial usage. Attribution is required; MapLibre adds the OpenFreeMap/OpenMapTiles/OSM attribution automatically. The public service is provided as-is with no SLA and may be discontinued. [OpenFreeMap](https://openfreemap.org/), [Terms](https://openfreemap.org/tos/).
+- Current adapter release observed: `@maplibre/maplibre-gl-leaflet@0.1.4`. Its peer dependencies accept Leaflet `^1.9.3` and MapLibre GL JS `^2.4.0 || ^3.3.1 || ^4.3.2 || ^5.0.0 || ^6.0.0`; the repository currently declares Leaflet `^1.9.4`, so the Leaflet peer range is compatible. Select and lock an exact MapLibre version during Phase 1 and validate both lockfiles via CI. [Adapter package metadata](https://github.com/maplibre/maplibre-gl-leaflet/blob/main/package-lock.json).
+- Adapter constraints relevant to this map: no bearing/pitch support; slower rendering than a pure MapLibre map; stricter maximum latitude; recommended Leaflet `minZoom: 1` and compatible latitude bounds. Verify the existing public map bounds/zoom before changing them; do not change them speculatively. [Adapter documentation](https://github.com/maplibre/maplibre-gl-leaflet).
+- OpenStreetMap's official tile policy requires the exact `https://tile.openstreetmap.org/{z}/{x}/{y}.png` host, visible attribution, a valid User-Agent, browser Referer behaviour, and caching that respects upstream headers or lasts at least seven days when upstream headers cannot be read. It prohibits bulk tile prefetch. [OSM Tile Usage Policy](https://operations.osmfoundation.org/policies/tiles/).
+
+#### Confirmed Phase 1 implementation risks
+
+1. `api/tiles/index.ts` currently selects random `a/b/c` OSM subdomains, sends a custom User-Agent, does not explicitly forward the incoming browser Referer, and replaces upstream cache metadata with a one-day cache policy. `worker/index.ts` also overwrites tile responses with a one-day Cache-Control header. This does not match the current OSM policy. Correct the canonical upstream host and cache/Referer handling narrowly, with tests; do not alter OpenSeaMap behaviour.
+2. MapLibre vector styles cannot be passed to the existing Leaflet `L.tileLayer` path. Use the documented adapter and Vite worker setup. Include MapLibre CSS. Treat WebGL context creation failure, layer removal and repeated switching as lifecycle-critical.
+3. CARTO remains used by the React console map and shared Worker/development routes. Remove only the public selector's use in the approved scope; preserve shared routes and secrets until all other consumers are migrated in a separately approved scope.
+4. OSM attribution is currently combined with OpenSeaMap in the public basemap definitions. The final implementation must show the active base provider attribution and the enabled overlay attribution independently and accurately.
+
+#### Baseline and measurement limitations
+
+- The current CI workflow is triggered for PR #280 because its base branch is `main`; the workflow's `pull_request.branches` filter is a base-branch filter. Push events on the feature branch are not included by the separate push filter.
+- CI run #1343 was in progress at the time of this record. It validates a documentation-only diff and is not an application-code baseline. Record its final conclusion separately.
+- No repository shell/worktree or connected browser session is available in this execution environment. Therefore Vitest, typecheck, build, browser screenshots, request counts and transferred-byte measurements were not run locally. Do not represent them as passed.
+- The bandwidth comparison (old OSM/CARTO baseline versus OpenFreeMap cold load, warm reload, pan/zoom and Liberty↔Dark switching) remains a required measurement in the implementation preview. Capture actual browser request sizes and conditions; do not assert a savings percentage without measurements.
+- No source code, package manifest, lockfile, Worker setting, Cloudflare environment, production deployment, DNS, secret, database or Supabase setting was changed in Phase 0.
