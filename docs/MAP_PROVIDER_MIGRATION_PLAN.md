@@ -28,6 +28,7 @@ The current `main` branch was inspected read-only:
 - Saved preferences use `helm_map_preferences_v1`; the allowed base-map IDs currently include `auto`, `osm`, `carto-voyager` and `carto-dark`.
 - Automatic selection currently chooses OSM for light appearance and CARTO Dark Matter for dark/night appearance. Explicit user selection is intended to remain stable when the appearance theme changes.
 - OpenSeaMap seamarks and ocean-soundings are independent overlays, not basemaps. They remain separate from the basemap selector.
+- Vector tiles are the preferred direction for bandwidth flexibility, but they are not guaranteed to transfer fewer bytes in every session. Usage depends on viewport, zoom, style detail, cache hits and repeat visits. Vector styles may reuse the same underlying tile data across Liberty and Dark, whereas separate raster styles may require separate image tiles. Measure actual transferred bytes instead of assuming a fixed saving.
 - The public map uses Leaflet. OpenFreeMap's official Quick Start documents a MapLibre GL style URL and a Leaflet integration through `@maplibre/maplibre-gl-leaflet`; it does not document a plain raster XYZ endpoint suitable for the existing `L.tileLayer` flow. Therefore the approved implementation approach is a hybrid Leaflet + MapLibre GL integration, not an all-raster tile-layer substitution.
 
 Before implementation, inspect the Worker tile proxy/dispatch, tests, attribution rendering, saved preference migration, map settings UI and all repository references to CARTO. Confirm whether CARTO routes are used anywhere other than the public basemap.
@@ -66,6 +67,7 @@ Before implementation, inspect the Worker tile proxy/dispatch, tests, attributio
 - Verify current official OpenFreeMap documentation and service terms: available raster style endpoints, supported zoom levels, attribution requirements, usage limits, commercial/production use, API-key requirements and reliability.
 - Verify the OpenStreetMap tile usage policy and current proxy behaviour.
 - Use the official documented `@maplibre/maplibre-gl-leaflet` integration for OpenFreeMap vector styles; verify package compatibility, WebGL lifecycle, attribution, resize handling and mobile resource use before broad rollout. No full map rewrite is in scope.
+- Measure bandwidth over equivalent journeys: cold load, warm-cache reload, repeated pan/zoom, and switching Liberty ↔ Dark. Record transferred MB, request counts, cache behaviour and device/browser conditions. Compare with the current raster baseline where reliably measurable. Do not claim a percentage saving unless measurements support it.
 - Record current screenshots and test baseline where available.
 
 **Verification**
@@ -145,6 +147,7 @@ The migration is complete only when all are true:
 7. Attribution and provider usage comply with current official terms.
 8. Tile delivery is resilient and does not introduce an unbounded proxy or excess tile traffic.
 9. Tests, lint/typecheck, production build, Worker checks, CI and preview browser checks pass.
+12. A documented bandwidth comparison covers cold and warm sessions and style switching; the selected vector approach has no material unexpected increase in transferred data for representative NAVAREA workflows.
 10. No production data, database policy, secret, binding, DNS or hosting configuration was changed.
 11. `PROGRESS.md` and `REVIEW_FINDINGS.md` accurately record evidence and remaining gaps.
 
