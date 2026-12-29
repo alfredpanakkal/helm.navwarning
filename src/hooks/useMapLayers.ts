@@ -31,8 +31,10 @@ export function useMapLayers(
   const [activeBaseLayerId, setActiveBaseLayerId] = useState<string>(initialBaseId);
   const [enabledOverlays, setEnabledOverlays] = useState<Set<string>>(new Set(initialOverlays));
 
-  // Determine if active base layer has a dark palette
-  const isDarkBasemap = activeBaseLayerId === 'carto-dark';
+  // No retained base layer has a dark palette (the CARTO dark layer was
+  // removed); the flag stays in the hook contract so vector styling,
+  // consumers and dependency arrays are unchanged.
+  const isDarkBasemap: boolean = false;
 
   // Base layer setter with auto-bind behavior for esri-ocean -> esri-labels
   const setBaseLayer = useCallback((layerId: string) => {

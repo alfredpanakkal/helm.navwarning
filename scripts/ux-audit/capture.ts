@@ -118,13 +118,15 @@ async function runDesktop(browser: Browser) {
   });
 
   await step('map-layers-alt-base', async () => {
-    await page.locator('button[title="CARTO Voyager"]').click();
+    await page.locator('button[title="Layers & Chart Type"]').click();
+    await page.locator('input[name="admin-basemap"][value="openseamap-base"]').check();
     const soundings = oceanSoundingsCheckbox(page);
     await soundings.click();
     await page.waitForTimeout(1200);
-    await capture(page, 'map-layers-alt-base-voyager');
+    await capture(page, 'map-layers-alt-base-openseamap');
     await soundings.click();
-    await page.locator('button[title="ESRI Ocean Base"]').click();
+    await page.locator('input[name="admin-basemap"][value="esri-ocean"]').check();
+    await page.keyboard.press('Escape');
     await page.waitForTimeout(600);
   });
 

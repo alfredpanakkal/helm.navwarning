@@ -21,14 +21,19 @@ async function runMapRenderingTests() {
 
   // Test 2: Verify Base Layer Definitions & Endpoints
   console.log('Test 2: Base Tile Layers & Tile Server Configuration...');
-  assert.strictEqual(BASE_LAYERS.length, 6, 'Must have 6 configured base layers (incl. openseamap-base)');
+  assert.strictEqual(BASE_LAYERS.length, 3, 'Must have 3 configured base layers (incl. openseamap-base)');
   const baseIds = BASE_LAYERS.map((b) => b.id);
+  assert.deepStrictEqual(
+    [...baseIds].sort(),
+    ['esri-ocean', 'openseamap-base', 'osm-standard'],
+    'Base layers must be exactly the retained non-CARTO set'
+  );
   assert.ok(baseIds.includes('openseamap-base'), 'OpenSeaMap base present');
-  assert.ok(baseIds.includes('carto-voyager'), 'CARTO Voyager present');
-  assert.ok(baseIds.includes('carto-dark'), 'CARTO Dark Matter present');
-  assert.ok(baseIds.includes('carto-positron'), 'CARTO Positron present');
   assert.ok(baseIds.includes('osm-standard'), 'OSM Standard present');
   assert.ok(baseIds.includes('esri-ocean'), 'ESRI Ocean present');
+  for (const removedId of ['carto-voyager', 'carto-dark', 'carto-positron']) {
+    assert.ok(!baseIds.includes(removedId), `${removedId} must be removed from admin base layers`);
+  }
 
   for (const layer of BASE_LAYERS) {
     assert.strictEqual(layer.pane, 'basePane', `${layer.id} must be bound to basePane`);

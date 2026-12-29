@@ -291,7 +291,7 @@ function loadMapPreferences() {
     if (raw) {
       const parsed = JSON.parse(raw);
       if (parsed && typeof parsed === 'object') {
-        const allowedBaseMaps = ['auto', 'osm', 'carto-voyager', 'carto-dark'];
+        const allowedBaseMaps = ['auto', 'osm'];
         const savedBaseMap = parsed.baseMap;
         const baseMap = allowedBaseMaps.includes(savedBaseMap) ? savedBaseMap : 'auto';
         const preferences = {
@@ -333,38 +333,14 @@ const BASE_MAP_DEFS = {
     maxZoom: 19,
     attribution: '© OpenStreetMap contributors · OpenSeaMap'
   },
-  'carto-voyager': {
-    name: 'CARTO Voyager',
-    url: '/api/tiles/carto/voyager/{z}/{x}/{y}',
-    maxZoom: 19,
-    attribution: '© OpenStreetMap contributors · CARTO · OpenSeaMap'
-  },
-  'carto-dark': {
-    name: 'CARTO Dark Matter',
-    url: '/api/tiles/carto/dark_all/{z}/{x}/{y}',
-    maxZoom: 19,
-    attribution: '© OpenStreetMap contributors · CARTO · OpenSeaMap'
-  },
 };
 
 function resolveBaseMapId(preference) {
   if (preference && preference !== 'auto' && BASE_MAP_DEFS[preference]) return preference;
 
-  let themePreference = 'system';
-  try {
-    themePreference = localStorage.getItem('hw-theme') || 'system';
-  } catch (e) { /* use the browser preference */ }
-
-  if (themePreference === 'dark' || themePreference === 'night') return 'carto-dark';
-  if (themePreference === 'light') return 'osm';
-
-  try {
-    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
-      ? 'carto-dark'
-      : 'osm';
-  } catch (e) {
-    return 'osm';
-  }
+  // OpenStreetMap is the only public base map; 'auto' resolves to it in
+  // every appearance theme.
+  return 'osm';
 }
 
 currentBaseMapId = resolveBaseMapId(mapPreferences.baseMap);
@@ -677,7 +653,7 @@ function initMap(){
   window.hwMap = leafletMap;
   window.map = leafletMap;
 
-  // Base cartography follows the saved preference, or the active appearance theme in Auto mode.
+  // Base cartography follows the saved preference; OpenStreetMap is the only base map.
   currentBaseMapId = resolveBaseMapId(mapPreferences.baseMap);
   const baseDef = BASE_MAP_DEFS[currentBaseMapId] || BASE_MAP_DEFS['osm'];
   currentBaseLayer = L.tileLayer(baseDef.url, {
@@ -2476,13 +2452,8 @@ window.selectBaseMap = function(id){
   const attrEl = document.querySelector('.map-attribution');
   if (attrEl) {
     attrEl.textContent = def.attribution;
-    if (resolvedId === 'carto-dark') {
-      attrEl.style.background = 'rgba(15, 23, 42, 0.85)';
-      attrEl.style.color = '#94a3b8';
-    } else {
-      attrEl.style.background = 'rgba(255, 255, 255, 0.85)';
-      attrEl.style.color = 'var(--text-light)';
-    }
+    attrEl.style.background = 'rgba(255, 255, 255, 0.85)';
+    attrEl.style.color = 'var(--text-light)';
   }
 };
 

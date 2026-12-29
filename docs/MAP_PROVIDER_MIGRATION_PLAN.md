@@ -1,5 +1,10 @@
 # NAVAREA Basemap Provider Migration Plan
 
+> **SUPERSEDED (2026-12-29):** This plan was superseded by
+> [docs/plans/REMOVE_CARTO_KEEP_OSM_PLAN.md](./plans/REMOVE_CARTO_KEEP_OSM_PLAN.md).
+> CARTO was removed and **no replacement provider was added**: OpenStreetMap is
+> the only base map. Do not implement the OpenFreeMap steps in this document.
+
 **Status:** Planning only — no application code or production configuration changes.
 **Repository:** `alfredpanakkal/helm.navwarning`
 **Plan branch:** `docs/map-provider-migration-plan`

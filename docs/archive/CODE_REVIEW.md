@@ -85,7 +85,7 @@ Every other AI route is mounted `requireAdmin, aiRouteLimiter` (`:589`, `:650`, 
 ### N2 — Hardcoded API key (`server.ts:2473`)
 
 ```ts
-const apiKey = process.env.CARTO_API_KEY || 'cb1_3orr_1_f228f632545fb6733113f41c';
+const apiKey = process.env.CARTO_API_KEY || '[REDACTED - revoked; historical exposure]';
 ```
 
 The comment at `:2430` claims the proxy exists "so CARTO_API_KEY remains a secure secret", yet a working key is committed as the fallback. CARTO web keys are low-sensitivity by design, but this defeats the secret entirely and will silently keep working after the env var is "removed".

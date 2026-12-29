@@ -2433,80 +2433,6 @@ Instructions:
     }
   });
 
-  // Proxy CARTO map tiles securely server-side so CARTO_API_KEY remains a secure secret
-  // Rate limited with dedicated tilesRateLimiter (3000 req/min per IP)
-  app.get('/api/tiles/carto/:style/:z/:x/:y', async (req, res) => {
-    try {
-      const { style, z, x, y } = req.params;
-
-      // Allowlist only styles defined in src/config/mapLayers.ts
-      const ALLOWED_TILE_STYLES = ['voyager', 'dark_all', 'light_all'] as const;
-      if (!ALLOWED_TILE_STYLES.includes(style as any)) {
-        return res.status(400).json({
-          error: `Invalid tile style '${style}'. Allowed styles: ${ALLOWED_TILE_STYLES.join(', ')}`,
-          code: 'INVALID_TILE_STYLE',
-        });
-      }
-
-      // Validate z, x, y are non-negative integers
-      if (!/^\d+$/.test(z) || !/^\d+$/.test(x) || !/^\d+$/.test(y)) {
-        return res.status(400).json({
-          error: 'Tile coordinates z, x, and y must be non-negative integers.',
-          code: 'INVALID_TILE_COORDINATES',
-        });
-      }
-
-      const zoom = parseInt(z, 10);
-      const tileX = parseInt(x, 10);
-      const tileY = parseInt(y, 10);
-
-      // Web Mercator zoom limit in mapLayers.ts is 19
-      if (zoom < 0 || zoom > 19) {
-        return res.status(400).json({
-          error: `Tile zoom level z must be between 0 and 19 (received ${zoom}).`,
-          code: 'TILE_ZOOM_OUT_OF_RANGE',
-        });
-      }
-
-      const maxTileCoord = Math.pow(2, zoom);
-      if (tileX < 0 || tileX >= maxTileCoord || tileY < 0 || tileY >= maxTileCoord) {
-        return res.status(400).json({
-          error: `Tile coordinate out of bounds for zoom level ${zoom}. Expected 0 <= x,y < ${maxTileCoord}.`,
-          code: 'TILE_COORDINATE_OUT_OF_BOUNDS',
-        });
-      }
-
-      const rawApiKey = process.env.CARTO_API_KEY;
-      const apiKey = (rawApiKey && rawApiKey.trim().length > 0) ? rawApiKey.trim() : null;
-      if (!apiKey) {
-        // Fail closed: never fall back to a hardcoded key committed in source.
-        console.error('[CARTO Tile Proxy Error]: CARTO_API_KEY is not configured.');
-        return res.status(503).json({ error: 'CARTO tile proxy is not configured.', code: 'CARTO_KEY_MISSING' });
-      }
-      
-      const subdomains = ['a', 'b', 'c', 'd'];
-      const sub = subdomains[Math.floor(Math.random() * subdomains.length)];
-      
-      const cartoUrl = `https://${sub}.basemaps.cartocdn.com/rastertiles/${style}/${zoom}/${tileX}/${tileY}.png?key=${apiKey}`;
-      
-      const response = await fetch(cartoUrl);
-      if (!response.ok) {
-        res.status(response.status).send(response.statusText);
-        return;
-      }
-      
-      const contentType = response.headers.get('content-type') || 'image/png';
-      res.setHeader('Content-Type', contentType);
-      res.setHeader('Cache-Control', 'public, max-age=86400');
-      
-      const arrayBuffer = await response.arrayBuffer();
-      res.send(Buffer.from(arrayBuffer));
-    } catch (err: any) {
-      console.error('[CARTO Tile Proxy Error]:', err);
-      res.status(500).send('Tile proxy error');
-    }
-  });
-
   // Proxy OpenStreetMap tiles securely server-side
   app.get('/api/tiles/osm/:z/:x/:y', async (req, res) => {
     try {
@@ -2521,22 +2447,24 @@ Instructions:
         return res.status(400).json({ error: 'Zoom out of range' });
       }
 
-      const subdomains = ['a', 'b', 'c'];
-      const sub = subdomains[Math.floor(Math.random() * subdomains.length)];
-      const osmUrl = `https://${sub}.tile.openstreetmap.org/${zoom}/${tileX}/${tileY}.png`;
+      // OSM tile policy: canonical host, identifiable User-Agent with contact
+      // URL, and the browser Referer kept end-to-end through the proxy.
+      const osmUrl = `https://tile.openstreetmap.org/${zoom}/${tileX}/${tileY}.png`;
 
-      const response = await fetch(osmUrl, {
-        headers: {
-          'User-Agent': 'NavWarn-Maritime-Proxy/1.0 (maritime safety information viewer)',
-          'Accept': 'image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8',
-        },
-      });
+      const osmHeaders: Record<string, string> = {
+        'User-Agent': 'Helm.Warning/1.0 (+https://navarea.helmology.com)',
+        'Accept': 'image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8',
+      };
+      const referer = typeof req.headers['referer'] === 'string' ? req.headers['referer'] : undefined;
+      if (referer) osmHeaders['Referer'] = referer;
+
+      const response = await fetch(osmUrl, { headers: osmHeaders });
       if (!response.ok) {
         return res.status(response.status).send(response.statusText);
       }
       const contentType = response.headers.get('content-type') || 'image/png';
       res.setHeader('Content-Type', contentType);
-      res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=86400');
+      res.setHeader('Cache-Control', 'public, max-age=604800, s-maxage=604800');
       const arrayBuffer = await response.arrayBuffer();
       res.send(Buffer.from(arrayBuffer));
     } catch (err: any) {

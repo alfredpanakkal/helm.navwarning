@@ -25,7 +25,6 @@ export interface WorkerEnv {
   VITE_SUPABASE_URL?: string;
   VITE_SUPABASE_PUBLISHABLE_KEY?: string;
   GEMINI_API_KEY?: string;
-  CARTO_API_KEY?: string;
 }
 
 type ApiHandler = (request: any, response: any) => Promise<unknown> | unknown;
@@ -50,18 +49,10 @@ function addHeaders(response: Response, values: Record<string, string>): Respons
 
 function rewriteTileUrl(url: URL): URL {
   const rewritten = new URL(url);
-  const carto = rewritten.pathname.match(/^\/api\/tiles\/carto\/([^/]+)\/(\d+)\/(\d+)\/(\d+)$/);
   const osm = rewritten.pathname.match(/^\/api\/tiles\/osm\/(\d+)\/(\d+)\/(\d+)$/);
   const openSeaMap = rewritten.pathname.match(/^\/api\/tiles\/openseamap\/(\d+)\/(\d+)\/(\d+)$/);
 
-  if (carto) {
-    rewritten.pathname = '/api/tiles';
-    rewritten.searchParams.set('provider', 'carto');
-    rewritten.searchParams.set('style', carto[1]);
-    rewritten.searchParams.set('z', carto[2]);
-    rewritten.searchParams.set('x', carto[3]);
-    rewritten.searchParams.set('y', carto[4]);
-  } else if (osm || openSeaMap) {
+  if (osm || openSeaMap) {
     const match = osm || openSeaMap;
     rewritten.pathname = '/api/tiles';
     rewritten.searchParams.set('provider', osm ? 'osm' : 'openseamap');
@@ -156,8 +147,10 @@ export async function dispatchApiRequest(
     );
     return addHeaders(apiResponse, {
       ...SECURITY_HEADERS,
-      'Cache-Control': route === '/api/tiles'
-        ? 'public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800'
+      // Long-lived cache only for successful tile responses; never cache
+      // errors or empty overlay responses as imagery.
+      'Cache-Control': route === '/api/tiles' && apiResponse.status === 200
+        ? (apiResponse.headers.get('cache-control') || 'public, max-age=604800, s-maxage=604800')
         : 'no-store',
     });
   } catch (error) {

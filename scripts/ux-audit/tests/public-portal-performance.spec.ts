@@ -1094,7 +1094,7 @@ test.describe('public NAVAREA snapshot cache', () => {
     expect(errors, 'no uncaught browser errors').toEqual([]);
   });
 
-  test('automatic basemap follows appearance and manual choices persist', async ({ page }) => {
+  test('OpenStreetMap is the only public basemap across appearances', async ({ page }) => {
     const errors = watchPageErrors(page);
     await page.emulateMedia({ colorScheme: 'dark' });
     await installPublicApiMock(page, {
@@ -1104,55 +1104,35 @@ test.describe('public NAVAREA snapshot cache', () => {
       delayMs: 0,
     });
 
+    let cartoTileRequests = 0;
+    await page.route('**/api/tiles/carto/**', (route) => {
+      cartoTileRequests += 1;
+      return route.abort();
+    });
+
     await page.goto('/', { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('input[name="basemap-desktop"]')).toHaveCount(3);
+    await expect(page.locator('input[name="basemap-desktop"]')).toHaveCount(1);
+    await expect(page.locator('input[name="basemap-desktop"][value="osm"]')).toHaveCount(1);
     await expect(page.locator('input[name="basemap-desktop"][value="auto"]')).toHaveCount(0);
-    await expect(page.locator('input[name="basemap-desktop"][value="carto-positron"], input[name="basemap-desktop"][value="esri-ocean"]')).toHaveCount(0);
-    await expect(page.locator('#mapSettingsPopover')).toContainText('OpenStreetMap in Light Mode and CARTO Dark Matter in Dark Mode');
+    await expect(page.locator('input[name="basemap-desktop"][value="carto-voyager"], input[name="basemap-desktop"][value="carto-dark"]')).toHaveCount(0);
+    await expect(page.locator('#mapSettingsPopover')).toContainText('OpenStreetMap is the base map');
 
     const baseMapUrl = () => page.evaluate(() => {
       const map = (window as any).hwMap;
       if (!map || typeof map.eachLayer !== 'function') return null;
       let url: string | null = null;
       map.eachLayer((layer: any) => {
-        if (typeof layer?._url === 'string' && (
-          layer._url.includes('/api/tiles/carto/') ||
-          layer._url.includes('/api/tiles/osm/')
-        )) url = layer._url;
+        if (typeof layer?._url === 'string' && layer._url.includes('/api/tiles/osm/')) url = layer._url;
       });
       return url;
     });
 
-    await expect.poll(baseMapUrl).toContain('/dark_all/');
-
-    await page.evaluate(() => (document.querySelector('[data-theme-set="dark"]') as HTMLButtonElement).click());
-    await expect.poll(baseMapUrl).toContain('/dark_all/');
-    await page.evaluate(() => (document.querySelector('[data-theme-set="night"]') as HTMLButtonElement).click());
-    await expect.poll(baseMapUrl).toContain('/dark_all/');
-    await page.evaluate(() => (document.querySelector('[data-theme-set="light"]') as HTMLButtonElement).click());
-    await expect.poll(baseMapUrl).toContain('/api/tiles/osm/');
-    await page.evaluate(() => (document.querySelector('[data-theme-set="system"]') as HTMLButtonElement).click());
-    await page.emulateMedia({ colorScheme: 'light' });
     await expect.poll(baseMapUrl).toContain('/api/tiles/osm/');
 
-    await page.evaluate(() => (window as any).selectBaseMap('carto-voyager'));
-    await expect.poll(baseMapUrl).toContain('/voyager/');
-    await page.evaluate(() => (document.querySelector('[data-theme-set="dark"]') as HTMLButtonElement).click());
-    await expect.poll(baseMapUrl).toContain('/voyager/');
-
-    await page.reload({ waitUntil: 'domcontentloaded' });
-    await expect.poll(baseMapUrl).toContain('/voyager/');
-    const manualPreference = await page.evaluate(() =>
-      JSON.parse(localStorage.getItem('helm_map_preferences_v1') || '{}').baseMap
-    );
-    expect(manualPreference).toBe('carto-voyager');
-
-    await page.evaluate(() => (window as any).selectBaseMap('auto'));
-    await expect.poll(baseMapUrl).toContain('/dark_all/');
-    const automaticPreference = await page.evaluate(() =>
-      JSON.parse(localStorage.getItem('helm_map_preferences_v1') || '{}').baseMap
-    );
-    expect(automaticPreference).toBe('auto');
+    for (const theme of ['dark', 'night', 'light', 'system'] as const) {
+      await page.evaluate((t) => (document.querySelector(`[data-theme-set="${t}"]`) as HTMLButtonElement).click(), theme);
+      await expect.poll(baseMapUrl).toContain('/api/tiles/osm/');
+    }
 
     await page.evaluate(() => (window as any).selectBaseMap('osm'));
     const osmBaseMapUrl = () => page.evaluate(() => {
@@ -1177,16 +1157,17 @@ test.describe('public NAVAREA snapshot cache', () => {
       JSON.parse(localStorage.getItem('helm_map_preferences_v1') || '{}').baseMap
     );
     expect(resetPreference).toBe('auto');
-    await expect.poll(baseMapUrl).toContain('/dark_all/');
+    await expect.poll(baseMapUrl).toContain('/api/tiles/osm/');
 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.locator('#btnMapSettings').click();
-    await expect(page.locator('input[name="basemap-mobile"]')).toHaveCount(3);
-    await expect(page.locator('input[name="basemap-mobile"][value="auto"]')).toHaveCount(0);
-    await expect(page.locator('input[name="basemap-mobile"][value="carto-positron"], input[name="basemap-mobile"][value="esri-ocean"]')).toHaveCount(0);
-    await expect(page.locator('#mapSettingsSheet')).toContainText('OpenStreetMap in Light Mode and CARTO Dark Matter in Dark Mode');
+    await expect(page.locator('input[name="basemap-mobile"]')).toHaveCount(1);
+    await expect(page.locator('input[name="basemap-mobile"][value="osm"]')).toHaveCount(1);
+    await expect(page.locator('input[name="basemap-mobile"][value="carto-voyager"], input[name="basemap-mobile"][value="carto-dark"]')).toHaveCount(0);
+    await expect(page.locator('#mapSettingsSheet')).toContainText('OpenStreetMap is the base map');
 
+    expect(cartoTileRequests).toBe(0);
     expect(errors, 'no uncaught browser errors').toEqual([]);
   });
 
@@ -1200,7 +1181,7 @@ test.describe('public NAVAREA snapshot cache', () => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => Boolean((window as any).hwMap));
 
-    const legacyValues = ['auto', 'carto-positron', 'esri-ocean', 'invalid-basemap', undefined];
+    const legacyValues = ['auto', 'carto-voyager', 'carto-dark', 'carto-positron', 'esri-ocean', 'invalid-basemap', undefined];
     for (const legacyValue of legacyValues) {
       await page.evaluate((baseMap) => {
         const saved: Record<string, unknown> = {
@@ -1224,7 +1205,7 @@ test.describe('public NAVAREA snapshot cache', () => {
       expect(migrated.overlays.polygons).toBe(true);
     }
 
-    for (const manualValue of ['osm', 'carto-voyager', 'carto-dark']) {
+    for (const manualValue of ['osm']) {
       await page.evaluate((baseMap) => {
         localStorage.setItem('helm_map_preferences_v1', JSON.stringify({
           baseMap,
