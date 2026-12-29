@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { assessRouteWarnings, type WarningAssessmentWarningInput } from './assessment';
+import { assessRouteWarnings, buildRouteAssessmentCoordinates, type WarningAssessmentWarningInput } from './assessment';
 import type { VoyageRoute } from './types';
 
 const route = (from: [number, number], to: [number, number], warningRangeNm = 10): VoyageRoute => ({
@@ -47,6 +47,33 @@ const warning = (
 });
 
 describe('Voyage Planner warning geometry assessment', () => {
+  it('exports the exact assessment samples with bounded spacing', () => {
+    const coordinates = buildRouteAssessmentCoordinates(route([0, 0], [10, 0]));
+    expect(coordinates).not.toBeNull();
+    expect(coordinates!.length).toBeGreaterThan(1000);
+    expect(coordinates![0]).toEqual([0, 0]);
+    expect(coordinates![coordinates!.length - 1]).toEqual([10, 0]);
+    for (let index = 1; index < coordinates!.length; index += 1) {
+      const [previousLon, previousLat] = coordinates![index - 1];
+      const [longitude, latitude] = coordinates![index];
+      const deltaLat = (latitude - previousLat) * 60;
+      const deltaLon = (longitude - previousLon) * 60 * Math.cos(((latitude + previousLat) / 2) * Math.PI / 180);
+      expect(Math.hypot(deltaLat, deltaLon)).toBeLessThanOrEqual(0.501);
+    }
+  });
+
+  it('normalizes antimeridian samples without creating a long longitude jump', () => {
+    const coordinates = buildRouteAssessmentCoordinates(route([179, 0], [-179, 0]));
+    expect(coordinates).not.toBeNull();
+    expect(coordinates![0]).toEqual([179, 0]);
+    expect(coordinates![coordinates!.length - 1]).toEqual([-179, 0]);
+    for (let index = 1; index < coordinates!.length; index += 1) {
+      const longitudeDelta = coordinates![index][0] - coordinates![index - 1][0];
+      const wrappedDelta = ((longitudeDelta + 540) % 360) - 180;
+      expect(Math.abs(wrappedDelta)).toBeLessThan(0.01);
+    }
+  });
+
   it('detects a point buffer intersecting a rhumb route', () => {
     const result = assessRouteWarnings(route([0, 0], [10, 0]), [
       warning({ feature_type: 'POINT', buffer_nm: 1, geojson_blob: { type: 'Point', coordinates: [5, 0] } }),
@@ -194,6 +221,33 @@ describe('Voyage Planner warning geometry assessment', () => {
     ]);
     expect(result.intersectsCount).toBe(1);
     expect(result.results[0].validTo).toBe('2020-01-01T00:00:00Z');
+  });
+
+  it('assesses a warning on the second leg after a sharp route turn', () => {
+    const value = route([0, 0], [5, 0]);
+    value.waypoints.push({
+      id: 'wp-3',
+      name: 'Turn',
+      position: { lat: 5, lon: 5 },
+    });
+    const result = assessRouteWarnings(value, [
+      warning({ feature_type: 'POINT', geojson_blob: { type: 'Point', coordinates: [5, 2.5] } }),
+    ]);
+    expect(result.intersectsCount).toBe(1);
+    expect(result.results[0].nearestLegIndex).toBe(2);
+  });
+
+  it('assesses closely spaced waypoints and a high-latitude multi-leg route', () => {
+    const value = route([0, 89.8], [0.0001, 89.8]);
+    value.waypoints.push({
+      id: 'wp-3',
+      name: 'High latitude finish',
+      position: { lat: 89.81, lon: 0.0002 },
+    });
+    const result = assessRouteWarnings(value, [
+      warning({ feature_type: 'POINT', geojson_blob: { type: 'Point', coordinates: [0.00015, 89.805] } }),
+    ]);
+    expect(result.intersectsCount).toBe(1);
   });
 
   it('returns not-ready when the route has fewer than two waypoints', () => {

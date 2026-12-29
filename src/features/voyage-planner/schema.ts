@@ -5,7 +5,7 @@ import {
   MAX_ROUTE_NAME_LENGTH,
   MAX_SPEED_KN,
   MAX_WAYPOINT_NAME_LENGTH,
-  MAX_WAYPOINTS,
+  MAX_STORED_WAYPOINTS,
   MIN_SPEED_KN,
   MAX_WARNING_RANGE_NM,
   MIN_WARNING_RANGE_NM,
@@ -38,7 +38,7 @@ export const waypointSchema = z.object({
 export const voyageRouteSchema = z.object({
   id: idSchema,
   name: nameSchema(MAX_ROUTE_NAME_LENGTH),
-  waypoints: z.array(waypointSchema).max(MAX_WAYPOINTS),
+  waypoints: z.array(waypointSchema).max(MAX_STORED_WAYPOINTS),
   defaultSpeedKn: speedSchema,
   warningRangeNm: z.number().finite().min(MIN_WARNING_RANGE_NM).max(MAX_WARNING_RANGE_NM)
     .default(DEFAULT_WARNING_RANGE_NM),

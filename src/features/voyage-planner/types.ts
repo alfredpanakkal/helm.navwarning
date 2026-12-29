@@ -82,12 +82,13 @@ export interface OperationContext {
   now: () => string;
 }
 
-export const MAX_WAYPOINTS = 200;
+export const MAX_WAYPOINTS = 30;
+export const MAX_STORED_WAYPOINTS = 200;
 export const MIN_SPEED_KN = 0;
 export const MAX_SPEED_KN = 50;
 export const MIN_WARNING_RANGE_NM = 1;
 export const MAX_WARNING_RANGE_NM = 100;
-export const DEFAULT_WARNING_RANGE_NM = 10;
+export const DEFAULT_WARNING_RANGE_NM = 60;
 export const MAX_WAYPOINT_NAME_LENGTH = 40;
 export const MAX_ROUTE_NAME_LENGTH = 80;
 export const MAX_ID_LENGTH = 64;

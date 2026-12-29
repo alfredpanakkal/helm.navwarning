@@ -64,6 +64,9 @@ jobs:
 
       - name: Run Public Portal Browser Tests
         run: npx playwright test scripts/ux-audit/tests/public-portal-performance.spec.ts scripts/ux-audit/tests/public-portal-cls.spec.ts scripts/ux-audit/tests/public-docs.spec.ts
+        env:
+          VITE_SUPABASE_URL: https://ocqpfbkuiomzhbxxvemi.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_mBu1kjX8d36QSDlgvNudvw_cztVRegR
 
       - name: Run authenticated console reflow and drawer accessibility tests
         run: |
